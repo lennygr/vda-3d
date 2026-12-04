@@ -81,7 +81,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 {
 const $ = s => document.querySelector(s);
 const lmsg = $('#lmsg'), lbar = $('#bar>u'), netEl = $('#net'), qEl = $('#q');
-const N = 128, NN = 129, A = 131, MASKLEN = Math.ceil(A * A / 8), MAXLV = 9, GRP = 16;
+const N = 128, NN = 129, A = 131, MASKLEN = Math.ceil(A * A / 8), GRP = 16;
+let MAXLV = 9;                     // 9 = 2 m; 10 = 1 m and 11 = 0.5 m where the 0.5 m DTM exists
 let M, FX = null; // terrain manifest, features index
 
 /* ---------- worker: inflate + decode terrain, land cover and feature bundles ---------- */
@@ -237,7 +238,7 @@ let Xc, Yc; // world origin (UTM)
 const tiles = new Map();
 const bundles = new Map();
 const key = (k, x, y) => k + '/' + x + '/' + y;
-const spacing = k => M.cell * (1 << (MAXLV - k));
+const spacing = k => M.cell * Math.pow(2, 9 - k);
 const baseSet = new Set();
 function exists(k, x, y) {
   if (k < 5) return baseSet.has(key(k, x, y));
@@ -257,12 +258,12 @@ function addTiles(list, bkey, cls) {
     t.key = kk; t.bkey = bkey; t.s = spacing(t.k); t.ox = ox; t.oz = oz;
     t.min = t.hmin * M.q; t.max = t.hmax * M.q;
     t.cls = cls ? cls[kk] || null : null;
-    if (!t.cls && t.k === MAXLV) {               // no 2 m land cover stored: sample the 4 m parent
-      const par = tiles.get(key(t.k - 1, t.tx >> 1, t.ty >> 1));
-      if (par && par.cls) {
-        const c = new Uint8Array(NV), ox = (t.tx & 1) * N, oy = (t.ty & 1) * N;
-        for (let j = 0; j < NN; j++) for (let i = 0; i < NN; i++) c[j * NN + i] = par.cls[((oy + j) >> 1) * NN + ((ox + i) >> 1)];
-        t.cls = c;
+    if (!t.cls && t.k >= 9) {                    // no land cover stored at this level: sample the nearest ancestor that has it
+      for (let d = 1; d <= t.k - 5; d++) {
+        const par = tiles.get(key(t.k - d, t.tx >> d, t.ty >> d));
+        if (!par || !par.cls) continue;
+        const f = 1 << d;
+        t.clsUp = { src: par.cls, f, ox: (t.tx & (f - 1)) * N, oy: (t.ty & (f - 1)) * N }; break;
       }
     }
     t.mesh = null; t.trees = null; t.lastUsed = frameNo;
@@ -329,13 +330,20 @@ function buildIndex(valid) {
   }
   return new THREE.BufferAttribute(new Uint16Array(idx), 1);
 }
+const tmpCol = new Float32Array(12);
 function colorize(t, nor, col, pos) {
-  const cls = t.cls;
+  const cls = t.cls, up = t.clsUp;
   for (let v = 0; v < NV; v++) {
-    const j = (v / NN) | 0, i = v - j * NN;
-    colorAt(pos[v * 3 + 1], nor[v * 3 + 1] / 127, cls ? cls[v] : 0, col, v * 3, hash(t.tx * N + i, t.ty * N + j));
+    const j = (v / NN) | 0, i = v - j * NN, h = pos[v * 3 + 1], ny = nor[v * 3 + 1] / 127, n = hash(t.tx * N + i, t.ty * N + j);
+    if (up && show.cover) {                       // land cover from a coarser tile: blend the 4 surrounding classes
+      const fx = (up.ox + i) / up.f, fy = (up.oy + j) / up.f, i0 = Math.min(N - 1, fx | 0), j0 = Math.min(N - 1, fy | 0), a = fx - i0, b = fy - j0, S = up.src;
+      const c00 = S[j0 * NN + i0], c01 = S[j0 * NN + i0 + 1], c10 = S[(j0 + 1) * NN + i0], c11 = S[(j0 + 1) * NN + i0 + 1];
+      if (c00 === c01 && c00 === c10 && c00 === c11) { colorAt(h, ny, c00, col, v * 3, n); continue; }
+      colorAt(h, ny, c00, tmpCol, 0, n); colorAt(h, ny, c01, tmpCol, 3, n); colorAt(h, ny, c10, tmpCol, 6, n); colorAt(h, ny, c11, tmpCol, 9, n);
+      for (let c = 0; c < 3; c++) col[v * 3 + c] = (tmpCol[c] * (1 - a) + tmpCol[3 + c] * a) * (1 - b) + (tmpCol[6 + c] * (1 - a) + tmpCol[9 + c] * a) * b;
+    } else colorAt(h, ny, cls ? cls[v] : 0, col, v * 3, n);
   }
-  for (let n = 0; n < NSK; n++) { const [j, i] = EDGES[n], v = j * NN + i, w = NV + n; for (let c = 0; c < 3; c++) col[w * 3 + c] = col[v * 3 + c] * 0.6; }
+  for (let n = 0; n < NSK; n++) { const [j, i] = EDGES[n], v = j * NN + i, w = NV + n; for (let c = 0; c < 3; c++) col[w * 3 + c] = col[v * 3 + c] * 0.9; }
 }
 function buildMesh(t) {
   const s = t.s, q = M.q, h = t.h, m = t.mask;
@@ -465,7 +473,7 @@ const geoConifer = mergeGeoms([new THREE.ConeGeometry(0.24, 0.84, 7, 1).translat
 const geoBroad = mergeGeoms([new THREE.IcosahedronGeometry(0.34, 1).scale(1, 0.95, 1).translate(0, 0.64, 0), new THREE.CylinderGeometry(0.04, 0.055, 0.36, 5).translate(0, 0.18, 0)]);
 const colConifer = [L3([36, 58, 40]), L3([44, 70, 44]), L3([30, 50, 36])], colBroad = [L3([62, 92, 46]), L3([74, 104, 52]), L3([54, 82, 44]), L3([88, 110, 56])];
 
-function areaKeyOf(t) { return t.k === 9 ? (t.tx >> 4) + '_' + (t.ty >> 4) : t.k === 8 ? (t.tx >> 3) + '_' + (t.ty >> 3) : null; }
+function areaKeyOf(t) { if (t.k < 8) return null; const d = t.k - 5; return (t.tx >> d) + '_' + (t.ty >> d); }   // 4 km areas = level-5 tiles
 function wantArea(ak, prio) {
   if (!FX || !FX.areas[ak]) return;
   let a = areas.get(ak);
@@ -585,12 +593,13 @@ function buildLines(l) {
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3(), upY = new THREE.Vector3(0, 1, 0), tmpC = new THREE.Color();
 // recs: [{c, d, dx, dy}] tree records of 2 m tiles, offset (in 2 m nodes) inside tile t; keep < 1 thins them out
 function buildTrees(t, recs, keep = 1) {
-  const q = M.q, f2 = 2 / t.s, h = t.h, gx0 = t.tx * N * t.s / 2, gy0 = t.ty * N * t.s / 2;
+  const q = M.q, f2 = 2 / t.s, lim = N * t.s / 2, h = t.h, gx0 = t.tx * N * t.s / 2, gy0 = t.ty * N * t.s / 2;
   const items = [[], []];
   for (const r of recs) {
     const { c, d, dx, dy } = r;
     for (let i = 0; i < c; i++) {
       const u = d[i] + dx, v = d[c + i] + dy, gu = gx0 + u, gv = gy0 + v, rnd = hash(gu, gv);
+      if (u < 0 || v < 0 || u >= lim || v >= lim) continue;
       if (keep < 1 && hash(gv, gu) > keep) continue;
       items[d[3 * c + i] & 1].push([u, v, d[2 * c + i] * 0.25, rnd, hash(gu + 7, gv)]);
     }
@@ -678,8 +687,10 @@ function select() {
         const a = areas.get(areaKeyOf(t));
         if (a && a.state === 'loaded') {
           const recs = [];
-          if (t.k === 9) { const td = a.trees.get(t.key); if (td) recs.push({ ...td, dx: 0, dy: 0 }); }
-          else for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const td = a.trees.get(key(9, t.tx * 2 + i, t.ty * 2 + j)); if (td) recs.push({ ...td, dx: i * N, dy: j * N }); }
+          if (t.k >= 9) {                        // 2 m tree tile, or the part of it under a 1 m / 0.5 m tile
+            const d = t.k - 9, sub = N >> d, td = a.trees.get(key(9, t.tx >> d, t.ty >> d));
+            if (td) recs.push({ ...td, dx: -(t.tx & ((1 << d) - 1)) * sub, dy: -(t.ty & ((1 << d) - 1)) * sub });
+          } else for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const td = a.trees.get(key(9, t.tx * 2 + i, t.ty * 2 + j)); if (td) recs.push({ ...td, dx: i * N, dy: j * N }); }
           if (recs.length) treeQ.push([t.dist, t, recs]); else t.trees = [];
         }
       }
@@ -695,7 +706,7 @@ function select() {
   buildQ.sort((a, b) => a[0] - b[0]); treeQ.sort((a, b) => a[0] - b[0]);
   const t0 = performance.now(); let built = 0;
   for (const [, c] of buildQ) { if (c.mesh) continue; buildMesh(c); built++; if (performance.now() - t0 > 10) break; }
-  for (const [, t, recs] of treeQ) { if (performance.now() - t0 > 14) break; if (!t.trees) { buildTrees(t, recs, t.k === 9 ? 1 : 0.55); built++; } }
+  for (const [, t, recs] of treeQ) { if (performance.now() - t0 > 14) break; if (!t.trees) { buildTrees(t, recs, t.k >= 9 ? 1 : 0.55); built++; } }
   if (built) dirty = true;
   pump(); evict();
 }
@@ -835,6 +846,7 @@ function loop() {
   try {
     lmsg.textContent = 'Lettura indice';
     M = await (await fetch('manifest.json')).json();
+    MAXLV = M.bundles['11'] ? 11 : M.bundles['10'] ? 10 : 9;
     FX = await fetch('features.json').then(r => r.ok ? r.json() : null).catch(() => null);
     Xc = M.x0 + (M.w - 1) * M.cell / 2; Yc = M.y0 - (M.h - 1) * M.cell / 2;
     for (const [k, x, y] of M.base) baseSet.add(key(k, x, y));

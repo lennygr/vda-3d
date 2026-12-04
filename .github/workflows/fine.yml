@@ -1,0 +1,45 @@
+name: zone-0-5m
+on:
+  push:
+    paths: ['.github/workflows/fine.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: fine, cancel-in-progress: true }
+jobs:
+  fine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/cache@v4
+        with: { path: cache/dtm05, key: dtm05-zip-v1 }
+      - uses: actions/cache@v4
+        with: { path: cache/dtm, key: dtm-zip-v1 }
+      - name: Controlla i dati scaricati
+        run: |
+          mkdir -p cache/dtm05 cache/dtm
+          cat tools/dtm05_ids.lst | xargs -P 3 -I{} sh -c 'f=cache/dtm05/DTM05_0005_{}.zip; [ -s $f ] || curl -sf --retry 6 --retry-delay 15 --retry-all-errors -o $f https://geoprodotti.regione.vda.it/download/DTM05_0005/DTM05_0005_{}.zip || { rm -f $f; echo "ERR {}"; }'
+          [ -s cache/dtm/DTM0508_002_UNICO.zip ] || curl -sf --retry 5 --retry-delay 20 -o cache/dtm/DTM0508_002_UNICO.zip https://geoprodotti.regione.vda.it/download/DTM0508_002/DTM0508_002_UNICO.zip
+          ls cache/dtm05 | wc -l; du -sh cache/dtm05 cache/dtm
+      - name: Strumenti
+        run: pip install numpy >/dev/null
+      - name: Griglia 2 m e tasselli 0,5 m
+        run: |
+          python3 -W ignore tools/asc_to_grid.py cache/dtm/DTM0508_002_UNICO.zip /tmp/g9.npy | tail -1
+          cat tools/dtm05_ids.lst | xargs -n 18 -P 3 python3 tools/asc_info.py cache/dtm05 /tmp/npz > /tmp/info.txt
+          ls /tmp/npz | wc -l; du -sh /tmp/npz; free -g | head -2
+      - name: Livelli 1 m e 0,5 m
+        run: |
+          python3 -W ignore tools/fine.py /tmp/g9.npy /tmp/npz manifest.json .
+          du -sh t/10 t/11; du -scm t c f | tail -1
+      - name: Pubblica
+        run: |
+          tot=$(du -scm t c f | tail -1 | cut -f1); echo "totale MB: $tot"
+          if [ "$tot" -gt 960 ]; then echo "Troppo grande per GitHub Pages"; exit 1; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add t/10 t/11 manifest.json
+          git commit -qm "Terreno a 0,5 m nelle zone del DTM 2005 (fondovalle e corsi d'acqua)"
+          git pull -q --rebase --depth=50 origin main && git push origin HEAD:main
