@@ -6,7 +6,8 @@ Modello 3D navigabile di tutta la Valle d'Aosta nel browser, pubblicato su GitHu
 ## Visualizzatore
 - `index.html` è l'unico file del visualizzatore: three.js r170 da jsDelivr (importmap), OrbitControls,
   worker inline che decodifica i PNG di dati. Deve restare un solo file.
-- Sfondo nero (scelta dell'utente: non aggiungere cieli senza chiedere). Interfaccia in italiano.
+- Sfondo nero (scelta dell'utente); unica eccezione approvata: cielo sfumato nella modalità a piedi (pulsante Cielo). Interfaccia in italiano.
+- Ogni aggiunta ha il suo pulsante: Alberi, Edifici, Ponti, Acque, Colori suolo, Nomi; nel gruppo Luce: Carta/ora/mese, Ombre, Cielo.
 - Vista condivisibile nell'indirizzo: `#Est,Nord,distanza,azimut,inclinazione` (UTM ED50, EPSG:23032).
 - Piè di pagina: attribuzioni Regione Autonoma Valle d'Aosta (CC BY 4.0) e contributori OpenStreetMap (ODbL). Da mantenere.
 
@@ -62,3 +63,9 @@ Modello 3D navigabile di tutta la Valle d'Aosta nel browser, pubblicato su GitHu
 - Server locale (`python3 -m http.server`) + Playwright/Chromium headless sulle viste:
   `#368750,5066450,700,150,38` (Aosta), `#342600,5074000,5000,195,20` (Courmayeur), `#369400,5065300,260,250,35` (zona 0,5 m).
 - Se jsDelivr non è raggiungibile usare una copia locale di three.js r170 solo per i test (non committarla).
+
+## Ortofoto (punto in sospeso)
+- Licenze: 2024 e 2022 Dora CC BY (ripubblicabili con attribuzione), 2012 CC BY-NC.
+- Download: `mappe.regione.vda.it/pub/geonavitg/geodownload.asp?carta=ORTO2024_ED50`, tagli 1:5000; zip su geoprodotti
+  `ORTO2024_ED50_005/ORTO2024_ED50_005_{tavola}.zip`, ma i numeri di tavola stanno nel servizio QDU (layer 11) che richiede un token.
+- Serve un secondo repository con GitHub Pages (nome proposto `vda-3d-orto`) per lo spazio.
