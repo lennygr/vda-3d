@@ -20,7 +20,7 @@ jobs:
       - name: Intestazioni e campione Aosta
         run: |
           pip install numpy >/dev/null
-          python3 tools/asc_info.py cache/dtm05 out 000027 000029 000030 000031 000039 000040 000041 000042 000043 | tee out/info.txt
+          mkdir -p out && python3 tools/asc_info.py cache/dtm05 out 000027 000029 000030 000031 000039 000040 000041 000042 000043 | tee out/info.txt || true
           du -sh out
       - name: Pubblica sul ramo dati05
         run: |

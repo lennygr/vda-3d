@@ -11,12 +11,15 @@ for f in sorted(os.listdir(zd)):
     if not names:
         print(f, 'no asc', z.namelist()[:4]); continue
     with z.open(names[0]) as fh:
-        hdr = {}
+        hdr, rawh = {}, []
         for _ in range(6):
             k, v = fh.readline().decode().split()
-            hdr[k.lower()] = float(v.replace(',', '.'))
+            hdr[k.lower()] = float(v.replace(',', '.')); rawh.append(f'{k}={v}')
+        cs = hdr['cellsize']
+        if 'xllcenter' in hdr:                      # convert cell-centre header to corner
+            hdr['xllcorner'] = hdr['xllcenter'] - cs / 2; hdr['yllcorner'] = hdr['yllcenter'] - cs / 2
         tid = f.split('_')[-1][:-4]
-        info = f"{f} {z.getinfo(names[0]).file_size} " + ' '.join(f'{k}={v:g}' for k, v in hdr.items())
+        info = f"{f} {z.getinfo(names[0]).file_size} " + ' '.join(rawh)
         if tid in sel:
             txt = fh.read().decode().replace(',', '.')
             a = np.array(txt.split(), dtype=np.float32).reshape(int(hdr['nrows']), int(hdr['ncols']))
