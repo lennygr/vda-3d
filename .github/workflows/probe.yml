@@ -14,14 +14,11 @@ jobs:
           mkdir -p diag
           {
             echo "date: $(date -u)"
-            echo "regione HEAD DSM tile: $(curl -s -o /dev/null -w '%{http_code} %{size_download}' -I https://geoprodotti.regione.vda.it/download/DSM0508_002/DSM0508_002_000302.zip)"
-            echo "regione GET small: $(curl -s -o /tmp/x.zip -w '%{http_code} %{size_download} %{speed_download}' https://geoprodotti.regione.vda.it/download/DSM0508_002/DSM0508_002_000302.zip)"
-            echo "overpass status: $(curl -s -o /dev/null -w '%{http_code}' https://overpass-api.de/api/status)"
-            echo "geofabrik: $(curl -s -o /dev/null -w '%{http_code}' -I https://download.geofabrik.de/europe/italy/nord-ovest-latest.osm.pbf)"
-            unzip -l /tmp/x.zip || true
-            unzip -p /tmp/x.zip '*.asc' '*.ASC' 2>/dev/null | head -c 600 || true
-            echo; df -h / | tail -1; nproc; free -g | head -2
-            unzip -v | head -2; python3 --version
+            for id in 000120 000300 000500 000700 000026; do
+              echo "$id GET: $(curl -s -o /tmp/$id.zip -w '%{http_code} %{size_download} %{speed_download}' https://geoprodotti.regione.vda.it/download/DSM0508_002/DSM0508_002_$id.zip)"
+              unzip -l /tmp/$id.zip 2>&1 | head -5; head -c 300 /tmp/$id.zip | strings | head -3
+              sleep 3
+            done
           } > diag/probe.txt 2>&1
       - name: Salva il risultato
         run: |

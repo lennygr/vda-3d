@@ -1,0 +1,54 @@
+name: costruisci-mondo
+on:
+  workflow_dispatch:
+    inputs:
+      max_cls_level: { description: 'Livello massimo dei colori del suolo (8 o 9)', default: '9' }
+  push:
+    paths: ['.github/workflows/mondo.yml']
+permissions:
+  contents: write
+concurrency: { group: mondo, cancel-in-progress: true }
+jobs:
+  mondo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/cache@v4
+        with: { path: cache/dsm, key: dsm-zip-v2, restore-keys: dsm-zip- }
+      - uses: actions/cache@v4
+        with: { path: cache/dtm, key: dtm-zip-v1 }
+      - name: Dati OSM dal ramo osm
+        run: |
+          git fetch -q --depth 1 origin osm
+          git archive FETCH_HEAD osm | tar -x -C . && ls -la osm
+      - name: Scarica DTM e DSM 2 m (Regione Valle d'Aosta)
+        run: |
+          mkdir -p cache/dsm cache/dtm
+          [ -s cache/dtm/DTM0508_002_UNICO.zip ] || curl -sf --retry 5 --retry-delay 20 -o cache/dtm/DTM0508_002_UNICO.zip https://geoprodotti.regione.vda.it/download/DTM0508_002/DTM0508_002_UNICO.zip
+          ls -la cache/dtm
+          cat tools/dsm_ids.lst | xargs -P 4 -I{} sh -c 'f=cache/dsm/DSM0508_002_{}.zip; [ -s $f ] || curl -sf --retry 5 --retry-delay 10 -o $f https://geoprodotti.regione.vda.it/download/DSM0508_002/DSM0508_002_{}.zip || echo "ERR {}"'
+          ls cache/dsm | wc -l; du -sh cache/dsm cache/dtm
+      - name: Strumenti
+        run: pip install numpy scipy pillow pyproj >/dev/null && python3 -c "import pyproj; print(pyproj.__version__)"
+      - name: Griglie DTM e DSM
+        run: |
+          python3 -W ignore tools/asc_to_grid.py cache/dtm/DTM0508_002_UNICO.zip /tmp/g9.npy | tail -3
+          python3 -W ignore tools/dsm_mosaic.py cache/dsm /tmp/dsm9.npy /tmp/dsm_index.json | tail -2
+          df -h / | tail -1; free -g | head -2
+      - name: Alberi, edifici, acque, colori del suolo
+        run: |
+          rm -rf c f features.json
+          python3 -W ignore tools/features.py /tmp/g9.npy /tmp/dsm9.npy osm manifest.json . --max-cls-level ${{ github.event.inputs.max_cls_level || '9' }}
+          du -sh c f t; du -sch c f t | tail -1
+      - name: Pubblica
+        run: |
+          tot=$(du -scm c f t | tail -1 | cut -f1)
+          echo "totale MB: $tot"
+          if [ "$tot" -gt 960 ]; then echo "Troppo grande per GitHub Pages"; exit 1; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add c f features.json
+          git commit -qm "Mondo: colori del suolo, alberi, edifici, acque (OSM + DSM)"
+          git pull -q --rebase --depth=50 origin main && git push origin HEAD:main
