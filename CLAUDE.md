@@ -24,6 +24,11 @@ Modello 3D navigabile di tutta la Valle d'Aosta nel browser, pubblicato su GitHu
 - `names.json`: nomi dei luoghi da OSM (comuni, frazioni, cime, colli, rifugi, bivacchi, laghi, ghiacciai) per etichette e ricerca.
   Generato da `tools/names.py` nel workflow `nomi.yml`. Formato: `{"c":[classi],"p":[[cls,E,N,quota,peso,nome,altri nomi]]}`.
 
+- `bridges.json`: impalcati dei ponti OSM (strade, sentieri, ferrovie) con quote alle spalle e piloni, per 4 km di area nel visualizzatore.
+  Generato in locale con `python3 tools/bridges.py strade.json.gz . bridges.json` (strade dal ramo `osm`; quote lette dai tasselli
+  pubblicati con `tools/dtm_read.py`, circa 15 minuti). Le gallerie (tunnel, layer<0, covered) non sono dipinte né disegnate.
+- `tools/dtm_read.py`: decodificatore Python dei tasselli `t/` (porting di quello del visualizzatore): `Pyramid('.').height(E, N)`.
+
 ## Sorgenti (CC BY 4.0, Regione Autonoma Valle d'Aosta)
 - DTM 2 m: https://geoprodotti.regione.vda.it/download/DTM0508_002/DTM0508_002_UNICO.zip (2,6 GB, Deflate64: serve `unzip` di Info-ZIP).
 - DSM 2 m: `DSM0508_002/DSM0508_002_000001..000914.zip` (elenco in `tools/dsm_ids.lst`).
