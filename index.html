@@ -266,6 +266,19 @@ const sun = new THREE.DirectionalLight(0xfff4e6, 3.3);
 { const az = THREE.MathUtils.degToRad(315), el = THREE.MathUtils.degToRad(42); sun.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); }
 scene.add(sun); scene.add(sun.target);
 const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+// sky, only in walk mode (the rest of the viewer keeps the black background): a dome that follows the camera, drawn first
+const skyU = { zen: { value: new THREE.Color(0x3f74bd) }, hor: { value: new THREE.Color(0xc6d9ee) }, sunD: { value: sun.position.clone().normalize() }, sunC: { value: new THREE.Color(0xfff4e6) }, glow: { value: 1 } };
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1e5, 32, 16), new THREE.ShaderMaterial({
+  uniforms: skyU, side: THREE.BackSide, depthWrite: false, depthTest: false,
+  vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform vec3 zen, hor, sunD, sunC; uniform float glow; varying vec3 vD;
+    void main(){ vec3 d = normalize(vD); float h = d.y;
+      vec3 c = h > 0.0 ? mix(hor, zen, pow(h, 0.45)) : hor * (1.0 + h * 1.5);
+      float s = max(dot(d, sunD), 0.0);
+      c += sunC * (glow * (0.35 * pow(s, 10.0) + 2.0 * pow(s, 900.0)));
+      gl_FragColor = vec4(c, 1.0); }`
+}));
+sky.renderOrder = -1; sky.frustumCulled = false; sky.visible = false; scene.add(sky);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
 controls.zoomToCursor = true; controls.screenSpacePanning = false;
@@ -1202,7 +1215,7 @@ function setMode(m) {
   const prev = mode; mode = m; anim = null; keys.clear(); joy.x = joy.y = lift.v = 0;
   document.querySelectorAll('[data-mode]').forEach(o => o.setAttribute('aria-pressed', o.dataset.mode === m));
   document.body.classList.toggle('free', m !== 'orbit'); document.body.classList.toggle('fly', m === 'fly');
-  hintEl.textContent = HINTS[m];
+  hintEl.textContent = HINTS[m]; sky.visible = m === 'walk';
   if (m === 'orbit') {
     camera.near = 1; camera.updateProjectionMatrix();
     const d = lookDir(), hit = pick(innerWidth / 2, innerHeight / 2);
@@ -1323,11 +1336,19 @@ function sunAt(hour, date = new Date(new Date().getFullYear(), +$('#mon').value,
   return { el, az };
 }
 const SUN_WARM = new THREE.Color(1, 0.62, 0.36), SUN_DAY = new THREE.Color(0xfff4e6), SKY_DAY = new THREE.Color(0xdfe8ff), SKY_NIGHT = new THREE.Color(0x5a6a9a);
+const ZEN_D = new THREE.Color(0x3f74bd), HOR_D = new THREE.Color(0xc6d9ee), HOR_W = new THREE.Color(0xf0a868), ZEN_N = new THREE.Color(0x02050c), HOR_N = new THREE.Color(0x0b1322);
+function setSky(day, warm, dir) {                 // sky colours from daylight (0 night .. 1 day) and sun height (0 low, warm .. 1 high)
+  const t = Math.pow(day, 0.7);
+  skyU.zen.value.copy(ZEN_N).lerp(ZEN_D, t);
+  skyU.hor.value.copy(HOR_N).lerp(HOR_W.clone().lerp(HOR_D, Math.min(1, warm * 1.6)), t);
+  skyU.sunD.value.copy(dir).normalize(); skyU.sunC.value.copy(SUN_WARM).lerp(SUN_DAY, warm); skyU.glow.value = day;
+}
 function applySun(hour) {
   const hro = $('#hro');
   if (hour === null) {
     sunHour = null; sun.castShadow = false; sun.target.position.set(0, 0, 0); sun.target.updateMatrixWorld();
     sun.position.copy(SUN_MAP); sun.intensity = 3.3; sun.color.copy(SUN_DAY); hemi.intensity = 1.1; hemi.color.copy(SKY_DAY); matW.reflectivity = 0.2;
+    setSky(1, 1, SUN_MAP.clone().normalize());
     hro.textContent = '--:--'; $('#sunMap').setAttribute('aria-pressed', 'true'); dirty = true; return;
   }
   const { el, az } = sunAt(hour), e = Math.max(el, 0.01);
@@ -1335,6 +1356,7 @@ function applySun(hour) {
   sunHour = hour; sun.castShadow = el > 0; if (!casters) buildCasters(); fitShadow();
   const day = Math.min(1, Math.max(0, (el * 180 / Math.PI + 4) / 10)), warm = Math.min(1, Math.max(0, el * 180 / Math.PI / 25));
   sun.intensity = 3.3 * day * Math.min(1, 0.35 + Math.sin(e) * 1.6); sun.color.copy(SUN_WARM).lerp(SUN_DAY, warm);
+  setSky(day, warm, sunDir);
   hemi.intensity = 0.18 + 0.92 * Math.min(1, Math.max(0, (el * 180 / Math.PI + 8) / 30)); hemi.color.copy(SKY_NIGHT).lerp(SKY_DAY, day); matW.reflectivity = 0.2 * day;
   hro.textContent = `${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.round(hour % 1 * 60)).padStart(2, '0')}`;
   $('#sunMap').setAttribute('aria-pressed', 'false'); dirty = true;
@@ -1384,7 +1406,7 @@ function loop() {
   readout();
   const busy = inflight > 0 || treeQ.length > 0 || buildQ.length > 0;
   const rendered = dirty || busy;
-  if (rendered) { dirty = false; select(); fitShadow(); renderer.render(scene, camera); }
+  if (rendered) { dirty = false; select(); fitShadow(); if (sky.visible) sky.position.copy(camera.position); renderer.render(scene, camera); }
   updateLabels(rendered);
   const net = inflight ? `Scarico dettaglio… ${(bytesTotal / 1e6).toFixed(0)} MB` : `${(bytesTotal / 1e6).toFixed(0)} MB caricati · ${renderList.length} tasselli`;
   if (net !== lastNet) { netEl.textContent = net; lastNet = net; }
