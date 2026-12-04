@@ -27,6 +27,8 @@ Modello 3D navigabile di tutta la Valle d'Aosta nel browser, pubblicato su GitHu
 - `bridges.json`: impalcati dei ponti OSM (strade, sentieri, ferrovie) con quote alle spalle e piloni, per 4 km di area nel visualizzatore.
   Generato in locale con `python3 tools/bridges.py strade.json.gz . bridges.json` (strade dal ramo `osm`; quote lette dai tasselli
   pubblicati con `tools/dtm_read.py`, circa 15 minuti). Le gallerie (tunnel, layer<0, covered) non sono dipinte né disegnate.
+- `lakes.json`: laghi OSM (lake, reservoir, pond, basin) come superfici piane al livello dell'acqua (25° percentile del terreno
+  dentro il lago). Generato in locale con `python3 tools/lakes.py copertura.json.gz . lakes.json` (ramo `osm`; serve shapely).
 - `tools/dtm_read.py`: decodificatore Python dei tasselli `t/` (porting di quello del visualizzatore): `Pyramid('.').height(E, N)`.
 
 ## Sorgenti (CC BY 4.0, Regione Autonoma Valle d'Aosta)

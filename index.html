@@ -531,7 +531,28 @@ function evict() {
 const areas = new Map();
 const lambert = c => new THREE.MeshLambertMaterial({ color: c });
 const matB = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-const matW = new THREE.MeshLambertMaterial({ color: new THREE.Color().setRGB(lin(64), lin(112), lin(140)), side: THREE.DoubleSide, emissive: new THREE.Color().setRGB(0.01, 0.02, 0.03) });
+// water: Phong with the sun's glint, a soft sky gradient reflected and small tiled ripples (no animation: renders only on change)
+const waterTex = (() => {
+  const S = 128, d = new Uint8Array(S * S * 4), W = [[3, 1, 0.9], [-2, 5, 0.6], [7, -3, 0.35], [1, -9, 0.25], [11, 6, 0.15]];
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    let dx = 0, dy = 0;
+    for (const [kx, ky, a] of W) { const c = Math.cos(2 * Math.PI * (kx * x + ky * y) / S + kx) * a; dx += c * kx; dy += c * ky; }
+    const nx = -dx * 0.06, ny = -dy * 0.06, l = Math.hypot(nx, ny, 1), o = (y * S + x) * 4;
+    d[o] = (nx / l * 0.5 + 0.5) * 255; d[o + 1] = (ny / l * 0.5 + 0.5) * 255; d[o + 2] = (1 / l * 0.5 + 0.5) * 255; d[o + 3] = 255;
+  }
+  const t = new THREE.DataTexture(d, S, S); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+})();
+const skyTex = (() => {
+  const W = 8, H = 32, d = new Uint8Array(W * H * 4);
+  for (let y = 0; y < H; y++) {
+    const v = y / (H - 1), c = v < 0.5 ? [0.42 + 0.4 * v, 0.55 + 0.32 * v, 0.72 + 0.16 * v].map(q => q * 255) : [70, 76, 84];
+    for (let x = 0; x < W; x++) d.set([c[0], c[1], c[2], 255], (y * W + x) * 4);
+  }
+  const t = new THREE.DataTexture(d, W, H); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+})();
+const matW = new THREE.MeshPhongMaterial({ color: new THREE.Color().setRGB(lin(46), lin(88), lin(108)), specular: new THREE.Color(0.55, 0.55, 0.5), shininess: 120,
+  normalMap: waterTex, normalScale: new THREE.Vector2(0.5, 0.5), envMap: skyTex, combine: THREE.MixOperation, reflectivity: 0.2, side: THREE.DoubleSide });
+const WATER_UV = 1 / 14;                          // ripple texture repeats every 14 m
 const matC = new THREE.LineBasicMaterial({ color: 0x3a3a3a });
 const matT = new THREE.MeshLambertMaterial({ color: 0xffffff });
 function mergeGeoms(list) {
@@ -633,7 +654,7 @@ function buildBuildings(b) {
   const bm = new THREE.Mesh(g, matB); bm.castShadow = bm.receiveShadow = true; return bm;
 }
 function buildLines(l) {
-  const P = [], Nn = [], LP = [];
+  const P = [], Nn = [], LP = [], UV = [];
   let o = 0;
   for (let i = 0; i < l.t.length; i++) {
     const n = l.n[i], w = Math.max(1.2, l.w[i]), t = l.t[i];
@@ -647,7 +668,7 @@ function buildLines(l) {
         const a = pt(Math.max(0, j - 1)), b = pt(Math.min(n - 1, j + 1)), c = pt(j);
         let dx = b[0] - a[0], dz = b[2] - a[2]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
         const L_ = [c[0] - dz * w / 2, c[1] + 0.25, c[2] + dx * w / 2], R_ = [c[0] + dz * w / 2, c[1] + 0.25, c[2] - dx * w / 2];
-        if (prevL) { P.push(...prevL, ...prevR, ...R_, ...prevL, ...R_, ...L_); for (let k = 0; k < 6; k++) Nn.push(0, 1, 0); }
+        if (prevL) { P.push(...prevL, ...prevR, ...R_, ...prevL, ...R_, ...L_); for (let k = 0; k < 6; k++) Nn.push(0, 1, 0); for (const q of [prevL, prevR, R_, prevL, R_, L_]) UV.push(q[0] * WATER_UV, q[2] * WATER_UV); }
         prevL = L_; prevR = R_;
       }
     }
@@ -657,7 +678,8 @@ function buildLines(l) {
   if (P.length) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3));
-    g.computeBoundingSphere(); wm = new THREE.Mesh(g, matW);
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
+    g.computeBoundingSphere(); wm = new THREE.Mesh(g, matW); wm.receiveShadow = true;
   }
   if (LP.length) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(LP, 3));
@@ -763,6 +785,34 @@ function buildBridges(J) {
   }
 }
 
+/* ---------- lakes (lakes.json, tools/lakes.py): flat water at the lake level, grouped by 4 km area ---------- */
+const lakeGroups = [];
+function buildLakes(J) {
+  const AR = N * GRP * 2, groups = new Map();
+  for (const [z, ...rings] of J.l) {
+    const xy = rings[0], ax = Math.floor((xy[0] - M.x0) / AR), ay = Math.floor((M.y0 - xy[1]) / AR), gk = ax + '_' + ay;
+    let g = groups.get(gk);
+    if (!g) { const [ox, oz] = tileOrigin(9, ax * GRP, ay * GRP); g = { ox, oz, P: [], UV: [], r: 0 }; groups.set(gk, g); }
+    const loc = r => { const v = []; for (let i = 0; i < r.length; i += 2) v.push(new THREE.Vector2(r[i] - Xc - g.ox, Yc - r[i + 1] - g.oz)); return v; };
+    const outer = loc(rings[0]), holes = rings.slice(1).map(loc), all = outer.concat(...holes);
+    for (const t of THREE.ShapeUtils.triangulateShape(outer, holes)) {
+      const [a, b, c] = t.map(k => all[k]);
+      for (const p of (b.y - a.y) * (c.x - a.x) - (b.x - a.x) * (c.y - a.y) > 0 ? [a, b, c] : [a, c, b]) {   // front face up
+        g.P.push(p.x, z, p.y); g.UV.push((p.x + g.ox) * WATER_UV, (p.y + g.oz) * WATER_UV);
+      }
+    }
+    for (const p of outer) g.r = Math.max(g.r, Math.hypot(p.x - AR / 2, p.y - AR / 2));
+  }
+  for (const g of groups.values()) {
+    const geo = new THREE.BufferGeometry(), n = g.P.length / 3;
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(g.P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(g.UV, 2));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(n * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); geo.computeBoundingSphere();
+    const m = new THREE.Mesh(geo, matW); m.position.set(g.ox, 0, g.oz); m.receiveShadow = true; m.visible = false;
+    m.userData.box = new THREE.Box3(new THREE.Vector3(g.ox, -100, g.oz), new THREE.Vector3(g.ox + AR, 5000, g.oz + AR));
+    terrain.add(m); lakeGroups.push(m);
+  }
+}
+
 /* ---------- LOD selection ---------- */
 const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), box = new THREE.Box3();
 let renderList = [], buildQ = [], treeQ = [];
@@ -842,6 +892,7 @@ function select() {
     if (a.water) a.water.visible = show.water && near;
     if (a.cable) a.cable.visible = show.bld && near;
   }
+  for (const m of lakeGroups) m.visible = show.water && m.userData.box.distanceToPoint(camera.position) < 25000;
   for (const m of bridgeGroups) m.visible = show.bld && m.userData.box.distanceToPoint(camera.position) < AREA_DIST;
   buildQ.sort((a, b) => a[0] - b[0]); treeQ.sort((a, b) => a[0] - b[0]);
   const t0 = performance.now(); let built = 0;
@@ -1272,7 +1323,7 @@ function applySun(hour) {
   const hro = $('#hro');
   if (hour === null) {
     sunHour = null; sun.castShadow = false; sun.target.position.set(0, 0, 0); sun.target.updateMatrixWorld();
-    sun.position.copy(SUN_MAP); sun.intensity = 3.3; sun.color.copy(SUN_DAY); hemi.intensity = 1.1; hemi.color.copy(SKY_DAY);
+    sun.position.copy(SUN_MAP); sun.intensity = 3.3; sun.color.copy(SUN_DAY); hemi.intensity = 1.1; hemi.color.copy(SKY_DAY); matW.reflectivity = 0.2;
     hro.textContent = '--:--'; $('#sunMap').setAttribute('aria-pressed', 'true'); dirty = true; return;
   }
   const { el, az } = sunAt(hour), e = Math.max(el, 0.01);
@@ -1280,7 +1331,7 @@ function applySun(hour) {
   sunHour = hour; sun.castShadow = el > 0; if (!casters) buildCasters(); fitShadow();
   const day = Math.min(1, Math.max(0, (el * 180 / Math.PI + 4) / 10)), warm = Math.min(1, Math.max(0, el * 180 / Math.PI / 25));
   sun.intensity = 3.3 * day * Math.min(1, 0.35 + Math.sin(e) * 1.6); sun.color.copy(SUN_WARM).lerp(SUN_DAY, warm);
-  hemi.intensity = 0.18 + 0.92 * Math.min(1, Math.max(0, (el * 180 / Math.PI + 8) / 30)); hemi.color.copy(SKY_NIGHT).lerp(SKY_DAY, day);
+  hemi.intensity = 0.18 + 0.92 * Math.min(1, Math.max(0, (el * 180 / Math.PI + 8) / 30)); hemi.color.copy(SKY_NIGHT).lerp(SKY_DAY, day); matW.reflectivity = 0.2 * day;
   hro.textContent = `${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.round(hour % 1 * 60)).padStart(2, '0')}`;
   $('#sunMap').setAttribute('aria-pressed', 'false'); dirty = true;
 }
@@ -1342,6 +1393,7 @@ function loop() {
     M = await (await fetch('manifest.json')).json();
     MAXLV = M.bundles['11'] ? 11 : M.bundles['10'] ? 10 : 9;
     FX = await fetch('features.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    const lakesP = fetch('lakes.json').then(r => r.ok ? r.json() : null).catch(() => null);
     const bridgesP = fetch('bridges.json').then(r => r.ok ? r.json() : null).catch(() => null);
     const namesP = fetch('names.json').then(r => r.ok ? r.json() : null).catch(() => null);
     Xc = M.x0 + (M.w - 1) * M.cell / 2; Yc = M.y0 - (M.h - 1) * M.cell / 2;
@@ -1355,6 +1407,7 @@ function loop() {
     addTiles(res.tiles, 'base', cres && cres.cls);
     roots = res.tiles.filter(t => t.k === 0);
     for (const r of roots) buildMesh(r);
+    lakesP.then(J => { if (J) { buildLakes(J); dirty = true; } });
     bridgesP.then(J => { if (J) { buildBridges(J); dirty = true; } });
     namesP.then(J => { if (J) { initNames(J); labDirty = true; } });
     resize(); if (!viewFromHash()) home();
