@@ -94,7 +94,7 @@ body.free.touch #hint{display:none}
     <button data-q="3" aria-pressed="false">Leggero</button><button data-q="1.6" aria-pressed="true">Alto</button><button data-q="1" aria-pressed="false">Massimo</button>
   </div>
   <div class="grp" role="group" aria-label="Elementi"><span>Mostra</span>
-    <button data-lay="trees" aria-pressed="true">Alberi</button><button data-lay="bld" aria-pressed="true">Edifici</button><button data-lay="water" aria-pressed="true">Acque</button><button data-lay="cover" aria-pressed="true">Colori suolo</button><button data-lay="names" aria-pressed="true">Nomi</button>
+    <button data-lay="trees" aria-pressed="true">Alberi</button><button data-lay="bld" aria-pressed="true">Edifici</button><button data-lay="brg" aria-pressed="true">Ponti</button><button data-lay="water" aria-pressed="true">Acque</button><button data-lay="cover" aria-pressed="true">Colori suolo</button><button data-lay="names" aria-pressed="true">Nomi</button>
   </div>
   <div class="grp" role="group" aria-label="Modo di esplorazione"><span>Modo</span>
     <button data-mode="orbit" aria-pressed="true">Panoramica</button><button data-mode="walk" aria-pressed="false">A piedi</button><button data-mode="fly" aria-pressed="false">Volo</button>
@@ -287,7 +287,7 @@ controls.minDistance = 15; controls.maxDistance = 400000;
 controls.rotateSpeed = 0.6; controls.zoomSpeed = 1.6;
 
 let exag = 1, sseLimit = 1.6, dirty = true, frameNo = 0;
-const show = { trees: true, bld: true, water: true, cover: true, names: true, shadow: true, sky: true };
+const show = { trees: true, bld: true, water: true, cover: true, names: true, brg: true, shadow: true, sky: true };
 let Xc, Yc; // world origin (UTM)
 
 /* ---------- tile bookkeeping ---------- */
@@ -856,7 +856,7 @@ function select() {
     if (a.water) a.water.visible = show.water && near;
     if (a.cable) a.cable.visible = show.bld && near;
   }
-  for (const m of bridgeGroups) m.visible = show.bld && m.userData.box.distanceToPoint(camera.position) < AREA_DIST;
+  for (const m of bridgeGroups) m.visible = show.brg && m.userData.box.distanceToPoint(camera.position) < AREA_DIST;
   buildQ.sort((a, b) => a[0] - b[0]); treeQ.sort((a, b) => a[0] - b[0]);
   const t0 = performance.now(); let built = 0;
   for (const [, c] of buildQ) { if (c.mesh) continue; buildMesh(c); built++; if (performance.now() - t0 > 10) break; }
