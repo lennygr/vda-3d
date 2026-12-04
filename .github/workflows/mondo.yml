@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 1 }
       - uses: actions/cache@v4
-        with: { path: cache/dsm, key: dsm-zip-v2, restore-keys: dsm-zip- }
+        with: { path: cache/dsm, key: dsm-zip-v3, restore-keys: dsm-zip- }
       - uses: actions/cache@v4
         with: { path: cache/dtm, key: dtm-zip-v1 }
       - name: Dati OSM dal ramo osm
@@ -28,7 +28,7 @@ jobs:
           mkdir -p cache/dsm cache/dtm
           [ -s cache/dtm/DTM0508_002_UNICO.zip ] || curl -sf --retry 5 --retry-delay 20 -o cache/dtm/DTM0508_002_UNICO.zip https://geoprodotti.regione.vda.it/download/DTM0508_002/DTM0508_002_UNICO.zip
           ls -la cache/dtm
-          cat tools/dsm_ids.lst | xargs -P 4 -I{} sh -c 'f=cache/dsm/DSM0508_002_{}.zip; [ -s $f ] || curl -sf --retry 5 --retry-delay 10 -o $f https://geoprodotti.regione.vda.it/download/DSM0508_002/DSM0508_002_{}.zip || echo "ERR {}"'
+          seq -f '%06g' 1 914 | xargs -P 3 -I{} sh -c 'f=cache/dsm/DSM0508_002_{}.zip; [ -s $f ] || curl -sf --retry 6 --retry-delay 15 --retry-all-errors -o $f https://geoprodotti.regione.vda.it/download/DSM0508_002/DSM0508_002_{}.zip || { rm -f $f; echo "ERR {}"; }'
           ls cache/dsm | wc -l; du -sh cache/dsm cache/dtm
       - name: Strumenti
         run: pip install numpy scipy pillow pyproj >/dev/null && python3 -c "import pyproj; print(pyproj.__version__)"
