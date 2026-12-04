@@ -84,7 +84,10 @@ for ft in feats(src):
         c, w = 8, area_ha
     else:
         continue
-    alt = sorted({v.strip() for k, v in t.items() if (k.startswith('name:') or k in ('alt_name', 'official_name', 'old_name', 'loc_name'))
+    it = (t.get('name:it') or '').strip()
+    if c in (4, 5, 8, 9) and it and it != name:            # natural features: the Italian name when there is one (Cervino, not Matterhorn)
+        name = it
+    alt = sorted({v.strip() for k, v in t.items() if (k.startswith('name') or k in ('alt_name', 'official_name', 'old_name', 'loc_name'))
                   and isinstance(v, str) and v.strip() and v.strip() != name})
     E, Nn = round(p.x), round(p.y)
     k = (c, name.lower())
