@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valle d'Aosta 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, precise, a museum relief model under a single lamp.
+   IDEA: the region as a physical plaster-and-paint relief floating in a dark room.
+   PICTURE: the terrain itself, full screen, nothing in front of it.
+   COLOUR and TYPE: pure black ground, terrain in hypsometric tints, white Inter at small sizes.
+   LAYOUT: canvas fills the window; four small corner overlays, none taller than needed. */
+:root{color-scheme:dark;--ink:#f2f2f0;--dim:rgba(242,242,240,.62);--line:rgba(255,255,255,.14);--chip:rgba(18,18,18,.72)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#view{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;outline:none}
+.ov{position:fixed;z-index:2;pointer-events:none}
+.ov>*{pointer-events:auto}
+#ttl{top:18px;left:20px;max-width:min(440px,70vw)}
+#ttl h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.1}
+#ttl p{margin:4px 0 0;color:var(--dim);font-size:13px}
+#ctl{top:16px;right:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.grp{display:flex;gap:2px;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:3px;backdrop-filter:blur(8px)}
+.grp span{align-self:center;color:var(--dim);font-size:12px;padding:0 8px 0 6px}
+.grp button{appearance:none;border:0;background:transparent;color:var(--ink);font:500 13px Inter,system-ui,sans-serif;min-height:34px;min-width:44px;padding:0 10px;border-radius:7px;cursor:pointer}
+.grp button[aria-pressed=true]{background:#f2f2f0;color:#000}
+.grp button:focus-visible{outline:2px solid #9ec5ff;outline-offset:1px}
+#hint{left:20px;bottom:18px;color:var(--dim);font-size:12.5px;max-width:min(520px,60vw)}
+#stat{right:16px;bottom:16px;text-align:right;font-size:12px;color:var(--dim);display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+#stat a{color:var(--dim)}
+#q{font-variant-numeric:tabular-nums;color:var(--ink);font-size:13px}
+#load{position:fixed;inset:0;display:grid;place-items:center;z-index:3;background:#000;transition:opacity .6s}
+#load.gone{opacity:0;pointer-events:none}
+#load div{text-align:center}
+#load b{display:block;font-weight:500;font-size:15px}
+#load i{display:block;font-style:normal;color:var(--dim);font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}
+#bar{width:220px;height:3px;background:#222;border-radius:3px;margin:14px auto 0;overflow:hidden}
+#bar>u{display:block;height:100%;width:0;background:#f2f2f0;text-decoration:none}
+@media (max-width:600px){#ttl h1{font-size:18px}#ttl p{display:none}#hint{display:none}.grp span{display:none}#stat{left:16px;align-items:flex-start;text-align:left}}
+</style>
+<canvas id="view" tabindex="0" aria-label="Modello 3D della Valle d'Aosta"></canvas>
+<header class="ov" id="ttl">
+  <h1>Valle d'Aosta</h1>
+  <p>Modello digitale del terreno, passo 2 m, rilievo LiDAR 2005–2008</p>
+</header>
+<nav class="ov" id="ctl" aria-label="Opzioni vista">
+  <div class="grp" role="group" aria-label="Esagerazione verticale"><span>Rilievo</span>
+    <button data-ex="1" aria-pressed="true">1×</button><button data-ex="1.5" aria-pressed="false">1,5×</button><button data-ex="2" aria-pressed="false">2×</button>
+  </div>
+  <div class="grp" role="group" aria-label="Dettaglio"><span>Dettaglio</span>
+    <button data-q="3" aria-pressed="false">Leggero</button><button data-q="1.6" aria-pressed="true">Alto</button><button data-q="1" aria-pressed="false">Massimo</button>
+  </div>
+  <div class="grp"><button id="reset">Vista iniziale</button></div>
+</nav>
+<p class="ov" id="hint">Trascina per ruotare · rotella o pizzico per lo zoom · tasto destro o due dita per spostarti · doppio clic per centrare un punto</p>
+<footer class="ov" id="stat">
+  <span id="q">&nbsp;</span>
+  <span id="net">&nbsp;</span>
+  <span>Dati estratti dal DTM della Regione Autonoma Valle d'Aosta · <a href="https://metadati.partout.it/metadata_documents/CC_BY_DTM_v2.pdf" target="_blank" rel="noopener">CC BY 4.0</a></span>
+</footer>
+<div id="load"><div><b>Caricamento del rilievo…</b><i id="lmsg">Preparazione</i><div id="bar"><u></u></div></div></div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+{
+const $ = s => document.querySelector(s);
+const lmsg = $('#lmsg'), lbar = $('#bar>u'), netEl = $('#net'), qEl = $('#q');
+const N = 128, NN = 129, A = 131, MASKLEN = Math.ceil(A * A / 8), MAXLV = 9;
+let M; // manifest
+
+/* ---------- worker: inflate + decode bundles ---------- */
+const workerSrc = `
+const N=${N},NN=${NN},A=${A},MASKLEN=${MASKLEN},EW=133;
+let raw,p;
+function rz(){let z=raw[p++];if(z===254){z=254+(raw[p]|raw[p+1]<<8);p+=2;}else if(z===255){z=raw[p]|raw[p+1]<<8|raw[p+2]<<16;p+=3;}return (z>>>1)^-(z&1);}
+function decRoot(h){
+  for(let j=0;j<A;j++)for(let i=0;i<A;i++){
+    const x=j*A+i;let P;
+    if(j===0)P=i===0?0:h[x-1];else if(i===0)P=h[x-A];
+    else if(i<A-1)P=h[x-1]+((h[x-A+1]-h[x-A-1])>>1);else P=h[x-1]+h[x-A]-h[x-A-1];
+    h[x]=P+rz();
+  }
+}
+const E=new Int32Array(EW*EW);
+function decChild(h,par,qx,qy){
+  E.fill(0);
+  for(let r=0;r<67;r++){const pr=(qy*64+r)*A+qx*64,er=2*r*EW;for(let c=0;c<67;c++)E[er+2*c]=par[pr+c];}
+  for(let R=0;R<67;R++){const row=2*R*EW,st=R>=1&&R<=65;
+    for(let o=1;o<EW;o+=2){const b=E[row+o-1],c=E[row+o+1];
+      const pr=(o<3||o+3>132)?(b+c+1)>>1:(-E[row+o-3]+9*b+9*c-E[row+o+3]+8)>>4;
+      E[row+o]=st?pr+rz():pr;}}
+  for(let o=1;o<EW;o+=2){for(let C=0;C<67;C++){const col=2*C,b=E[(o-1)*EW+col],c=E[(o+1)*EW+col];
+      const pr=(o<3||o+3>132)?(b+c+1)>>1:(-E[(o-3)*EW+col]+9*b+9*c-E[(o+3)*EW+col]+8)>>4;
+      E[o*EW+col]=(C>=1&&C<=65)?pr+rz():pr;}}
+  for(let o=1;o<EW;o+=2)for(let o2=1;o2<EW;o2+=2){
+    const pr=(E[(o-1)*EW+o2]+E[(o+1)*EW+o2]+E[o*EW+o2-1]+E[o*EW+o2+1]+2)>>2;
+    E[o*EW+o2]=pr+rz();}
+  for(let j=0;j<A;j++){const er=(j+1)*EW+1,hr=j*A;for(let i=0;i<A;i++)h[hr+i]=E[er+i];}
+}
+async function unpng(buf){
+  const u=new Uint8Array(buf),v=new DataView(buf);
+  if(u[0]!==137||u[1]!==80||u[2]!==78||u[3]!==71)throw new Error('not png');
+  let q=8,W=0,H=0;const parts=[];
+  while(q<u.length){const len=v.getUint32(q),t=String.fromCharCode(u[q+4],u[q+5],u[q+6],u[q+7]);
+    if(t==='IHDR'){W=v.getUint32(q+8);H=v.getUint32(q+12);}
+    else if(t==='IDAT')parts.push(u.subarray(q+8,q+8+len));
+    else if(t==='IEND')break;
+    q+=12+len;}
+  const z=new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const out=new Uint8Array(W*H);
+  for(let r=0;r<H;r++)out.set(z.subarray(r*(W+1)+1,(r+1)*(W+1)),r*W);
+  return out;
+}
+onmessage=async e=>{
+  const {id,buf,parents}=e.data;
+  try{
+    raw=await unpng(buf);
+    const dv=new DataView(raw.buffer);
+    if(raw[0]!==86||raw[1]!==68||raw[2]!==65||raw[3]!==50)throw new Error('bad magic');
+    const n=dv.getUint16(4,true);p=6;const tiles=[],tr=[],local=new Map();
+    for(let t=0;t<n;t++){
+      const k=raw[p],tx=dv.getUint16(p+1,true),ty=dv.getUint16(p+3,true),fl=raw[p+5],hmin=dv.getUint16(p+6,true),hmax=dv.getUint16(p+8,true),nb=dv.getUint32(p+10,true);p+=14;
+      let mask=null;if(fl&1){mask=raw.slice(p,p+MASKLEN);p+=MASKLEN;tr.push(mask.buffer);}
+      const end=p+nb,h=new Uint16Array(A*A);
+      if(k===0)decRoot(h);
+      else{const pk=(k-1)+'/'+(tx>>1)+'/'+(ty>>1);const par=local.get(pk)||(parents&&parents[pk]);
+        if(!par)throw new Error('missing parent '+pk);
+        decChild(h,par,tx&1,ty&1);}
+      if(p!==end)throw new Error('length mismatch');
+      local.set(k+'/'+tx+'/'+ty,h);
+      tr.push(h.buffer);
+      tiles.push({k,tx,ty,hmin,hmax,h,mask});
+    }
+    postMessage({id,tiles},tr);
+  }catch(err){postMessage({id,error:String(err)});}
+};`;
+const workers = [], wq = new Map(); let wid = 0;
+for (let i = 0; i < Math.min(3, Math.max(1, (navigator.hardwareConcurrency || 2) - 1)); i++) {
+  const w = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' })));
+  w.onmessage = e => { const cb = wq.get(e.data.id); wq.delete(e.data.id); cb && cb(e.data); };
+  workers.push(w);
+}
+const decodeBundle = (buf, parents) => new Promise((res, rej) => {
+  const id = ++wid; wq.set(id, d => d.error ? rej(new Error(d.error)) : res(d.tiles));
+  workers[id % workers.length].postMessage({ id, buf, parents }, [buf]);
+});
+
+/* ---------- fetch with byte counting ---------- */
+let bytesTotal = 0;
+async function getBin(url, onProg) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  const len = +r.headers.get('content-length') || 0;
+  if (!r.body || !onProg) { const b = await r.arrayBuffer(); bytesTotal += b.byteLength; return b; }
+  const rd = r.body.getReader(), parts = []; let got = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; bytesTotal += value.length; onProg(got, len); }
+  const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+  return out.buffer;
+}
+
+/* ---------- three.js scene ---------- */
+const canvas = $('#view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+renderer.setClearColor(0x000000, 1);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 1, 2e6);
+const terrain = new THREE.Group(); scene.add(terrain);
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a241c, 1.1));
+const sun = new THREE.DirectionalLight(0xfff4e6, 3.3);
+{ const az = THREE.MathUtils.degToRad(315), el = THREE.MathUtils.degToRad(42); sun.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); }
+scene.add(sun);
+const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.zoomToCursor = true; controls.screenSpacePanning = false;
+controls.maxPolarAngle = THREE.MathUtils.degToRad(86);
+controls.minDistance = 25; controls.maxDistance = 400000;
+controls.rotateSpeed = 0.6; controls.zoomSpeed = 1.6;
+
+let exag = 1, sseLimit = 1.6, dirty = true, frameNo = 0;
+let Xc, Yc; // world origin (UTM)
+
+/* ---------- tile bookkeeping ---------- */
+const tiles = new Map();          // key -> tile
+const bundles = new Map();        // bkey -> {state, prio, need, keys, lastUsed}
+const key = (k, x, y) => k + '/' + x + '/' + y;
+const spacing = k => M.cell * (1 << (MAXLV - k));
+const baseSet = new Set();
+function exists(k, x, y) {
+  if (k < 5) return baseSet.has(key(k, x, y));
+  const b = M.bundles[k] && M.bundles[k][(x >> 4) + '_' + (y >> 4)];
+  if (!b) return false;
+  const bit = (y & 15) * 16 + (x & 15);
+  const nib = parseInt(b[63 - (bit >> 2)], 16);
+  return ((nib >> (bit & 3)) & 1) === 1;
+}
+function tileOrigin(k, x, y) { // world x,z of inner node (0,0)
+  const s = spacing(k);
+  return [M.x0 + x * N * s - Xc, -(M.y0 - y * N * s - Yc)];
+}
+function addTiles(list, bkey) {
+  for (const t of list) {
+    const kk = key(t.k, t.tx, t.ty);
+    const s = spacing(t.k);
+    const [ox, oz] = tileOrigin(t.k, t.tx, t.ty);
+    t.key = kk; t.bkey = bkey; t.s = s; t.ox = ox; t.oz = oz;
+    t.min = t.hmin * M.q; t.max = t.hmax * M.q;
+    t.mesh = null; t.lastUsed = frameNo;
+    tiles.set(kk, t);
+  }
+}
+
+/* ---------- geometry ---------- */
+const NV = NN * NN, NSK = 4 * NN, NVT = NV + NSK;
+const SRGB = [[300,[74,100,64]],[700,[92,118,70]],[1100,[120,130,80]],[1500,[138,134,92]],[1900,[150,128,98]],[2300,[140,124,112]],[2700,[150,148,146]],[3100,[196,198,200]],[3500,[236,240,244]],[4900,[255,255,255]]];
+const lin = c => Math.pow(c / 255, 2.2);
+const RAMP = SRGB.map(([h, c]) => [h, c.map(lin)]);
+const ROCK = [138, 134, 128].map(lin), SNOW = [236, 240, 245].map(lin);
+const LUT = new Float32Array(5000 * 3);
+for (let m = 0; m < 5000; m++) {
+  let i = 0; while (i < RAMP.length - 2 && m > RAMP[i + 1][0]) i++;
+  const [h0, c0] = RAMP[i], [h1, c1] = RAMP[i + 1];
+  const f = Math.min(1, Math.max(0, (m - h0) / (h1 - h0)));
+  for (let c = 0; c < 3; c++) LUT[m * 3 + c] = c0[c] + (c1[c] - c0[c]) * f;
+}
+function colorAt(h, ny, out, o) {
+  const m = Math.min(4999, Math.max(0, h | 0)) * 3;
+  let r = LUT[m], g = LUT[m + 1], b = LUT[m + 2];
+  const steep = Math.min(1, Math.max(0, (0.82 - ny) / 0.22)) * Math.min(1, Math.max(0, (h - 1200) / 700));
+  if (steep > 0) { r += (ROCK[0] - r) * steep; g += (ROCK[1] - g) * steep; b += (ROCK[2] - b) * steep; }
+  if (h > 2900) {
+    const snow = Math.min(1, (h - 2900) / 500) * Math.min(1, Math.max(0, (ny - 0.6) / 0.2));
+    r += (SNOW[0] - r) * snow; g += (SNOW[1] - g) * snow; b += (SNOW[2] - b) * snow;
+  }
+  out[o] = r * 65535; out[o + 1] = g * 65535; out[o + 2] = b * 65535;
+}
+let sharedIndex = null;
+function edgeList() { // [vertex index] around border, in order per edge
+  const e = [];
+  for (let i = 0; i < NN; i++) e.push([0, i]);          // north row
+  for (let i = 0; i < NN; i++) e.push([NN - 1, i]);     // south row
+  for (let j = 0; j < NN; j++) e.push([j, 0]);          // west col
+  for (let j = 0; j < NN; j++) e.push([j, NN - 1]);     // east col
+  return e;
+}
+const EDGES = edgeList();
+function buildIndex(valid) {
+  const idx = [];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const a = j * NN + i, b = a + 1, c = a + NN, d = c + 1;
+    if (!valid || (valid[a] && valid[b] && valid[c] && valid[d])) { idx.push(a, c, b, b, c, d); continue; }
+    if (valid[a] && valid[c] && valid[b]) idx.push(a, c, b);
+    if (valid[b] && valid[c] && valid[d]) idx.push(b, c, d);
+    if (valid[a] && valid[c] && valid[d] && !valid[b]) idx.push(a, c, d);
+    if (valid[a] && valid[b] && valid[d] && !valid[c]) idx.push(a, d, b);
+  }
+  for (let e = 0; e < 4; e++) for (let i = 0; i < N; i++) {
+    const n0 = e * NN + i, n1 = n0 + 1;
+    const [j0, i0] = EDGES[n0], [j1, i1] = EDGES[n1];
+    const t0 = j0 * NN + i0, t1 = j1 * NN + i1;
+    if (valid && !(valid[t0] && valid[t1])) continue;
+    const s0 = NV + n0, s1 = NV + n1;
+    idx.push(t0, s0, t1, t1, s0, s1);
+  }
+  return new THREE.BufferAttribute(new Uint16Array(idx), 1);
+}
+function buildMesh(t) {
+  const s = t.s, q = M.q, h = t.h, m = t.mask;
+  const pos = new Float32Array(NVT * 3), nor = new Int8Array(NVT * 3), col = new Uint16Array(NVT * 3);
+  const valid = m ? new Uint8Array(NV) : null;
+  const inv8s = 1 / (8 * s);
+  for (let j = 0; j < NN; j++) {
+    for (let i = 0; i < NN; i++) {
+      const x = (j + 1) * A + (i + 1), v = j * NN + i;
+      const hm = h[x] * q;
+      pos[v * 3] = i * s; pos[v * 3 + 1] = hm; pos[v * 3 + 2] = j * s;
+      const dx = ((h[x - A + 1] + 2 * h[x + 1] + h[x + A + 1]) - (h[x - A - 1] + 2 * h[x - 1] + h[x + A - 1])) * q * inv8s;
+      const dz = ((h[x + A - 1] + 2 * h[x + A] + h[x + A + 1]) - (h[x - A - 1] + 2 * h[x - A] + h[x - A + 1])) * q * inv8s;
+      const il = 1 / Math.sqrt(dx * dx + 1 + dz * dz), ny = il;
+      nor[v * 3] = -dx * il * 127; nor[v * 3 + 1] = ny * 127; nor[v * 3 + 2] = -dz * il * 127;
+      colorAt(hm, ny, col, v * 3);
+      if (m) valid[v] = (m[x >> 3] >> (x & 7)) & 1;
+    }
+  }
+  const drop = Math.max(6, s * 6);
+  for (let n = 0; n < NSK; n++) {
+    const [j, i] = EDGES[n], v = j * NN + i, w = NV + n;
+    pos[w * 3] = pos[v * 3]; pos[w * 3 + 1] = pos[v * 3 + 1] - drop; pos[w * 3 + 2] = pos[v * 3 + 2];
+    nor[w * 3] = nor[v * 3]; nor[w * 3 + 1] = nor[v * 3 + 1]; nor[w * 3 + 2] = nor[v * 3 + 2];
+    col[w * 3] = col[v * 3] * 0.6; col[w * 3 + 1] = col[v * 3 + 1] * 0.6; col[w * 3 + 2] = col[v * 3 + 2] * 0.6;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3, true));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
+  if (m) { g.setIndex(buildIndex(valid)); g.userData.own = true; }
+  else { sharedIndex = sharedIndex || buildIndex(null); g.setIndex(sharedIndex); }
+  const span = N * s;
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(span / 2, (t.min + t.max) / 2, span / 2), Math.hypot(span / 2, span / 2, (t.max - t.min) / 2 + drop));
+  const mesh = new THREE.Mesh(g, material);
+  mesh.position.set(t.ox, 0, t.oz);
+  mesh.matrixAutoUpdate = false; mesh.updateMatrix();
+  mesh.visible = false;
+  terrain.add(mesh);
+  t.mesh = mesh;
+}
+function freeMesh(t) {
+  if (!t.mesh) return;
+  terrain.remove(t.mesh);
+  const g = t.mesh.geometry;
+  if (!g.userData.own) g.setIndex(null);
+  g.dispose(); t.mesh = null;
+}
+
+/* ---------- loading queue ---------- */
+let inflight = 0;
+const MAXINFLIGHT = 4;
+function want(k, x, y, prio) {
+  const bk = k + '/' + (x >> 4) + '_' + (y >> 4);
+  let b = bundles.get(bk);
+  if (!b) { b = { state: 'idle', k, ax: x >> 4, ay: y >> 4, prio, need: frameNo, keys: [], lastUsed: frameNo }; bundles.set(bk, b); }
+  if (b.need !== frameNo) { b.need = frameNo; b.prio = prio; } else b.prio = Math.min(b.prio, prio);
+}
+function pump() {
+  if (inflight >= MAXINFLIGHT) return;
+  const q = [];
+  for (const b of bundles.values()) if (b.state === 'idle' && b.need >= frameNo - 1) q.push(b);
+  q.sort((a, b) => a.prio - b.prio);
+  for (const b of q) {
+    if (inflight >= MAXINFLIGHT) break;
+    b.state = 'loading'; inflight++;
+    const bk = b.k + '/' + b.ax + '_' + b.ay;
+    getBin(`t/${b.k}/${b.ax}_${b.ay}.png`).then(buf => {
+      const parents = {};
+      for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
+        const pk = key(b.k - 1, b.ax * 8 + i, b.ay * 8 + j), t = tiles.get(pk);
+        if (t) parents[pk] = t.h;
+      }
+      return decodeBundle(buf, parents);
+    }).then(list => {
+      if (!bundles.has(bk)) return;
+      addTiles(list, bk); b.keys = list.map(t => t.key); b.state = 'loaded'; b.lastUsed = frameNo;
+    }).catch(err => { console.warn(err); b.state = /missing parent/.test(err.message) ? 'idle' : 'error'; })
+      .finally(() => { inflight--; dirty = true; });
+  }
+}
+function evict() {
+  const loaded = [...bundles.values()].filter(b => b.state === 'loaded');
+  if (loaded.length > 20) {
+    loaded.sort((a, b) => a.lastUsed - b.lastUsed);
+    for (const b of loaded.slice(0, loaded.length - 20)) {
+      if (b.lastUsed >= frameNo - 2) break;
+      for (const k of b.keys) { const t = tiles.get(k); if (t) { freeMesh(t); tiles.delete(k); } }
+      bundles.delete(b.k + '/' + b.ax + '_' + b.ay);
+    }
+  }
+  let meshes = [];
+  for (const t of tiles.values()) if (t.mesh && !t.mesh.visible) meshes.push(t);
+  const live = [...tiles.values()].filter(t => t.mesh).length;
+  if (live > 420) {
+    meshes.sort((a, b) => a.lastUsed - b.lastUsed);
+    for (const t of meshes.slice(0, live - 420)) if (t.lastUsed < frameNo - 2) freeMesh(t);
+  }
+}
+
+/* ---------- LOD selection ---------- */
+const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), box = new THREE.Box3();
+let renderList = [], buildQ = [];
+function tileBox(t) {
+  const span = N * t.s, drop = Math.max(6, t.s * 6);
+  box.min.set(t.ox, (t.min - drop) * exag, t.oz);
+  box.max.set(t.ox + span, t.max * exag, t.oz + span);
+  return box;
+}
+function visit(t, kFactor, out) {
+  t.lastUsed = frameNo;
+  const b = bundles.get(t.bkey); if (b) b.lastUsed = frameNo;
+  tileBox(t);
+  if (!frustum.intersectsBox(box)) return;
+  const dist = Math.max(1, box.distanceToPoint(camera.position));
+  const err = t.s * kFactor / dist;
+  if (err > sseLimit && t.k < MAXLV) {
+    const kids = [];
+    for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+      const k = t.k + 1, x = t.tx * 2 + dx, y = t.ty * 2 + dy;
+      if (exists(k, x, y)) kids.push([k, x, y]);
+    }
+    if (kids.length) {
+      let ready = true;
+      for (const [k, x, y] of kids) {
+        const c = tiles.get(key(k, x, y));
+        if (!c) { ready = false; if (k >= 5) want(k, x, y, dist); }
+        else if (!c.mesh) { ready = false; buildQ.push([dist, c]); }
+      }
+      if (ready) { for (const [k, x, y] of kids) visit(tiles.get(key(k, x, y)), kFactor, out); return; }
+    }
+  }
+  out.push(t);
+}
+function select() {
+  frameNo++;
+  camera.updateMatrixWorld();
+  pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  frustum.setFromProjectionMatrix(pv);
+  const kFactor = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+  const out = []; buildQ = [];
+  for (const r of roots) visit(r, kFactor, out);
+  for (const t of renderList) if (t.mesh) t.mesh.visible = false;
+  for (const t of out) if (t.mesh) t.mesh.visible = true;
+  renderList = out;
+  // build closest missing meshes within a time budget
+  buildQ.sort((a, b) => a[0] - b[0]);
+  const t0 = performance.now();
+  let built = 0;
+  for (const [, c] of buildQ) { if (c.mesh) continue; buildMesh(c); built++; if (performance.now() - t0 > 10) break; }
+  if (built) dirty = true;
+  pump(); evict();
+}
+let roots = [];
+
+/* ---------- terrain sampling (for ground clamp, picking, readout) ---------- */
+function heightAt(wx, wz) {
+  const X = wx + Xc, Y = Yc - wz;
+  for (let k = MAXLV; k >= 0; k--) {
+    const s = spacing(k);
+    const u = (X - M.x0) / s, v = (M.y0 - Y) / s;
+    const tx = Math.floor(u / N), ty = Math.floor(v / N);
+    const t = tiles.get(key(k, tx, ty));
+    if (!t) continue;
+    const fu = u - tx * N, fv = v - ty * N;
+    const i = Math.min(N - 1, Math.floor(fu)), j = Math.min(N - 1, Math.floor(fv));
+    const a = fu - i, b = fv - j, h = t.h, x = (j + 1) * A + (i + 1);
+    if (t.mask) { const ok = n => (t.mask[n >> 3] >> (n & 7)) & 1; if (!ok(x) || !ok(x + 1) || !ok(x + A) || !ok(x + A + 1)) return null; }
+    const z = (h[x] * (1 - a) + h[x + 1] * a) * (1 - b) + (h[x + A] * (1 - a) + h[x + A + 1] * a) * b;
+    return z * M.q;
+  }
+  return null;
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(clientX, clientY) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const o = ray.ray.origin.clone(), d = ray.ray.direction;
+  let tr = 0, prevAbove = null, prevT = 0;
+  for (let n = 0; n < 600; n++) {
+    const p = o.clone().addScaledVector(d, tr);
+    const h = heightAt(p.x, p.z);
+    if (h !== null) {
+      const above = p.y - h * exag;
+      if (above <= 0) {
+        if (prevAbove !== null) { // refine by bisection
+          let lo = prevT, hi = tr;
+          for (let b = 0; b < 20; b++) { const mid = (lo + hi) / 2; const pm = o.clone().addScaledVector(d, mid); const hm = heightAt(pm.x, pm.z); if (hm !== null && pm.y - hm * exag <= 0) hi = mid; else lo = mid; }
+          const pf = o.clone().addScaledVector(d, hi); return { p: pf, h: heightAt(pf.x, pf.z) };
+        }
+        return { p, h };
+      }
+      prevAbove = above; prevT = tr;
+      tr += Math.max(1, above * 0.35);
+    } else { prevAbove = null; tr += Math.max(20, tr * 0.02); }
+    if (tr > 600000) break;
+  }
+  return null;
+}
+
+/* ---------- interaction ---------- */
+function home() {
+  const cx = 0, cz = 0;
+  controls.target.set(cx, 1500 * exag, cz);
+  camera.position.set(cx + 8000, 62000, cz + 72000);
+  camera.up.set(0, 1, 0);
+  controls.update(); dirty = true;
+}
+let anim = null;
+function flyTo(p) {
+  const from = controls.target.clone(), off = camera.position.clone().sub(from);
+  const to = p.clone();
+  const t0 = performance.now();
+  anim = () => {
+    const f = Math.min(1, (performance.now() - t0) / 700), e = 1 - Math.pow(1 - f, 3);
+    controls.target.lerpVectors(from, to, e);
+    camera.position.copy(controls.target).add(off);
+    dirty = true;
+    if (f >= 1) anim = null;
+  };
+}
+canvas.addEventListener('dblclick', e => { const hit = pick(e.clientX, e.clientY); if (hit) flyTo(hit.p); });
+controls.addEventListener('change', () => { dirty = true; });
+controls.addEventListener('end', () => { // keep the orbit pivot on the ground under the screen centre
+  const r = canvas.getBoundingClientRect();
+  const hit = pick(r.left + r.width / 2, r.top + r.height / 2);
+  if (hit) { const off = camera.position.clone().sub(controls.target); const d = hit.p.distanceTo(camera.position); controls.target.copy(hit.p); camera.position.copy(hit.p).add(off.setLength(d)); dirty = true; }
+});
+let lastPick = 0, pendingPick = null;
+canvas.addEventListener('pointermove', e => { pendingPick = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerleave', () => { pendingPick = null; qEl.innerHTML = '&nbsp;'; });
+function readout() {
+  if (!pendingPick || performance.now() - lastPick < 120) return;
+  lastPick = performance.now();
+  const hit = pick(pendingPick[0], pendingPick[1]); pendingPick = null;
+  if (!hit || hit.h == null) { qEl.innerHTML = '&nbsp;'; return; }
+  const E = Math.round(hit.p.x + Xc), Nn = Math.round(Yc - hit.p.z);
+  qEl.textContent = `Quota ${Math.round(hit.h).toLocaleString('it-IT')} m · E ${E.toLocaleString('it-IT')} · N ${Nn.toLocaleString('it-IT')}`;
+}
+for (const b of document.querySelectorAll('[data-ex]')) b.addEventListener('click', () => {
+  const nx = +b.dataset.ex, ratio = nx / exag; exag = nx;
+  terrain.scale.y = exag; terrain.updateMatrixWorld(true);
+  controls.target.y *= ratio; camera.position.y *= ratio;
+  document.querySelectorAll('[data-ex]').forEach(o => o.setAttribute('aria-pressed', o === b));
+  dirty = true;
+});
+for (const b of document.querySelectorAll('[data-q]')) b.addEventListener('click', () => {
+  sseLimit = +b.dataset.q;
+  document.querySelectorAll('[data-q]').forEach(o => o.setAttribute('aria-pressed', o === b));
+  dirty = true;
+});
+$('#reset').addEventListener('click', home);
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true;
+}
+addEventListener('resize', resize);
+
+/* ---------- main loop ---------- */
+function clampGround() {
+  const h = heightAt(camera.position.x, camera.position.z);
+  if (h !== null) { const minY = h * exag + 15; if (camera.position.y < minY) { camera.position.y = minY; } }
+}
+let lastNet = '';
+function loop() {
+  requestAnimationFrame(loop);
+  if (anim) anim();
+  controls.update();
+  clampGround();
+  readout();
+  const busy = inflight > 0 || bundles.size && [...bundles.values()].some(b => b.state === 'idle' && b.need >= frameNo - 1);
+  if (dirty || busy) {
+    dirty = false;
+    select();
+    renderer.render(scene, camera);
+  }
+  const net = inflight ? `Scarico dettaglio… ${(bytesTotal / 1e6).toFixed(0)} MB` : `${(bytesTotal / 1e6).toFixed(0)} MB caricati · ${renderList.length} tasselli`;
+  if (net !== lastNet) { netEl.textContent = net; lastNet = net; }
+}
+
+/* ---------- start ---------- */
+(async () => {
+  try {
+    lmsg.textContent = 'Lettura indice';
+    M = await (await fetch('manifest.json')).json();
+    Xc = M.x0 + (M.w - 1) * M.cell / 2; Yc = M.y0 - (M.h - 1) * M.cell / 2;
+    for (const [k, x, y] of M.base) baseSet.add(key(k, x, y));
+    lmsg.textContent = 'Scarico il modello di base';
+    const buf = await getBin('t/base.png', (g, l) => { lmsg.textContent = `Scarico il modello di base · ${(g / 1e6).toFixed(1)} MB`; if (l) lbar.style.width = (100 * g / l).toFixed(1) + '%'; });
+    lmsg.textContent = 'Decodifica';
+    const list = await decodeBundle(buf);
+    addTiles(list, 'base');
+    roots = list.filter(t => t.k === 0);
+    for (const r of roots) buildMesh(r);
+    resize(); home();
+    $('#load').classList.add('gone');
+    canvas.focus();
+    loop();
+  } catch (e) {
+    console.error(e);
+    lmsg.textContent = 'Impossibile caricare i dati del rilievo: ' + e.message;
+  }
+})();
+}
+</script>
+</body>
+</html>
