@@ -20,6 +20,9 @@ Modello 3D navigabile di tutta la Valle d'Aosta nel browser, pubblicato su GitHu
 - `c/`: classi di copertura del suolo per vertice (`VDC1`), livelli fino a 9; a 1 m e 0,5 m il visualizzatore sfuma le classi del L9.
 - `f/{ax}_{ay}.png` + `features.json`: aree da 4 km (= tasselli L5) con alberi (uno per chioma, da DSM-DTM), edifici OSM con
   altezza e tetto dal DSM, fiumi/torrenti/canali e funivie (`VDF1`). Generati da `tools/features.py`.
+  `tools/roofs05.py` li riscrive in `VDF2` (un byte in più per edificio: tipo di tetto 0 ignoto, 1 piano, 2 a capanna sul lato lungo,
+  3 a capanna sul lato corto, 4 a padiglione) con gronda e colmo dal DSM 0,5 m dove esiste. Il visualizzatore legge VDF1 e VDF2.
+  Gli edifici OSM sono spostati di circa -1,75 m E, +3 m N rispetto al DSM (trasformazione di datum): roofs05 stima lo scarto per tavola.
   Strade e ferrovie non sono geometrie: sono dipinte nelle classi del suolo (`c/`).
 - `names.json`: nomi dei luoghi da OSM (comuni, frazioni, cime, colli, rifugi, bivacchi, laghi, ghiacciai) per etichette e ricerca.
   Generato da `tools/names.py` nel workflow `nomi.yml`. Formato: `{"c":[classi],"p":[[cls,E,N,quota,peso,nome,altri nomi]]}`.
@@ -35,12 +38,14 @@ Modello 3D navigabile di tutta la Valle d'Aosta nel browser, pubblicato su GitHu
 - DTM 2 m: https://geoprodotti.regione.vda.it/download/DTM0508_002/DTM0508_002_UNICO.zip (2,6 GB, Deflate64: serve `unzip` di Info-ZIP).
 - DSM 2 m: `DSM0508_002/DSM0508_002_000001..000914.zip` (elenco in `tools/dsm_ids.lst`).
 - DTM 0,5 m (2005): `DTM05_0005/DTM05_0005_000001..000210.zip`, intestazione `XLLCENTER` (elenco in `tools/dtm05_ids.lst`).
+- DSM 0,5 m (2005): `DSM05_0005/DSM05_0005_xxxxxx.zip`, stessi numeri del DTM 0,5 m (circa 15 MB l'uno).
 - Il server della Regione blocca chi fa troppe richieste: massimo 3 download in parallelo.
 - OpenStreetMap (ODbL) da Geofabrik (`nord-ovest-latest.osm.pbf`), convertito nel ramo `osm`
   (`osm/{copertura,acque,strade,edifici}.json.gz`, solo linee e poligoni, tag completi).
 
 ## Elaborazioni (GitHub Actions)
-- `mondo.yml` (costruisci-mondo): rigenera `c/`, `f/`, `features.json` e pubblica su `main`.
+- `mondo.yml` (costruisci-mondo): rigenera `c/`, `f/`, `features.json` (con i tetti di roofs05) e pubblica su `main`.
+- `edifici05.yml`: solo i tetti dal DSM 0,5 m su `f/`, commit sul ramo da cui parte.
 - `fine.yml` (zone-0-5m): livelli 10-11 del terreno.
 - `osm-gf.yml`: aggiorna il ramo `osm` da Geofabrik.
 - `nomi.yml`: rigenera `names.json` sul ramo da cui parte (estratto Geofabrik + confini amministrativi).

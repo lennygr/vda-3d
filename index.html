@@ -200,24 +200,25 @@ function cover(){
 }
 function features(){
   const dv=new DataView(raw.buffer);
-  if(magic(raw)!=='VDF1')throw new Error('bad features');
+  const v2=magic(raw)==='VDF2';if(!v2&&magic(raw)!=='VDF1')throw new Error('bad features');   // VDF2: + roof type byte per building
   const nt=dv.getUint32(4,true),nb=dv.getUint32(8,true),nl=dv.getUint32(12,true);let q=16;const tr=[];
   const trees=[];
   for(let i=0;i<nt;i++){const tx=dv.getUint16(q,true),ty=dv.getUint16(q+2,true),c=dv.getUint16(q+4,true);q+=6;
     const d=raw.slice(q,q+4*c);q+=4*c;trees.push({tx,ty,c,d});tr.push(d.buffer);}
   let npts=0;const bs=[];
-  for(let i=0;i<nb;i++){const n=raw[q];bs.push([q,n]);npts+=n;q+=7+4*n;}
-  const bN=new Uint8Array(nb),bH=new Float32Array(nb*3),bP=new Float32Array(npts*2);let o=0;
-  bs.forEach(([s,n],i)=>{bN[i]=n;bH[i*3]=dv.getUint16(s+1,true)/10;bH[i*3+1]=dv.getUint16(s+3,true)/10;bH[i*3+2]=dv.getUint16(s+5,true)/10;
-    for(let j=0;j<n;j++){bP[o++]=dv.getUint16(s+7+4*j,true)/10-OFFM;bP[o++]=dv.getUint16(s+9+4*j,true)/10-OFFM;}});
-  tr.push(bN.buffer,bH.buffer,bP.buffer);
+  const hb=v2?8:7;
+  for(let i=0;i<nb;i++){const n=raw[q];bs.push([q,n]);npts+=n;q+=hb+4*n;}
+  const bN=new Uint8Array(nb),bT=new Uint8Array(nb),bH=new Float32Array(nb*3),bP=new Float32Array(npts*2);let o=0;
+  bs.forEach(([s,n],i)=>{bN[i]=n;bH[i*3]=dv.getUint16(s+1,true)/10;bH[i*3+1]=dv.getUint16(s+3,true)/10;bH[i*3+2]=dv.getUint16(s+5,true)/10;if(v2)bT[i]=raw[s+7];
+    for(let j=0;j<n;j++){bP[o++]=dv.getUint16(s+hb+4*j,true)/10-OFFM;bP[o++]=dv.getUint16(s+hb+2+4*j,true)/10-OFFM;}});
+  tr.push(bN.buffer,bT.buffer,bH.buffer,bP.buffer);
   const ls=[];let lp=0;
   for(let i=0;i<nl;i++){const t=raw[q],w=raw[q+1],n=dv.getUint16(q+2,true);ls.push([q,t,w,n]);lp+=n;q+=4+6*n;}
   const lT=new Uint8Array(nl),lW=new Float32Array(nl),lN=new Uint16Array(nl),lP=new Float32Array(lp*3);o=0;
   ls.forEach(([s,t,w,n],i)=>{lT[i]=t;lW[i]=w/4;lN[i]=n;
     for(let j=0;j<n;j++){lP[o++]=dv.getUint16(s+4+4*j,true)/10-OFFM;lP[o++]=dv.getUint16(s+6+4*j,true)/10-OFFM;lP[o++]=dv.getUint16(s+4+4*n+2*j,true)/10;}});
   tr.push(lT.buffer,lW.buffer,lN.buffer,lP.buffer);
-  return [{trees,b:{n:bN,h:bH,p:bP},l:{t:lT,w:lW,n:lN,p:lP}},tr];
+  return [{trees,b:{n:bN,t:bT,h:bH,p:bP},l:{t:lT,w:lW,n:lN,p:lP}},tr];
 }
 onmessage=async e=>{
   const {id,buf,parents,kind}=e.data;
@@ -623,8 +624,10 @@ function buildBuildings(b) {
       const ar = (a1 - a0) * (b1 - b0); if (!best || ar < best.ar) best = { ar, ux, uy, a0, a1, b0, b1 };
     }
     let parea = 0; for (let j = 0; j < n; j++) { const [x0, y0] = pts[j], [x1, y1] = pts[(j + 1) % n]; parea += x0 * y1 - x1 * y0; } parea = Math.abs(parea) / 2;
-    const gable = best && roof - wall > 1 && parea / best.ar > 0.8 && Math.min(best.a1 - best.a0, best.b1 - best.b0) < 26;
-    const top = gable ? wall : roof;
+    // roof type from the 0.5 m DSM (VDF2: 1 flat, 2 gable along the long side, 3 gable along the short side, 4 hipped), else guessed
+    const rt = b.t ? b.t[i] : 0, rect = best && parea / best.ar > 0.8;
+    const gable = rt ? rect && rt >= 2 && roof - wall > 0.3 : best && roof - wall > 1 && rect && Math.min(best.a1 - best.a0, best.b1 - best.b0) < 26;
+    const top = gable ? wall : rt >= 2 ? wall + (roof - wall) * 0.5 : roof;
     for (let j = 0; j < n; j++) {
       const [x0, y0] = pts[j], [x1, y1] = pts[(j + 1) % n];
       quad([x0, base, y0], [x1, base, y1], [x1, top, y1], [x0, top, y0], wc);
@@ -632,14 +635,15 @@ function buildBuildings(b) {
     if (gable) {
       let { ux, uy, a0, a1, b0, b1 } = best;
       if (a1 - a0 < b1 - b0) { [ux, uy] = [-uy, ux]; [a0, a1, b0, b1] = [b0, b1, -a1, -a0]; }
+      if (rt === 3) { [ux, uy] = [-uy, ux]; [a0, a1, b0, b1] = [b0, b1, -a1, -a0]; }   // ridge along the short side
       const W = (a, bb) => [a * ux - bb * uy, a * uy + bb * ux];
-      const bm = (b0 + b1) / 2;
-      const c00 = W(a0, b0), c10 = W(a1, b0), c11 = W(a1, b1), c01 = W(a0, b1), r0 = W(a0, bm), r1 = W(a1, bm);
+      const bm = (b0 + b1) / 2, hip = rt === 4 ? Math.min((b1 - b0) / 2, (a1 - a0) / 2) : 0;
+      const c00 = W(a0, b0), c10 = W(a1, b0), c11 = W(a1, b1), c01 = W(a0, b1), r0 = W(a0 + hip, bm), r1 = W(a1 - hip, bm);
       const e = (p, y) => [p[0], y, p[1]];
       quad(e(c00, wall), e(c10, wall), e(r1, roof), e(r0, roof), rc);
       quad(e(c01, wall), e(c11, wall), e(r1, roof), e(r0, roof), rc);
-      tri(e(c00, wall), e(c01, wall), e(r0, roof), wc);
-      tri(e(c10, wall), e(c11, wall), e(r1, roof), wc);
+      tri(e(c00, wall), e(c01, wall), e(r0, roof), hip ? rc : wc);   // gable end wall, or hip slope
+      tri(e(c10, wall), e(c11, wall), e(r1, roof), hip ? rc : wc);
     } else {
       const contour = pts.map(([x, y]) => new THREE.Vector2(x, y));
       for (const [a, bb, c] of THREE.ShapeUtils.triangulateShape(contour, [])) tri([pts[a][0], roof, pts[a][1]], [pts[bb][0], roof, pts[bb][1]], [pts[c][0], roof, pts[c][1]], rc);
