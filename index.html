@@ -293,8 +293,26 @@ function tileOrigin(k, x, y) {
   const s = spacing(k);
   return [M.x0 + x * N * s - Xc, -(M.y0 - y * N * s - Yc)];
 }
+// 1 m / 0.5 m tiles only cover part of their area (mask): fill the missing nodes from the parent so the
+// finer tile leaves no hole. The decoded heights stay in t.hraw: children are predicted from them.
+function fillFromParent(t) {
+  const par = tiles.get(key(t.k - 1, t.tx >> 1, t.ty >> 1)); if (!par) return;
+  const m = t.mask.slice(), pm = par.mask, h = t.h.slice(), ph = par.h, ox = (t.tx & 1) * 64, oy = (t.ty & 1) * 64;
+  const ok = n => !pm || ((pm[n >> 3] >> (n & 7)) & 1);
+  let all = true, lo = t.hmin, hi = t.hmax;
+  for (let j = 0; j < A; j++) for (let i = 0; i < A; i++) {
+    const x = j * A + i; if ((m[x >> 3] >> (x & 7)) & 1) continue;
+    const pu = ox + (i - 1) / 2 + 1, pv = oy + (j - 1) / 2 + 1, i0 = Math.floor(pu), j0 = Math.floor(pv), a = pu - i0, b = pv - j0;
+    const i1 = Math.min(A - 1, i0 + 1), j1 = Math.min(A - 1, j0 + 1), n00 = j0 * A + i0, n01 = j0 * A + i1, n10 = j1 * A + i0, n11 = j1 * A + i1;
+    if (!(ok(n00) && ok(n01) && ok(n10) && ok(n11))) { all = false; continue; }
+    const v = Math.round((ph[n00] * (1 - a) + ph[n01] * a) * (1 - b) + (ph[n10] * (1 - a) + ph[n11] * a) * b);
+    h[x] = v; m[x >> 3] |= 1 << (x & 7); if (v < lo) lo = v; if (v > hi) hi = v;
+  }
+  t.hraw = t.h; t.h = h; t.mask = all ? null : m; t.hmin = lo; t.hmax = hi;
+}
 function addTiles(list, bkey, cls) {
   for (const t of list) {
+    if (t.k >= 10 && t.mask) fillFromParent(t);
     const kk = key(t.k, t.tx, t.ty);
     const [ox, oz] = tileOrigin(t.k, t.tx, t.ty);
     t.key = kk; t.bkey = bkey; t.s = spacing(t.k); t.ox = ox; t.oz = oz;
@@ -354,9 +372,12 @@ const hash = (a, b) => { let x = (a * 374761393 + b * 668265263) | 0; x = (x ^ (
 const NV = NN * NN, NSK = 4 * NN, NVT = NV + NSK;
 let sharedIndex = null;
 const EDGES = (() => { const e = []; for (let i = 0; i < NN; i++) e.push([0, i]); for (let i = 0; i < NN; i++) e.push([NN - 1, i]); for (let j = 0; j < NN; j++) e.push([j, 0]); for (let j = 0; j < NN; j++) e.push([j, NN - 1]); return e; })();
-function buildIndex(valid) {
+// cells (and skirts) of the quadrants in bitmask q (bit = dy*2+dx): a tile is drawn only where it has no finer child
+const inQ = (q, j, i) => (q >> ((j >= N / 2 ? 2 : 0) + (i >= N / 2 ? 1 : 0))) & 1;
+function indexArray(valid, q = 15) {
   const idx = [];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    if (q !== 15 && !inQ(q, j, i)) continue;
     const a = j * NN + i, b = a + 1, c = a + NN, d = c + 1;
     if (!valid || (valid[a] && valid[b] && valid[c] && valid[d])) { idx.push(a, c, b, b, c, d); continue; }
     if (valid[a] && valid[c] && valid[b]) idx.push(a, c, b);
@@ -368,9 +389,20 @@ function buildIndex(valid) {
     const n0 = e * NN + i, n1 = n0 + 1, [j0, i0] = EDGES[n0], [j1, i1] = EDGES[n1];
     const t0 = j0 * NN + i0, t1 = j1 * NN + i1;
     if (valid && !(valid[t0] && valid[t1])) continue;
+    if (q !== 15 && !inQ(q, Math.min(j0, j1), Math.min(i0, i1))) continue;
     idx.push(t0, NV + n0, t1, t1, NV + n0, NV + n1);
   }
-  return new THREE.BufferAttribute(new Uint16Array(idx), 1);
+  return new Uint16Array(idx);
+}
+const buildIndex = valid => new THREE.BufferAttribute(indexArray(valid), 1);
+const quadIndex = [];                             // shared indexes of unmasked tiles, by quadrant bitmask
+const getQuadIndex = q => quadIndex[q] || (quadIndex[q] = new THREE.BufferAttribute(indexArray(null, q), 1));
+function setDraw(t) {                             // show only the quadrants in t.draw
+  const g = t.mesh.geometry, q = t.draw;
+  if (!g.userData.own) { const want = q === 15 ? sharedIndex : getQuadIndex(q); if (g.index !== want) g.setIndex(want); return; }
+  if (g.userData.q === q) return;                 // masked tile: rewrite its own index in place
+  const arr = indexArray(g.userData.valid, q);
+  g.index.array.set(arr); g.index.needsUpdate = true; g.setDrawRange(0, arr.length); g.userData.q = q;
 }
 const tmpCol = new Float32Array(12);
 function colorize(t, nor, col, pos) {
@@ -412,7 +444,7 @@ function buildMesh(t) {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3, true));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
-  if (m) { g.setIndex(buildIndex(valid)); g.userData.own = true; }
+  if (m) { g.setIndex(buildIndex(valid)); g.userData.own = true; g.userData.valid = valid; g.userData.q = 15; }
   else { sharedIndex = sharedIndex || buildIndex(null); g.setIndex(sharedIndex); }
   const span = N * s;
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(span / 2, (t.min + t.max) / 2, span / 2), Math.hypot(span / 2, span / 2, (t.max - t.min) / 2 + drop));
@@ -465,7 +497,7 @@ async function loadBundle(b) {
   const parents = {};
   for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
     const pk = key(b.k - 1, b.ax * 8 + i, b.ay * 8 + j), t = tiles.get(pk);
-    if (t) parents[pk] = t.h;
+    if (t) parents[pk] = t.hraw || t.h;
   }
   const [res, cres] = await Promise.all([decode(buf, 'terrain', parents), cbuf ? decode(cbuf, 'cover').catch(() => null) : null]);
   if (!bundles.has(bk)) return;
@@ -637,19 +669,19 @@ const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THRE
 // recs: [{c, d, dx, dy}] tree records of 2 m tiles, offset (in 2 m nodes) inside tile t; keep < 1 thins them out
 function buildTrees(t, recs, keep = 1) {
   const q = M.q, f2 = 2 / t.s, lim = N * t.s / 2, h = t.h, gx0 = t.tx * N * t.s / 2, gy0 = t.ty * N * t.s / 2;
-  const items = [[], []];
+  const items = [0, 1, 2, 3].map(() => [[], []]);   // per quadrant (see t.draw), per kind
   for (const r of recs) {
     const { c, d, dx, dy } = r;
     for (let i = 0; i < c; i++) {
       const u = d[i] + dx, v = d[c + i] + dy, gu = gx0 + u, gv = gy0 + v, rnd = hash(gu, gv);
       if (u < 0 || v < 0 || u >= lim || v >= lim) continue;
       if (keep < 1 && hash(gv, gu) > keep) continue;
-      items[d[3 * c + i] & 1].push([u, v, d[2 * c + i] * 0.25, rnd, hash(gu + 7, gv)]);
+      items[(v >= lim / 2 ? 2 : 0) + (u >= lim / 2 ? 1 : 0)][d[3 * c + i] & 1].push([u, v, d[2 * c + i] * 0.25, rnd, hash(gu + 7, gv)]);
     }
   }
   const meshes = [];
-  for (const [conifer, geo, pal] of [[1, geoConifer, colConifer], [0, geoBroad, colBroad]]) {
-    const list = items[conifer]; if (!list.length) continue;
+  for (let qd = 0; qd < 4; qd++) for (const [conifer, geo, pal] of [[1, geoConifer, colConifer], [0, geoBroad, colBroad]]) {
+    const list = items[qd][conifer]; if (!list.length) continue;
     const im = new THREE.InstancedMesh(geo, matT, list.length);
     list.forEach(([u, v, H, rnd, r2], k) => {
       const fu = u * f2, fv = v * f2, i0 = Math.min(N - 1, fu | 0), j0 = Math.min(N - 1, fv | 0), a = fu - i0, b = fv - j0, x = (j0 + 1) * A + (i0 + 1);
@@ -664,7 +696,7 @@ function buildTrees(t, recs, keep = 1) {
     });
     im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
     im.computeBoundingSphere();
-    im.position.set(t.ox, 0, t.oz); im.matrixAutoUpdate = false; im.updateMatrix();
+    im.position.set(t.ox, 0, t.oz); im.matrixAutoUpdate = false; im.updateMatrix(); im.userData.q = qd;
     im.castShadow = true; terrain.add(im); meshes.push(im);
   }
   t.trees = meshes;
@@ -705,10 +737,16 @@ function visit(t, kFactor, out) {
         if (!c) { ready = false; if (k >= 5) want(k, x, y, dist); }
         else if (!c.mesh) { ready = false; c.lastUsed = frameNo; buildQ.push([dist, c]); }   // keep evict() from freeing it as soon as it is built
       }
-      if (ready) { for (const [k, x, y] of kids) visit(tiles.get(key(k, x, y)), kFactor, out); return; }
+      if (ready) {
+        for (const [k, x, y] of kids) visit(tiles.get(key(k, x, y)), kFactor, out);
+        if (kids.length === 4) return;
+        // finer data only on part of this tile: draw this tile's other quadrants
+        let q = 15; for (const [, x, y] of kids) q &= ~(1 << ((y & 1) * 2 + (x & 1)));
+        t.draw = q; out.push(t); return;
+      }
     }
   }
-  out.push(t);
+  t.draw = 15; out.push(t);
 }
 const AREA_DIST = 6000;
 const treeDist = () => sseLimit >= 3 ? 900 : sseLimit > 1.2 ? 2200 : 3500;
@@ -722,10 +760,12 @@ function select() {
   for (const r of roots) visit(r, kFactor, out);
   for (const t of renderList) { if (t.mesh) t.mesh.visible = false; if (t.trees) for (const m of t.trees) m.visible = false; }
   for (const t of out) {
-    if (t.mesh) t.mesh.visible = true;
+    if (t.mesh) {
+      t.mesh.visible = true; setDraw(t);
+    }
     if (t.k >= 8 && FX) { const ak = areaKeyOf(t); if (ak) wantArea(ak, t.dist); }
     if (t.k >= 8 && show.trees && t.dist < treeDist()) {
-      if (t.trees) for (const m of t.trees) m.visible = true;
+      if (t.trees) for (const m of t.trees) m.visible = ((t.draw >> m.userData.q) & 1) === 1;
       else {
         const a = areas.get(areaKeyOf(t));
         if (a && a.state === 'loaded') {
@@ -1198,7 +1238,9 @@ function buildCasters() {
   for (const t of tiles.values()) {
     if (t.k !== 4) continue;
     if (!t.mesh) buildMesh(t);
-    const m = new THREE.Mesh(t.mesh.geometry.clone(), matCaster);   // own copy: the visible mesh may be freed
+    const cg = t.mesh.geometry.clone();          // own copy (the visible mesh may be freed), always the whole tile
+    cg.setIndex(cg.userData.own ? buildIndex(cg.userData.valid) : sharedIndex); cg.setDrawRange(0, Infinity);
+    const m = new THREE.Mesh(cg, matCaster);
     m.position.set(t.ox, -12, t.oz); m.matrixAutoUpdate = false; m.updateMatrix();   // a little low: no false shadows on the fine terrain
     m.castShadow = true; m.layers.set(1); m.frustumCulled = false; casters.add(m);
   }
