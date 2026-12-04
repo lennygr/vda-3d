@@ -5,7 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: { group: nomi-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: nomi-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   nomi:
     runs-on: ubuntu-latest
