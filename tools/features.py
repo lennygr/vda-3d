@@ -265,6 +265,8 @@ def main():
         t = el.get('tags', {})
         if t.get('tunnel') in ('yes', 'building_passage') or str(t.get('layer', '0')).startswith('-') or t.get('covered') == 'yes':
             continue
+        if t.get('bridge') not in (None, 'no') and 'aerialway' not in t:   # bridges are drawn as decks by the viewer (bridges.json)
+            continue
         if 'aerialway' in t and t['aerialway'] not in ('pylon', 'station', 'goods'):
             for ln in lines(el): cables.append((t['aerialway'], ln))
             continue
