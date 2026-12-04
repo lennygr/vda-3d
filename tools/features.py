@@ -360,7 +360,11 @@ def main():
             m = np.zeros((by1c - by0c, bx1c - bx0c), bool)
             m[min(m.shape[0] - 1, max(0, int(round(cym)) - by0c)), min(m.shape[1] - 1, max(0, int(round(cxm)) - bx0c))] = True
         d_t = np.asarray(dtm_m[r0 + by0c:r0 + by1c, c0 + bx0c:c0 + bx1c])
-        d_s = dsm_rows(by0c, by1c)[:, bx0c:bx1c]
+        d_s = np.zeros_like(d_t)
+        ra, ca = r0 + by0c - dR, c0 + bx0c - dC
+        sa, sb, ta, tb = max(0, ra), min(dsm_m.shape[0], ra + d_t.shape[0]), max(0, ca), min(dsm_m.shape[1], ca + d_t.shape[1])
+        if sb > sa and tb > ta:
+            d_s[sa - ra:sb - ra, ta - ca:tb - ca] = dsm_m[sa:sb, ta:tb]
         ring_dil = ndimage.binary_dilation(m, iterations=1)
         tv = d_t[ring_dil & (d_t > 0)]
         if tv.size == 0:

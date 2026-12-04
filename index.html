@@ -282,7 +282,7 @@ for (let m = 0; m < 5000; m++) {
 }
 const ROCK = L3([138, 134, 128]), SNOW = L3([236, 240, 245]);
 // land-cover classes (tools/features.py)
-const CC = [null, L3([44, 66, 40]), L3([92, 100, 60]), L3([112, 134, 70]), L3([134, 142, 78]), L3([132, 128, 122]), L3([226, 234, 242]),
+const CC = [null, L3([44, 66, 40]), L3([92, 100, 60]), L3([98, 130, 62]), L3([124, 138, 72]), L3([132, 128, 122]), L3([226, 234, 242]),
   L3([50, 88, 116]), L3([88, 108, 84]), L3([138, 138, 118]), L3([86, 86, 90]), L3([122, 120, 116]), L3([150, 132, 104]), L3([96, 84, 76]), L3([132, 126, 118]), L3([104, 146, 78])];
 const ALPINE = L3([116, 130, 78]), CONIF = L3([34, 54, 38]);
 function colorAt(h, ny, c, out, o, n) {
@@ -582,26 +582,33 @@ function buildLines(l) {
   return [wm, cm];
 }
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3(), upY = new THREE.Vector3(0, 1, 0), tmpC = new THREE.Color();
-function buildTrees(t, td) {
-  const c = td.c, d = td.d, q = M.q, s = t.s;
-  let nc = 0; for (let i = 0; i < c; i++) nc += d[3 * c + i] & 1;
-  const meshes = [];
-  for (const [geo, cnt, conifer, pal] of [[geoConifer, nc, 1, colConifer], [geoBroad, c - nc, 0, colBroad]]) {
-    if (!cnt) continue;
-    const im = new THREE.InstancedMesh(geo, matT, cnt); let k = 0;
+// recs: [{c, d, dx, dy}] tree records of 2 m tiles, offset (in 2 m nodes) inside tile t; keep < 1 thins them out
+function buildTrees(t, recs, keep = 1) {
+  const q = M.q, f2 = 2 / t.s, h = t.h, gx0 = t.tx * N * t.s / 2, gy0 = t.ty * N * t.s / 2;
+  const items = [[], []];
+  for (const r of recs) {
+    const { c, d, dx, dy } = r;
     for (let i = 0; i < c; i++) {
-      if ((d[3 * c + i] & 1) !== conifer) continue;
-      const u = d[i], v = d[c + i], H = d[2 * c + i] * 0.25;
-      const gy = t.h[(v + 1) * A + (u + 1)] * q - 0.3;
-      const rnd = hash(t.tx * 131 + u, t.ty * 131 + v), wv = 0.85 + 0.3 * rnd;
-      tmpP.set(u * s + (rnd - 0.5) * 1.2, gy, v * s + (hash(u, v) - 0.5) * 1.2);
+      const u = d[i] + dx, v = d[c + i] + dy, gu = gx0 + u, gv = gy0 + v, rnd = hash(gu, gv);
+      if (keep < 1 && hash(gv, gu) > keep) continue;
+      items[d[3 * c + i] & 1].push([u, v, d[2 * c + i] * 0.25, rnd, hash(gu + 7, gv)]);
+    }
+  }
+  const meshes = [];
+  for (const [conifer, geo, pal] of [[1, geoConifer, colConifer], [0, geoBroad, colBroad]]) {
+    const list = items[conifer]; if (!list.length) continue;
+    const im = new THREE.InstancedMesh(geo, matT, list.length);
+    list.forEach(([u, v, H, rnd, r2], k) => {
+      const fu = u * f2, fv = v * f2, i0 = Math.min(N - 1, fu | 0), j0 = Math.min(N - 1, fv | 0), a = fu - i0, b = fv - j0, x = (j0 + 1) * A + (i0 + 1);
+      const gy = ((h[x] * (1 - a) + h[x + 1] * a) * (1 - b) + (h[x + A] * (1 - a) + h[x + A + 1] * a) * b) * q - 0.3;
+      const wv = 0.85 + 0.3 * rnd;
+      tmpP.set(u * 2 + (rnd - 0.5) * 1.2, gy, v * 2 + (r2 - 0.5) * 1.2);
       tmpQ.setFromAxisAngle(upY, rnd * 6.283);
       tmpS.set(H * wv, H, H * wv);
       im.setMatrixAt(k, tmpM.compose(tmpP, tmpQ, tmpS));
-      const pc = pal[Math.floor(rnd * 7919) % pal.length], f = 0.85 + 0.3 * hash(v, u);
+      const pc = pal[Math.floor(rnd * 7919) % pal.length], f = 0.85 + 0.3 * r2;
       im.setColorAt(k, tmpC.setRGB(pc[0] * f, pc[1] * f, pc[2] * f));
-      k++;
-    }
+    });
     im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
     im.computeBoundingSphere();
     im.position.set(t.ox, 0, t.oz); im.matrixAutoUpdate = false; im.updateMatrix();
@@ -650,7 +657,8 @@ function visit(t, kFactor, out) {
   }
   out.push(t);
 }
-const TREE_DIST = 2200, AREA_DIST = 6000;
+const AREA_DIST = 6000;
+const treeDist = () => sseLimit >= 3 ? 900 : sseLimit > 1.2 ? 2200 : 3500;
 function select() {
   frameNo++;
   camera.updateMatrixWorld();
@@ -663,9 +671,17 @@ function select() {
   for (const t of out) {
     if (t.mesh) t.mesh.visible = true;
     if (t.k >= 8 && FX) { const ak = areaKeyOf(t); if (ak) wantArea(ak, t.dist); }
-    if (t.k === 9 && show.trees && t.dist < TREE_DIST) {
+    if (t.k >= 8 && show.trees && t.dist < treeDist()) {
       if (t.trees) for (const m of t.trees) m.visible = true;
-      else { const a = areas.get((t.tx >> 4) + '_' + (t.ty >> 4)); const td = a && a.state === 'loaded' && a.trees.get(t.key); if (td) treeQ.push([t.dist, t, td]); }
+      else {
+        const a = areas.get(areaKeyOf(t));
+        if (a && a.state === 'loaded') {
+          const recs = [];
+          if (t.k === 9) { const td = a.trees.get(t.key); if (td) recs.push({ ...td, dx: 0, dy: 0 }); }
+          else for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const td = a.trees.get(key(9, t.tx * 2 + i, t.ty * 2 + j)); if (td) recs.push({ ...td, dx: i * N, dy: j * N }); }
+          if (recs.length) treeQ.push([t.dist, t, recs]); else t.trees = [];
+        }
+      }
     }
   }
   renderList = out;
@@ -678,7 +694,7 @@ function select() {
   buildQ.sort((a, b) => a[0] - b[0]); treeQ.sort((a, b) => a[0] - b[0]);
   const t0 = performance.now(); let built = 0;
   for (const [, c] of buildQ) { if (c.mesh) continue; buildMesh(c); built++; if (performance.now() - t0 > 10) break; }
-  for (const [, t, td] of treeQ) { if (performance.now() - t0 > 14) break; if (!t.trees) { buildTrees(t, td); built++; } }
+  for (const [, t, recs] of treeQ) { if (performance.now() - t0 > 14) break; if (!t.trees) { buildTrees(t, recs, t.k === 9 ? 1 : 0.55); built++; } }
   if (built) dirty = true;
   pump(); evict();
 }
