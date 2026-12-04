@@ -1,0 +1,40 @@
+name: edifici-dsm05
+# Tetti dal DSM 2005 a 0,5 m (fondovalle): riscrive f/ in VDF2 (altezze di gronda e colmo, forma del tetto)
+# e fa il commit sul ramo da cui parte. Lo stesso passo è in mondo.yml dopo features.py.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/edifici05.yml', 'tools/roofs05.py']
+permissions:
+  contents: write
+concurrency:
+  group: edifici05-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  edifici05:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: Scarica DSM 0,5 m (Regione Valle d'Aosta, max 3 in parallelo)
+        run: |
+          mkdir -p /tmp/dsm05
+          cat tools/dtm05_ids.lst | xargs -P 3 -I{} sh -c 'f=/tmp/dsm05/DSM05_0005_{}.zip; [ -s $f ] || curl -sf --retry 6 --retry-delay 15 --retry-all-errors -o $f https://geoprodotti.regione.vda.it/download/DSM05_0005/DSM05_0005_{}.zip || { rm -f $f; echo "ERR {}"; }'
+          ls /tmp/dsm05 | wc -l; du -sh /tmp/dsm05
+      - name: Strumenti
+        run: pip install numpy pillow >/dev/null
+      - name: Tetti
+        run: |
+          python3 -W ignore tools/roofs05.py /tmp/dsm05 . | tail -15
+          du -sh f; du -scm t c f *.json | tail -1
+      - name: Commit
+        run: |
+          tot=$(du -scm t c f *.json | tail -1 | cut -f1)
+          if [ "$tot" -gt 950 ]; then echo "Troppo grande per GitHub Pages: $tot MB"; exit 1; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add f
+          git diff --cached --quiet && { echo "nessuna modifica"; exit 0; }
+          git commit -qm "Edifici: tetti dal DSM 0,5 m (VDF2)"
+          git pull -q --rebase origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }}

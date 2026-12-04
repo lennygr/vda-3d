@@ -4,6 +4,7 @@ on:
     inputs:
       max_cls_level: { description: 'Livello massimo dei colori del suolo (8 o 9)', default: '9' }
   push:
+    branches: [main]
     paths: ['.github/workflows/mondo.yml']
 permissions:
   contents: write
@@ -42,6 +43,12 @@ jobs:
           rm -rf c f features.json
           python3 -W ignore tools/features.py /tmp/g9.npy /tmp/dsm9.npy osm manifest.json . --max-cls-level ${{ github.event.inputs.max_cls_level || '9' }}
           du -sh c f t; du -sch c f t | tail -1
+      - name: Tetti dal DSM 0,5 m (fondovalle)
+        run: |
+          mkdir -p /tmp/dsm05
+          cat tools/dtm05_ids.lst | xargs -P 3 -I{} sh -c 'f=/tmp/dsm05/DSM05_0005_{}.zip; [ -s $f ] || curl -sf --retry 6 --retry-delay 15 --retry-all-errors -o $f https://geoprodotti.regione.vda.it/download/DSM05_0005/DSM05_0005_{}.zip || { rm -f $f; echo "ERR {}"; }'
+          python3 -W ignore tools/roofs05.py /tmp/dsm05 . | tail -5
+          rm -rf /tmp/dsm05; du -sh f
       - name: Pubblica
         run: |
           tot=$(du -scm c f t | tail -1 | cut -f1)
