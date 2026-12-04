@@ -1,0 +1,30 @@
+name: dtm05-campioni
+on:
+  push:
+    paths: ['.github/workflows/fine-campioni.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  dtm05:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: cache/dtm05, key: dtm05-zip-v1 }
+      - name: Scarica DTM 2005 a 0,5 m (210 tasselli)
+        run: |
+          mkdir -p cache/dtm05
+          cat tools/dtm05_ids.lst | xargs -P 3 -I{} sh -c 'f=cache/dtm05/DTM05_0005_{}.zip; [ -s $f ] || curl -sf --retry 6 --retry-delay 15 --retry-all-errors -o $f https://geoprodotti.regione.vda.it/download/DTM05_0005/DTM05_0005_{}.zip || { rm -f $f; echo "ERR {}"; }'
+          ls cache/dtm05 | wc -l; du -sh cache/dtm05
+      - name: Intestazioni e campione Aosta
+        run: |
+          pip install numpy >/dev/null
+          python3 tools/asc_info.py cache/dtm05 out 000027 000029 000030 000031 000039 000040 000041 000042 000043 | tee out/info.txt
+          du -sh out
+      - name: Pubblica sul ramo dati05
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          mv out /tmp/out && git checkout --orphan dati05 && git rm -rq --cached . && git clean -fdxq
+          cp -r /tmp/out/* . && git add -A && git commit -qm "Campione DTM 2005 0,5 m (Aosta)" && git push -f origin dati05
