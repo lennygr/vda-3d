@@ -1,0 +1,1 @@
+[out:json][timeout:900][maxsize:1073741824];area["ISO3166-2"="IT-23"]->.a;(way["highway"](area.a);way["railway"](area.a);way["aerialway"](area.a);way["man_made"~"^(bridge|dam|pier)$"](area.a);way["barrier"~"^(wall|retaining_wall)$"](area.a););out tags geom;
