@@ -1,0 +1,26 @@
+name: pubblica-dati
+on:
+  push:
+    paths: ['.github/workflows/dati.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  salva:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: DSM di prova (corsa 47308081551) e OSM (ramo osm)
+        run: |
+          gh run download 47308081551 -R ${{ github.repository }} -n dsm -D /tmp/out
+          git fetch -q --depth 1 origin osm && git archive FETCH_HEAD osm | tar -x -C /tmp/out
+          ls -la /tmp/out /tmp/out/osm
+      - name: Pubblica sul ramo dati
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan dati
+          git rm -rq --cached . && git clean -fdxq
+          cp -r /tmp/out/* . && git add -A && git commit -qm "Campioni: OSM e DSM Aosta" && git push -f origin dati
