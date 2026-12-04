@@ -101,6 +101,7 @@ body.free.touch #hint{display:none}
   </div>
   <div class="grp" role="group" aria-label="Luce"><span>Luce</span>
     <button id="sunMap" aria-pressed="true" title="Luce da nord-ovest, come nelle carte in rilievo">Carta</button><input id="hr" type="range" min="4" max="22" step="0.25" value="12" aria-label="Ora del giorno"><output id="hro" for="hr">--:--</output><select id="mon" aria-label="Mese"></select>
+    <button data-lay="shadow" aria-pressed="true" title="Ombre del sole (con l'ora del giorno)">Ombre</button><button data-lay="sky" aria-pressed="true" title="Cielo nella modalità a piedi">Cielo</button>
   </div>
   <div class="grp"><button id="reset">Vista iniziale</button></div>
 </nav>
@@ -286,7 +287,7 @@ controls.minDistance = 15; controls.maxDistance = 400000;
 controls.rotateSpeed = 0.6; controls.zoomSpeed = 1.6;
 
 let exag = 1, sseLimit = 1.6, dirty = true, frameNo = 0;
-const show = { trees: true, bld: true, water: true, cover: true, names: true };
+const show = { trees: true, bld: true, water: true, cover: true, names: true, shadow: true, sky: true };
 let Xc, Yc; // world origin (UTM)
 
 /* ---------- tile bookkeeping ---------- */
@@ -970,6 +971,8 @@ for (const b of document.querySelectorAll('[data-q]')) b.addEventListener('click
 for (const b of document.querySelectorAll('[data-lay]')) b.addEventListener('click', () => {
   const k = b.dataset.lay; show[k] = !show[k]; b.setAttribute('aria-pressed', show[k]);
   if (k === 'cover') recolorAll();
+  if (k === 'shadow' && sunHour !== null) applySun(sunHour);
+  if (k === 'sky') sky.visible = mode === 'walk' && show.sky;
   if (k === 'trees' && !show.trees) for (const t of tiles.values()) if (t.trees) for (const m of t.trees) m.visible = false;
   dirty = true;
 });
@@ -1160,7 +1163,7 @@ function setMode(m) {
   const prev = mode; mode = m; anim = null; keys.clear(); joy.x = joy.y = lift.v = 0;
   document.querySelectorAll('[data-mode]').forEach(o => o.setAttribute('aria-pressed', o.dataset.mode === m));
   document.body.classList.toggle('free', m !== 'orbit'); document.body.classList.toggle('fly', m === 'fly');
-  hintEl.textContent = HINTS[m]; sky.visible = m === 'walk';
+  hintEl.textContent = HINTS[m]; sky.visible = m === 'walk' && show.sky;
   if (m === 'orbit') {
     camera.near = 1; camera.updateProjectionMatrix();
     const d = lookDir(), hit = pick(innerWidth / 2, innerHeight / 2);
@@ -1298,7 +1301,7 @@ function applySun(hour) {
   }
   const { el, az } = sunAt(hour), e = Math.max(el, 0.01);
   sunDir.set(Math.sin(az) * Math.cos(e), Math.sin(e), -Math.cos(az) * Math.cos(e));
-  sunHour = hour; sun.castShadow = el > 0; if (!casters) buildCasters(); fitShadow();
+  sunHour = hour; sun.castShadow = el > 0 && show.shadow; if (!casters) buildCasters(); fitShadow();
   const day = Math.min(1, Math.max(0, (el * 180 / Math.PI + 4) / 10)), warm = Math.min(1, Math.max(0, el * 180 / Math.PI / 25));
   sun.intensity = 3.3 * day * Math.min(1, 0.35 + Math.sin(e) * 1.6); sun.color.copy(SUN_WARM).lerp(SUN_DAY, warm);
   setSky(day, warm, sunDir);
