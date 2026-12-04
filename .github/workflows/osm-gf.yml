@@ -1,0 +1,30 @@
+name: osm-geofabrik
+on:
+  push:
+    paths: ['.github/workflows/osm-gf.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  osm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica estratto Geofabrik (Nord-Ovest) e ritaglia la Valle d'Aosta
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y osmium-tool >/dev/null
+          curl -sfL --retry 5 -o /tmp/no.pbf https://download.geofabrik.de/europe/italy/nord-ovest-latest.osm.pbf
+          ls -la /tmp/no.pbf
+          osmium extract -b 6.78,45.45,7.96,46.0 -s smart /tmp/no.pbf -o /tmp/vda.pbf --overwrite
+          osmium fileinfo -e /tmp/vda.pbf | grep -E "Number of (nodes|ways|relations)|Timestamp"
+          osmium export /tmp/vda.pbf -f geojsonseq --geometry-types=linestring,polygon -o /tmp/vda.geojsonseq --overwrite
+          ls -la /tmp/vda.geojsonseq
+          mkdir -p osm && python3 tools/osm_geofabrik.py /tmp/vda.geojsonseq osm && ls -la osm
+      - name: Pubblica sul ramo osm
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          mv osm /tmp/osmout
+          git checkout --orphan osm
+          git rm -rq --cached . && git clean -fdxq && rm -rf t tools .github
+          mv /tmp/osmout osm && git add osm && git commit -qm "OSM Valle d'Aosta (Geofabrik)" && git push -f origin osm

@@ -294,7 +294,7 @@ def main():
     TX, TY, TH, TE, TL = [], [], [], [], []
     S, MG = 1024, 8
     st = ndimage.generate_binary_structure(2, 1)
-    ncan = 0
+    ncan = nsyn = 0
     for a in range(0, h, S):
         b = min(h, a + S); aa, bb = max(0, a - MG), min(h, b + MG); ia, ib = a - aa, b - aa
         dt = dtm_rows(aa, bb); ds = dsm_rows(aa, bb); cc = cls[aa:bb]
@@ -324,10 +324,22 @@ def main():
         ty, tx = np.nonzero(tops)
         TX.append(tx.astype(np.int32)); TY.append((ty + aa).astype(np.int32))
         TH.append(ndsm[ty, tx]); TE.append(dt[ty, tx]); TL.append(leaf[ty + aa, tx])
+        # no DSM here: plant OSM forests with one tree per 8x8 m block (jittered), height decreasing with altitude
+        hb = (((yy // 4) * 2654435761 ^ (xx // 4) * 40503) & 0xffffffff).astype(np.int64)
+        pick = ((yy % 4) == (hb & 3)) & ((xx % 4) == ((hb >> 2) & 3)) & (((hb >> 4) & 255) < 190)
+        syn = pick & (ds == 0) & (dt > 0) & (dt < 24000) & (cc == CL['forest'])
+        syn[:ia] = False; syn[ib:] = False
+        sy, sx = np.nonzero(syn)
+        if len(sy):
+            el = dt[sy, sx].astype(np.float32) / 10.0
+            hs = (220 - np.clip(el - 1300, 0, None) * 0.12 + ((hb[sy, sx] >> 12) & 127) - 63).clip(50, 320).astype(np.int16)
+            TX.append(sx.astype(np.int32)); TY.append((sy + aa).astype(np.int32))
+            TH.append(hs); TE.append(dt[sy, sx]); TL.append(leaf[sy + aa, sx])
+            nsyn += len(sy)
     del leaf
     tx, ty, th, te, tl = (np.concatenate(v) for v in (TX, TY, TH, TE, TL))
     del TX, TY, TH, TE, TL
-    log('canopy cells', ncan, 'trees', len(tx))
+    log('canopy cells', ncan, 'trees', len(tx), 'of which without DSM', nsyn)
 
     # ---- buildings with heights from the DSM
     buildings = []
