@@ -681,7 +681,7 @@ function visit(t, kFactor, out) {
       for (const [k, x, y] of kids) {
         const c = tiles.get(key(k, x, y));
         if (!c) { ready = false; if (k >= 5) want(k, x, y, dist); }
-        else if (!c.mesh) { ready = false; buildQ.push([dist, c]); }
+        else if (!c.mesh) { ready = false; c.lastUsed = frameNo; buildQ.push([dist, c]); }   // keep evict() from freeing it as soon as it is built
       }
       if (ready) { for (const [k, x, y] of kids) visit(tiles.get(key(k, x, y)), kFactor, out); return; }
     }
