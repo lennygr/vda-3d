@@ -4,6 +4,7 @@ on:
     inputs:
       max_cls_level: { description: 'Livello massimo dei colori del suolo (8 o 9)', default: '9' }
   push:
+    branches: [main]
     paths: ['.github/workflows/mondo.yml']
 permissions:
   contents: write
