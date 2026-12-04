@@ -1,0 +1,52 @@
+# Valle d'Aosta 3D — note per Claude
+
+Modello 3D navigabile di tutta la Valle d'Aosta nel browser, pubblicato su GitHub Pages dal ramo `main`
+(https://lennygr.github.io/vda-3d/). Risposte all'utente in italiano, sintetiche.
+
+## Visualizzatore
+- `index.html` è l'unico file del visualizzatore: three.js r170 da jsDelivr (importmap), OrbitControls,
+  worker inline che decodifica i PNG di dati. Deve restare un solo file.
+- Sfondo nero (scelta dell'utente: non aggiungere cieli senza chiedere). Interfaccia in italiano.
+- Vista condivisibile nell'indirizzo: `#Est,Nord,distanza,azimut,inclinazione` (UTM ED50, EPSG:23032).
+- Piè di pagina: attribuzioni Regione Autonoma Valle d'Aosta (CC BY 4.0) e contributori OpenStreetMap (ODbL). Da mantenere.
+
+## Dati e formati
+- `manifest.json`: griglia 2 m, x0=329117 y0=5093888 (centro della cella in alto a sinistra), 44174x28557 nodi, q=0.1 m.
+  Livello k ha passo `2 m * 2^(9-k)`: L9 = 2 m ovunque; L10 = 1 m e L11 = 0,5 m solo dove c'è il DTM 2005 a 0,5 m.
+  Tasselli da 128 celle (131x131 nodi con bordo), raggruppati 16x16 in file PNG.
+  `bundles`: chiave `"ax_ay"` -> 64 cifre esadecimali di bitmask dei tasselli presenti. `base`: tasselli dei livelli < 5 in `t/base.png`.
+- `t/`: terreno, codifica gerarchica (ogni tassello eredita i nodi del padre e salva solo i residui dei nodi nuovi;
+  varbyte + zlib dentro PNG in scala di grigi, magic `VDA2`). Codificatori: `tools/tiles_h.py` (livelli 0-9), `tools/fine.py` (10-11).
+- `c/`: classi di copertura del suolo per vertice (`VDC1`), livelli fino a 9; a 1 m e 0,5 m il visualizzatore sfuma le classi del L9.
+- `f/{ax}_{ay}.png` + `features.json`: aree da 4 km (= tasselli L5) con alberi (uno per chioma, da DSM-DTM), edifici OSM con
+  altezza e tetto dal DSM, fiumi/torrenti/canali e funivie (`VDF1`). Generati da `tools/features.py`.
+  Strade e ferrovie non sono geometrie: sono dipinte nelle classi del suolo (`c/`).
+- `names.json`: nomi dei luoghi da OSM (comuni, frazioni, cime, colli, rifugi, bivacchi, laghi, ghiacciai) per etichette e ricerca.
+  Generato da `tools/names.py` nel workflow `nomi.yml`. Formato: `{"c":[classi],"p":[[cls,E,N,quota,peso,nome,altri nomi]]}`.
+
+## Sorgenti (CC BY 4.0, Regione Autonoma Valle d'Aosta)
+- DTM 2 m: https://geoprodotti.regione.vda.it/download/DTM0508_002/DTM0508_002_UNICO.zip (2,6 GB, Deflate64: serve `unzip` di Info-ZIP).
+- DSM 2 m: `DSM0508_002/DSM0508_002_000001..000914.zip` (elenco in `tools/dsm_ids.lst`).
+- DTM 0,5 m (2005): `DTM05_0005/DTM05_0005_000001..000210.zip`, intestazione `XLLCENTER` (elenco in `tools/dtm05_ids.lst`).
+- Il server della Regione blocca chi fa troppe richieste: massimo 3 download in parallelo.
+- OpenStreetMap (ODbL) da Geofabrik (`nord-ovest-latest.osm.pbf`), convertito nel ramo `osm`
+  (`osm/{copertura,acque,strade,edifici}.json.gz`, solo linee e poligoni, tag completi).
+
+## Elaborazioni (GitHub Actions)
+- `mondo.yml` (costruisci-mondo): rigenera `c/`, `f/`, `features.json` e pubblica su `main`.
+- `fine.yml` (zone-0-5m): livelli 10-11 del terreno.
+- `osm-gf.yml`: aggiorna il ramo `osm` da Geofabrik.
+- `nomi.yml`: rigenera `names.json` sul ramo da cui parte (estratto Geofabrik + confini amministrativi).
+- Cache di Actions: limite 10 GB per repository, le cache vecchie vengono rimosse.
+- Dalla sessione cloud l'API Actions è limitata (elenco esecuzioni sì, cache/log no) e Geofabrik non è raggiungibile:
+  l'elaborazione OSM si fa in Actions.
+
+## Limiti
+- GitHub Pages: 1 GB. Restare sotto 950 MB in tutto (t ≈ 660 MB, c ≈ 40, f ≈ 21 a dicembre 2026). Controllare prima di pubblicare:
+  `du -scm t c f *.json`.
+- Non rompere i formati esistenti né il sito.
+
+## Prove
+- Server locale (`python3 -m http.server`) + Playwright/Chromium headless sulle viste:
+  `#368750,5066450,700,150,38` (Aosta), `#342600,5074000,5000,195,20` (Courmayeur), `#369400,5065300,260,250,35` (zona 0,5 m).
+- Se jsDelivr non è raggiungibile usare una copia locale di three.js r170 solo per i test (non committarla).

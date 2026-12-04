@@ -1,0 +1,40 @@
+name: nomi
+on:
+  push:
+    paths: ['.github/workflows/nomi.yml', 'tools/names.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nomi-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  nomi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: Estratto OSM (Geofabrik Nord-Ovest)
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y osmium-tool >/dev/null
+          pip install pyproj shapely >/dev/null
+          # the Italian extract is clipped at the border: add the Swiss and French sides for the border peaks (Cervino, Rosa)
+          curl -sfL --retry 5 -o /tmp/no.pbf https://download.geofabrik.de/europe/italy/nord-ovest-latest.osm.pbf
+          curl -sfL --retry 5 -o /tmp/ch.pbf https://download.geofabrik.de/europe/switzerland-latest.osm.pbf
+          curl -sfL --retry 5 -o /tmp/fr.pbf https://download.geofabrik.de/europe/france/rhone-alpes-latest.osm.pbf
+          for r in no ch fr; do osmium extract -b 6.78,45.45,7.96,46.0 -s smart -S types=any /tmp/$r.pbf -o /tmp/vda-$r.pbf --overwrite; done
+          osmium merge /tmp/vda-no.pbf /tmp/vda-ch.pbf /tmp/vda-fr.pbf -o /tmp/vda.pbf --overwrite
+          osmium tags-filter /tmp/vda.pbf n/place=city,town,village,hamlet nwr/natural=peak,saddle,glacier,water n/mountain_pass=yes nwr/tourism=alpine_hut,wilderness_hut nwr/water=lake,reservoir -o /tmp/sel.pbf --overwrite
+          osmium export /tmp/sel.pbf -f geojsonseq --geometry-types=point,linestring,polygon -o /tmp/sel.geojsonseq --overwrite
+          osmium tags-filter /tmp/no.pbf r/boundary=administrative -o /tmp/b.pbf --overwrite
+          osmium export /tmp/b.pbf -f geojsonseq --geometry-types=polygon -o /tmp/b.geojsonseq --overwrite
+          python3 tools/names.py /tmp/sel.geojsonseq /tmp/b.geojsonseq names.json
+          ls -la names.json
+      - name: Pubblica sul ramo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add names.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Nomi dei luoghi da OpenStreetMap (names.json)"
+          git pull -q --rebase origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }}
