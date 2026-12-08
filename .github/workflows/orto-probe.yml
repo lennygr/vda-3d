@@ -1,0 +1,35 @@
+name: orto-probe
+on:
+  push:
+    branches: ['claude/vda-ortofoto-2024-p3qlxk']
+    paths: ['.github/workflows/orto-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Pagina dell'applicativo
+        run: |
+          mkdir -p out
+          curl -s --retry 4 --retry-all-errors -o out/geodownload.html 'https://mappe.regione.vda.it/pub/geonavitg/geodownload.asp?carta=ORTO2024_ED50'
+          ls -la out; file out/geodownload.html
+          grep -o 'ORTO2024_ED50_005_[0-9A-Za-z]*' out/geodownload.html | sort -u > out/ids_page.txt || true
+          wc -l out/ids_page.txt; head -c 4000 out/geodownload.html; echo; grep -io '[a-z_/.]*\.\(asp\|js\|json\|xml\)[^"'"'"' ]*' out/geodownload.html | sort -u | head -50
+      - name: Una tavola
+        run: |
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y gdal-bin p7zip-full >/dev/null
+          mkdir -p /tmp/z && cd /tmp/z
+          curl -sf --retry 6 --retry-delay 15 --retry-all-errors -o t.zip -w 'http %{http_code} %{size_download} B %{time_total}s %{speed_download} B/s\n' https://geoprodotti.regione.vda.it/download/ORTO2024_ED50_005/ORTO2024_ED50_005_4787.zip
+          7z l t.zip | tail -20; 7z l -slt t.zip | grep -i method | sort | uniq -c
+          7z x -y -oex t.zip >/dev/null; find ex -type f -exec ls -la {} \;
+          for f in $(find ex -type f \( -iname '*.tif' -o -iname '*.jp2' -o -iname '*.ecw' -o -iname '*.jpg' \)); do gdalinfo -stats -nomd "$f" | grep -v '^  [0-9]' | head -60; done
+          for f in $(find ex -type f \( -iname '*.tfw' -o -iname '*.jgw' -o -iname '*.prj' -o -iname '*.txt' -o -iname '*.xml' \)); do echo "== $f"; head -c 1500 "$f"; echo; done
+      - name: Griglia numeri tavola (HEAD)
+        run: |
+          seq 1 9999 | xargs -P 3 -I{} sh -c 'c=$(curl -s -o /dev/null -I -m 30 --retry 3 --retry-all-errors -w "%{http_code} %header{content-length}" https://geoprodotti.regione.vda.it/download/ORTO2024_ED50_005/ORTO2024_ED50_005_{}.zip); case "$c" in 200*) echo "{} $c";; esac' | sort -n > out/ids_head.txt
+          wc -l out/ids_head.txt; awk '{print $1}' out/ids_head.txt | tr '\n' ' '; echo
+          awk '{s+=$3} END {print "totale GB", s/1e9}' out/ids_head.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: orto-probe, path: out }
