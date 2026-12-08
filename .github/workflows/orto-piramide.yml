@@ -1,0 +1,39 @@
+name: orto-piramide
+# Phase B: merge the 0.5 m sheets (artifacts orto05-* of the orto-riduci run) and cut the AVIF pyramid
+# aligned to the terrain tiles. Result: artifact orto-tiles (tar), published by vda-3d-orto.
+on:
+  push:
+    branches: ['claude/vda-ortofoto-2024-p3qlxk']
+    paths: ['.github/workflows/orto-piramide.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  RIDUCI_RUN: '48181288044'
+  ARGS: "--win 8-10,5-7;2-4,3-5"
+jobs:
+  piramide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti
+        run: |
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y gdal-bin python3-gdal python3-numpy >/dev/null
+          pip install -q --break-system-packages --user 'pillow>=11.3'
+          python3 -c "from PIL import features; import PIL; print(PIL.__version__, features.check('avif'))"
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'orto05-*', path: sheets, run-id: '${{ env.RIDUCI_RUN }}', github-token: '${{ github.token }}' }
+      - name: Tavole ridotte
+        run: |
+          ls sheets; find sheets -name '*.tif' | wc -l; du -sh sheets; cat sheets/*/errors.txt 2>/dev/null || true
+          df -h / | tail -1; free -g | head -2; nproc
+      - name: Piramide
+        run: |
+          python3 -W ignore tools/orto_tiles.py sheets manifest.json o $ARGS
+          du -sh o; du -sh --apparent-size o; find o -name '*.avif' | wc -l
+          for k in $(ls o | grep -v json | sort -n); do echo "level $k: $(find o/$k -name '*.avif' | wc -l) files $(du -s --apparent-size --block-size=1 o/$k | cut -f1) B"; done
+      - name: Archivio
+        run: tar -cf orto-tiles.tar -C o . && ls -la orto-tiles.tar
+      - uses: actions/upload-artifact@v4
+        with: { name: orto-tiles, path: orto-tiles.tar, compression-level: 0, retention-days: 30 }

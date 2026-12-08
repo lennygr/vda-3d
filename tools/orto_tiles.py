@@ -6,7 +6,7 @@ Input: the 0.5 m sheets of phase A (GeoTIFF RGBA, grid aligned to multiples of 0
 Output: outdir/<k>/<ax>_<ay>/<tx>_<ty>.avif (ax = tx >> 4) and outdir/orto.json (bitsets per 16x16 bundle,
 same layout as the terrain manifest).  Transparent where there is no photo.
 
-usage: python3 orto_tiles.py sheets_dir terrain_manifest.json outdir [--q9 52] [--q10 52] [--qlow 46] [--maxlv 10] [--only N]
+usage: python3 orto_tiles.py sheets_dir terrain_manifest.json outdir [--q9 52] [--q10 52] [--qlow 46] [--maxlv 10] [--win '8-10,5-7;2-4,3-5']
 """
 import sys, os, io, json, glob, time, argparse
 import numpy as np
@@ -19,7 +19,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('sheets'); ap.add_argument('manifest'); ap.add_argument('out')
 ap.add_argument('--q9', type=int, default=52); ap.add_argument('--q10', type=int, default=52)
 ap.add_argument('--qlow', type=int, default=46); ap.add_argument('--maxlv', type=int, default=10)
-ap.add_argument('--only', type=int, default=0); ap.add_argument('--procs', type=int, default=4)
+ap.add_argument('--only', type=int, default=0); ap.add_argument('--win', default=''); ap.add_argument('--procs', type=int, default=4)
 A = ap.parse_args()
 
 PX, R = 256, 0.5                          # texels per tile side, source resolution (m)
@@ -158,6 +158,9 @@ if __name__ == '__main__':
     jobs = sorted({(x, y) for x, y in ((tx, ty) for tx in range(32) for ty in range(32)) if terrain_exists(5, x, y)})
     if A.only:
         jobs = jobs[len(jobs) // 2: len(jobs) // 2 + A.only]
+    if A.win:                                  # x0-x1,y0-y1 of level-5 tiles (tests)
+        boxes = [[list(map(int, r.split('-'))) for r in w.split(',')] for w in A.win.split(';')]
+        jobs = [(x, y) for x, y in jobs if any(a[0] <= x <= a[1] and b[0] <= y <= b[1] for a, b in boxes)]
     log(len(jobs), 'level-5 windows')
     top, tot = {}, {}
     with Pool(A.procs) as pool:
