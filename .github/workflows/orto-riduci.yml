@@ -1,0 +1,28 @@
+name: orto-riduci
+# Phase A: Ortofoto 2024 (813 sheets, 0.2 m) -> 0.5 m GeoTIFF per sheet, as artifacts orto05-<n>.
+on:
+  push:
+    branches: ['claude/vda-ortofoto-2024-p3qlxk']
+    paths: ['.github/workflows/orto-riduci.yml']
+permissions:
+  contents: read
+jobs:
+  riduci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      max-parallel: 3          # at most 3 downloads at a time from the Region's server
+      fail-fast: false
+      matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8] }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti
+        run: sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y gdal-bin unzip >/dev/null && gdalinfo --version
+      - name: Scarica e riduci
+        run: |
+          ids=$(awk -v p=${{ matrix.part }} '(NR-1)%9==p {print $1}' tools/orto_idx.tsv | tr '\n' ' ')
+          echo "$(echo $ids | wc -w) tavole"
+          tools/orto_reduce.sh "$ids" out
+          df -h / | tail -1
+      - uses: actions/upload-artifact@v4
+        with: { name: 'orto05-${{ matrix.part }}', path: out, compression-level: 0, retention-days: 30 }
