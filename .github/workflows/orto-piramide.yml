@@ -28,6 +28,7 @@ jobs:
         run: |
           ls sheets; find sheets -name '*.tif' | wc -l; du -sh sheets; cat sheets/*/errors.txt 2>/dev/null || true
           df -h / | tail -1; free -g | head -2; nproc
+          gdalinfo $(find sheets -name '*.tif' | head -1) | grep -v '^  [0-9]' | tail -25
       - name: Piramide
         run: |
           python3 -W ignore tools/orto_tiles.py sheets manifest.json o $ARGS
