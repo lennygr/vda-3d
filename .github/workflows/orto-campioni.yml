@@ -1,0 +1,39 @@
+name: orto-campioni
+on:
+  push:
+    branches: ['claude/vda-ortofoto-2024-p3qlxk']
+    paths: ['.github/workflows/orto-campioni.yml']
+permissions:
+  contents: write
+jobs:
+  campioni:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti
+        run: sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y gdal-bin python3-gdal python3-pil python3-numpy >/dev/null && gdalinfo --version && gdalinfo --formats | grep -i webp
+      - name: Campioni
+        run: |
+          mkdir -p diag/orto
+          for id in 6967 4373 4787; do
+            t0=$(date +%s)
+            curl -sf --retry 6 --retry-delay 15 --retry-all-errors -o /tmp/t.zip https://geoprodotti.regione.vda.it/download/ORTO2024_ED50_005/ORTO2024_ED50_005_$id.zip
+            t1=$(date +%s); rm -rf /tmp/ex; unzip -q -d /tmp/ex /tmp/t.zip; rm /tmp/t.zip
+            src=$(ls /tmp/ex/*.TIF)
+            gdalwarp -q -multi -wo NUM_THREADS=ALL_CPUS -tr 0.25 0.25 -tap -r average -co TILED=YES $src /tmp/w025_$id.tif
+            t2=$(date +%s)
+            gdalwarp -q -multi -wo NUM_THREADS=ALL_CPUS -tr 0.5 0.5 -tap -r average -co TILED=YES -co COMPRESS=WEBP -co WEBP_LEVEL=90 $src /tmp/w05_$id.tif
+            gdalwarp -q -multi -wo NUM_THREADS=ALL_CPUS -tr 0.25 0.25 -tap -r average -co TILED=YES -co COMPRESS=WEBP -co WEBP_LEVEL=90 $src /tmp/w025c_$id.tif
+            t3=$(date +%s)
+            echo "$id download $((t1-t0))s warp025 $((t2-t1))s warp-webp x2 $((t3-t2))s"; ls -la /tmp/w05_$id.tif /tmp/w025c_$id.tif; gdalinfo /tmp/w05_$id.tif | grep -E "Origin|Size is|Band"
+            rm -rf /tmp/ex
+            python3 tools/orto_sample.py /tmp/w025_$id.tif diag/orto
+            rm /tmp/w025_$id.tif
+          done
+          df -h / | tail -1
+      - name: Salva campioni
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add diag/orto && git commit -qm "diag: campioni ortofoto" && git push origin HEAD:claude/vda-ortofoto-2024-p3qlxk
