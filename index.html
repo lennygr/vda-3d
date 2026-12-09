@@ -253,6 +253,21 @@ function photoMat() {                          // terrain material with the phot
   m.customProgramCacheKey = () => 'orto';
   return m;
 }
+// buildings in photo mode: roofs take the photo of the terrain tile they stand on (same pyramid, same LOD);
+// walls take the roof colour (a blurred sample at the footprint centre) lightened towards stone and plaster
+function bldPhotoMat() {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const u = m.userData.u = { oMap: { value: null }, oRect: { value: new THREE.Vector4(0, 0, 1, 1) }, oSpan: { value: 1 }, oOrg: { value: new THREE.Vector2() }, oLod: { value: 0 } };
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = 'attribute vec2 bc;\nuniform vec4 oRect;\nuniform float oSpan;\nuniform vec2 oOrg;\nvarying vec2 vO;\nvarying vec2 vC;\nvarying float vRoof;\n' +
+      sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvO = oRect.xy + (position.xz - oOrg) / oSpan * oRect.zw;\n\tvC = oRect.xy + (bc - oOrg) / oSpan * oRect.zw;\n\tvRoof = step(0.2, normal.y);');
+    sh.fragmentShader = 'uniform sampler2D oMap;\nuniform float oLod;\nvarying vec2 vO;\nvarying vec2 vC;\nvarying float vRoof;\n' +
+      sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n\tif (vRoof > 0.5) { vec4 oc = texture2D(oMap, vO); diffuseColor.rgb = mix(diffuseColor.rgb, oc.rgb, oc.a); }\n\telse { vec4 oc = textureLod(oMap, vC, oLod); vec3 w = min(vec3(1.0), mix(oc.rgb, diffuseColor.rgb, 0.65) * 1.18); diffuseColor.rgb = mix(diffuseColor.rgb, w, oc.a); }');
+  };
+  m.customProgramCacheKey = () => 'orto-bld';
+  return m;
+}
 function oWant(k, x, y, prio) {
   const kk = key(k, x, y);
   let e = otex.get(kk);
@@ -597,24 +612,38 @@ async function loadArea(a) {
 function freeArea(a) {
   for (const k of a.trees.keys()) { const t = tiles.get(k); if (t) freeTrees(t); }
   if (a.group) { terrain.remove(a.group); a.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  if (a.bld && a.bld.userData.mats) for (const m of a.bld.userData.mats) if (m !== matB) m.dispose();
   areas.delete(a.key);
 }
 const WALLS = [[214, 204, 184], [196, 186, 170], [226, 218, 200], [182, 172, 160], [205, 190, 160]].map(L3);
 const ROOFS = [[92, 90, 94], [104, 100, 98], [110, 72, 58], [128, 64, 52], [78, 76, 80]].map(L3);
+// buildings are stored in Morton order of 64 m cells (level-11 tiles), so any terrain tile of level >= 5 maps to one contiguous range
+const mort = (x, y) => { let m = 0; for (let i = 0; i < 6; i++) m |= (((x >> i) & 1) << (2 * i)) | (((y >> i) & 1) << (2 * i + 1)); return m; };
 function buildBuildings(b) {
-  const P = [], C = [], Nn = [];
+  const P = [], C = [], Nn = [], BC = [];
+  let bcx = 0, bcz = 0;
   const tri = (a, bb, c, col) => {
     const ux = bb[0] - a[0], uy = bb[1] - a[1], uz = bb[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
     // keep winding and normal consistent (DoubleSide flips normals of back faces); roofs face up
     if (ny < -1e-6) { nx = -nx; ny = -ny; nz = -nz; P.push(...a, ...c, ...bb); } else P.push(...a, ...bb, ...c);
-    for (let i = 0; i < 3; i++) { Nn.push(nx / l, ny / l, nz / l); C.push(...col); }
+    for (let i = 0; i < 3; i++) { Nn.push(nx / l, ny / l, nz / l); C.push(...col); BC.push(bcx, bcz); }
   };
   const quad = (a, bb, c, d, col) => { tri(a, bb, c, col); tri(a, c, d, col); };
-  let o = 0;
-  for (let i = 0; i < b.n.length; i++) {
-    const n = b.n[i], base = b.h[i * 3] - 0.5, wall = b.h[i * 3 + 1], roof = b.h[i * 3 + 2];
-    const pts = []; for (let j = 0; j < n; j++) pts.push([b.p[(o + j) * 2], b.p[(o + j) * 2 + 1]]); o += n;
+  const nb = b.n.length, offs = new Uint32Array(nb), codes = new Uint16Array(nb), cx = new Float32Array(nb), cz = new Float32Array(nb);
+  for (let i = 0, o = 0; i < nb; i++) {
+    const n = b.n[i]; let sx = 0, sz = 0;
+    for (let j = 0; j < n; j++) { sx += b.p[(o + j) * 2]; sz += b.p[(o + j) * 2 + 1]; }
+    cx[i] = sx / n; cz[i] = sz / n; offs[i] = o; o += n;
+    codes[i] = mort(Math.min(63, Math.max(0, Math.floor(cx[i] / 64))), Math.min(63, Math.max(0, Math.floor(cz[i] / 64))));
+  }
+  const order = [...Array(nb).keys()].sort((p, q) => codes[p] - codes[q] || p - q);
+  const cellStart = new Uint32Array(4097); let cell = 0;
+  for (const i of order) {
+    while (cell <= codes[i]) cellStart[cell++] = P.length / 3;
+    const n = b.n[i], base = b.h[i * 3] - 0.5, wall = b.h[i * 3 + 1], roof = b.h[i * 3 + 2], o = offs[i];
+    bcx = cx[i]; bcz = cz[i];
+    const pts = []; for (let j = 0; j < n; j++) pts.push([b.p[(o + j) * 2], b.p[(o + j) * 2 + 1]]);
     const wc = WALLS[Math.floor(hash(i, n) * WALLS.length)], rc = ROOFS[Math.floor(hash(n, i * 7) * ROOFS.length)];
     // oriented bounding box -> gabled roof when the footprint is close to a rectangle
     let best = null;
@@ -649,12 +678,16 @@ function buildBuildings(b) {
     }
   }
   if (!P.length) return null;
+  while (cell <= 4096) cellStart[cell++] = P.length / 3;
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  g.setAttribute('bc', new THREE.Float32BufferAttribute(BC, 2));
   g.computeBoundingSphere();
-  return new THREE.Mesh(g, matB);
+  const mesh = new THREE.Mesh(g, matB);
+  mesh.userData.cellStart = cellStart; mesh.userData.pool = [];
+  return mesh;
 }
 function buildLines(l) {
   const P = [], Nn = [], LP = [];
@@ -798,10 +831,14 @@ function select() {
   }
   renderList = out;
   for (const a of areas.values()) if (a.state === 'loaded') {
-    const near = a.box.distanceToPoint(camera.position) < AREA_DIST;
-    if (a.bld) a.bld.visible = show.bld && near;
+    const near = a.near = a.box.distanceToPoint(camera.position) < AREA_DIST;
+    if (a.bld) { a.bld.visible = show.bld && near; a.bld.geometry.clearGroups(); a.bld.userData.used = 0; a.bld.material = photo && OM ? a.bld.userData.mats || (a.bld.userData.mats = [matB]) : matB; }
     if (a.water) a.water.visible = show.water && near;
     if (a.cable) a.cable.visible = show.bld && near;
+  }
+  if (photo && OM && show.bld) for (const t of out) {
+    if (t.k >= 5) { const d = t.k - 5, a = areas.get((t.tx >> d) + '_' + (t.ty >> d)); if (a) bldRange(a, t, d); }
+    else for (const a of areas.values()) if (a.ax >> (5 - t.k) === t.tx && a.ay >> (5 - t.k) === t.ty) bldRange(a, t, -1);
   }
   buildQ.sort((a, b) => a[0] - b[0]); treeQ.sort((a, b) => a[0] - b[0]);
   const t0 = performance.now(); let built = 0;
@@ -811,6 +848,26 @@ function select() {
   pump(); oPump(); evict(); oEvict();
 }
 let roots = [];
+// photo mode: draw the buildings that stand on terrain tile t (d = t.k - 5, or -1 for the whole area) with t's photo
+function bldRange(a, t, d) {
+  const m = a.bld; if (!m || !m.visible) return;
+  const cs = m.userData.cellStart, g = m.geometry;
+  let s0 = 0, s1 = cs[4096];
+  if (d >= 0) { const f = 6 - d, c0 = mort((t.tx & ((1 << d) - 1)) << f, (t.ty & ((1 << d) - 1)) << f); s0 = cs[c0]; s1 = cs[c0 + (1 << (2 * f))]; }
+  if (s1 <= s0) return;
+  let mi = 0;
+  if (t.oKey && t.pmat && t.mesh && t.mesh.material === t.pmat) {
+    const ud = m.userData, mats = ud.mats; mi = ++ud.used;
+    if (!mats[mi]) mats[mi] = bldPhotoMat();
+    const u = mats[mi].userData.u, tu = t.pmat.userData.u;
+    u.oMap.value = tu.oMap.value; u.oRect.value.copy(tu.oRect.value); u.oSpan.value = tu.oSpan.value;
+    u.oOrg.value.set(t.ox - a.ox, t.oz - a.oz);
+    u.oLod.value = Math.max(0, Math.log2(6 / (tu.oSpan.value / tu.oRect.value.z / 256)));
+  }
+  const gr = g.groups, last = gr[gr.length - 1];
+  if (mi === 0 && last && last.materialIndex === 0 && last.start + last.count === s0) last.count += s1 - s0;
+  else g.addGroup(s0, s1 - s0, mi);
+}
 
 /* ---------- terrain sampling ---------- */
 function heightAt(wx, wz) {
