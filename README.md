@@ -12,5 +12,6 @@ L'indirizzo della pagina conserva la vista (`#Est,Nord,distanza,azimut,inclinazi
 Dati:
 - DTM e DSM: Regione Autonoma Valle d'Aosta, licenza [CC BY 4.0](https://metadati.partout.it/metadata_documents/CC_BY_DTM_v2.pdf).
 - Mappa: © contributori [OpenStreetMap](https://www.openstreetmap.org/copyright), licenza ODbL.
+- Foto aerea (pulsante «Foto aerea» / «Colori»), servita da [vda-3d-orto](https://github.com/lennygr/vda-3d-orto): estratto dall'Ortofoto 2024 di proprietà della Regione Autonoma Valle d'Aosta – licenza [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.it) – modificata (ricampionata, ritagliata e compressa per la visualizzazione 3D).
 
-Strumenti in `tools/`; i livelli `c/` (suolo) e `f/` (alberi, edifici, acque) sono generati dal workflow `costruisci-mondo`.
+Strumenti in `tools/` (`orto_*`: elaborazione dell'ortofoto, workflow `orto-*`); i livelli `c/` (suolo) e `f/` (alberi, edifici, acque) sono generati dal workflow `costruisci-mondo`.
