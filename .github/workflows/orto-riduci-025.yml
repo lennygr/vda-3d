@@ -1,0 +1,28 @@
+name: orto-riduci-025
+# Phase A for level 11: the 212 sheets that touch the 0.5 m terrain, resampled to 0.25 m (artifacts orto025-<n>).
+on:
+  push:
+    branches: ['claude/vda-ortofoto-2024-p3qlxk']
+    paths: ['.github/workflows/orto-riduci-025.yml']
+permissions:
+  contents: read
+jobs:
+  riduci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      max-parallel: 3          # at most 3 downloads at a time from the Region's server
+      fail-fast: false
+      matrix: { part: [0, 1, 2, 3, 4, 5] }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti
+        run: sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y gdal-bin unzip >/dev/null && gdalinfo --version
+      - name: Scarica e riduci
+        run: |
+          ids=$(awk -v p=${{ matrix.part }} '(NR-1)%6==p {print $1}' tools/orto_ids_025.txt | tr '\n' ' ')
+          echo "$(echo $ids | wc -w) tavole"
+          tools/orto_reduce.sh "$ids" out 0.25
+          df -h / | tail -1
+      - uses: actions/upload-artifact@v4
+        with: { name: 'orto025-${{ matrix.part }}', path: out, compression-level: 0, retention-days: 30 }

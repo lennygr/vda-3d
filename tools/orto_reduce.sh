@@ -1,10 +1,10 @@
 #!/bin/bash
-# Ortofoto 2024: download one sheet at a time, resample to 0.5 m on a grid aligned to the terrain (-tap),
+# Ortofoto 2024: download one sheet at a time, resample (0.5 m, or the given resolution) on a grid aligned to the terrain (-tap),
 # keep only the reduced GeoTIFF (RGBA, WebP 92) and delete zip and extracted files at once.
 # One download in flight per job (the next one downloads while the previous sheet is processed).
-# usage: orto_reduce.sh "<ids>" outdir
+# usage: orto_reduce.sh "<ids>" outdir [resolution, default 0.5]
 set -u
-ids=$1; out=$2; mkdir -p "$out" /tmp/dl /tmp/ex
+ids=$1; out=$2; RES=${3:-0.5}; mkdir -p "$out" /tmp/dl /tmp/ex
 URL=https://geoprodotti.regione.vda.it/download/ORTO2024_ED50_005/ORTO2024_ED50_005_
 dl() { curl -sf --retry 8 --retry-delay 20 --retry-all-errors --connect-timeout 30 -m 1200 -o /tmp/dl/$1.zip $URL$1.zip || { rm -f /tmp/dl/$1.zip; return 1; }; }
 proc() {
@@ -13,7 +13,7 @@ proc() {
     [ -s $z ] || dl $id || continue
     rm -rf /tmp/ex/$id; mkdir -p /tmp/ex/$id
     if unzip -q -o $z '*.TIF' '*.TFW' -d /tmp/ex/$id && rm -f $z && \
-       gdalwarp -q -overwrite -multi -wo NUM_THREADS=ALL_CPUS -tr 0.5 0.5 -tap -r average \
+       gdalwarp -q -overwrite -multi -wo NUM_THREADS=ALL_CPUS -tr $RES $RES -tap -r average \
          -co TILED=YES -co COMPRESS=WEBP -co WEBP_LEVEL=92 /tmp/ex/$id/*.TIF $out/$id.tif && gdalinfo $out/$id.tif >/dev/null; then
       rm -rf /tmp/ex/$id; echo "ok $id $(stat -c %s $out/$id.tif)"; return 0
     fi

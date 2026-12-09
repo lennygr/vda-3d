@@ -19,10 +19,12 @@ ap = argparse.ArgumentParser()
 ap.add_argument('sheets'); ap.add_argument('manifest'); ap.add_argument('out')
 ap.add_argument('--q9', type=int, default=52); ap.add_argument('--q10', type=int, default=52)
 ap.add_argument('--qlow', type=int, default=46); ap.add_argument('--maxlv', type=int, default=10)
+ap.add_argument('--l11', action='store_true'); ap.add_argument('--q11', type=int, default=50)
 ap.add_argument('--only', type=int, default=0); ap.add_argument('--win', default=''); ap.add_argument('--procs', type=int, default=4)
 A = ap.parse_args()
 
-PX, R = 256, 0.5                          # texels per tile side, source resolution (m)
+PX = 256                                  # texels per tile side
+R = 0.25 if A.l11 else 0.5               # source resolution (m); --l11: 0.25 m sheets, adds level 11 to the pyramid in out
 M = json.load(open(A.manifest))
 X0, Y0, N = M['x0'], M['y0'], M['n']
 W5 = int(N * 2 * 2 ** 4 / R)              # level-5 tile in source pixels (8192)
@@ -48,7 +50,7 @@ def span(k):
 
 
 def quality(k):
-    return A.q10 if k >= 10 else A.q9 if k == 9 else A.qlow
+    return A.q11 if k >= 11 else A.q10 if k >= 10 else A.q9 if k == 9 else A.qlow
 
 
 def encode(k, tx, ty, pm, al):
@@ -90,9 +92,7 @@ def load_index():
         SHEETS.append((f, gt[0], gt[3], ds.RasterXSize, ds.RasterYSize))
 
 
-def do_l5(args):
-    tx5, ty5 = args
-    xl, yt = X0 + tx5 * span(5), Y0 - ty5 * span(5)
+def composite(xl, yt, W5):
     pm = np.zeros((3, W5, W5), np.float32)
     al = np.zeros((W5, W5), np.float32)
     used = 0
@@ -114,6 +114,32 @@ def do_l5(args):
         for c in range(3):
             pm[c][sl] = pm[c][sl] * (1 - aa) + a[c] * aa
         used += 1
+    return pm, al, used
+
+
+def do_l11(args):
+    tx7, ty7 = args
+    W = int(span(7) / R)                                   # 4096 px
+    pm, al, used = composite(X0 + tx7 * span(7), Y0 - ty7 * span(7), W)
+    stats = {}
+    if not used:
+        return stats
+    n = W // PX
+    for j in range(n):
+        for i in range(n):
+            tx, ty = tx7 * n + i, ty7 * n + j
+            if not terrain_exists(11, tx, ty):
+                continue
+            data = encode(11, tx, ty, pm[:, j * PX:(j + 1) * PX, i * PX:(i + 1) * PX], al[j * PX:(j + 1) * PX, i * PX:(i + 1) * PX])
+            if data:
+                write(11, tx, ty, data)
+                s = stats.setdefault(11, [0, 0]); s[0] += 1; s[1] += len(data)
+    return stats
+
+
+def do_l5(args):
+    tx5, ty5 = args
+    pm, al, used = composite(X0 + tx5 * span(5), Y0 - ty5 * span(5), W5)
     stats = {}
     if not used or al.max() == 0:
         return tx5, ty5, None, stats
@@ -152,9 +178,7 @@ def bundles_of(keys):
     return {k: format(v, '064x') for k, v in out.items()}
 
 
-if __name__ == '__main__':
-    load_index()
-    log(len(SHEETS), 'sheets')
+def main_pyramid():
     jobs = sorted({(x, y) for x, y in ((tx, ty) for tx in range(32) for ty in range(32)) if terrain_exists(5, x, y)})
     if A.only:
         jobs = jobs[len(jobs) // 2: len(jobs) // 2 + A.only]
@@ -191,6 +215,29 @@ if __name__ == '__main__':
                     write(k, x, y, data)
                     t = tot.setdefault(k, [0, 0]); t[0] += 1; t[1] += len(data)
         cur = nxt
+    return tot
+
+
+if __name__ == '__main__':
+    load_index()
+    log(len(SHEETS), 'sheets')
+    if A.l11:
+        jobs = sorted({(int(bk.split('_')[0]) * 16 + (b & 15) >> 4, int(bk.split('_')[1]) * 16 + (b >> 4) >> 4)
+                       for bk, h in M['bundles']['11'].items() for b in range(256) if int(h, 16) >> b & 1})
+        log(len(jobs), 'level-7 windows')
+        tot = {}
+        with mp.get_context('fork').Pool(A.procs) as pool:
+            for n, st in enumerate(pool.imap_unordered(do_l11, jobs)):
+                for k, (c, b) in st.items():
+                    t = tot.setdefault(k, [0, 0]); t[0] += c; t[1] += b
+                if n % 50 == 0:
+                    log(n + 1, '/', len(jobs), {k: (v[0], round(v[1] / 1e6, 1)) for k, v in sorted(tot.items())})
+    else:
+        tot = main_pyramid()
+    old = os.path.join(A.out, 'orto.json')
+    if os.path.exists(old):
+        for k, v in json.load(open(old)).get('stats', {}).items():
+            tot.setdefault(int(k), v)
     # manifest from the files actually written
     lv = {}
     for f in glob.glob(os.path.join(A.out, '*', '*', '*.avif')):
