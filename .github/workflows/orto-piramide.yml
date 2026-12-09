@@ -10,7 +10,7 @@ permissions:
   actions: read
 env:
   RIDUCI_RUN: '48181288044'
-  ARGS: "--win 8-10,5-7;2-4,3-5"
+  ARGS: ''
 jobs:
   piramide:
     runs-on: ubuntu-latest
