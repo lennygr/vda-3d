@@ -1,0 +1,37 @@
+name: orto-livello11
+# Phase B for level 11: adds 0.25 m tiles (from the orto025-* sheets) to the pyramid of an orto-piramide run.
+on:
+  push:
+    branches: ['claude/vda-ortofoto-2024-p3qlxk']
+    paths: ['.github/workflows/orto-livello11.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  PIRAMIDE_RUN: '48230481508'
+  RIDUCI025_RUN: '48234212705'
+  ARGS: ''
+jobs:
+  livello11:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti
+        run: |
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y gdal-bin python3-gdal python3-numpy >/dev/null
+          pip install -q --break-system-packages --user 'pillow>=11.3'
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'orto025-*', path: sheets, run-id: '${{ env.RIDUCI025_RUN }}', github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
+        with: { name: orto-tiles, path: /tmp/a, run-id: '${{ env.PIRAMIDE_RUN }}', github-token: '${{ github.token }}' }
+      - name: Livello 11
+        run: |
+          find sheets -name '*.tif' | wc -l; du -sh sheets; cat sheets/*/errors.txt 2>/dev/null || true
+          mkdir o && tar -xf /tmp/a/orto-tiles.tar -C o && rm -rf /tmp/a
+          python3 -W ignore tools/orto_tiles.py sheets manifest.json o --l11 $ARGS
+          du -sh --apparent-size o; find o -name '*.avif' | wc -l
+          for k in $(ls o | grep -v json | sort -n); do echo "level $k: $(find o/$k -name '*.avif' | wc -l) files $(du -s --apparent-size --block-size=1 o/$k | cut -f1) B"; done
+          tar -cf orto-tiles.tar -C o . && ls -la orto-tiles.tar
+      - uses: actions/upload-artifact@v4
+        with: { name: orto-tiles, path: orto-tiles.tar, compression-level: 0, retention-days: 30 }
