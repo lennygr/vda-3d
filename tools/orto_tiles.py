@@ -10,7 +10,7 @@ usage: python3 orto_tiles.py sheets_dir terrain_manifest.json outdir [--q9 52] [
 """
 import sys, os, io, json, glob, time, argparse
 import numpy as np
-from multiprocessing import Pool
+import multiprocessing as mp
 from osgeo import gdal
 from PIL import Image
 
@@ -163,7 +163,7 @@ if __name__ == '__main__':
         jobs = [(x, y) for x, y in jobs if any(a[0] <= x <= a[1] and b[0] <= y <= b[1] for a, b in boxes)]
     log(len(jobs), 'level-5 windows')
     top, tot = {}, {}
-    with Pool(A.procs) as pool:
+    with mp.get_context('fork').Pool(A.procs) as pool:   # workers inherit the sheet index
         for n, (tx5, ty5, img, st) in enumerate(pool.imap_unordered(do_l5, jobs)):
             if img is not None:
                 top[(tx5, ty5)] = img
