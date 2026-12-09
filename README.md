@@ -7,6 +7,11 @@ Modello 3D navigabile della Valle d'Aosta nel browser: https://lennygr.github.io
 - Edifici: impronte OpenStreetMap, altezza e tetto dal DSM.
 - Fiumi, torrenti, canali, laghi, ghiacciai, strade, sentieri, ferrovie e impianti a fune da OpenStreetMap.
 
+Comandi:
+- Vista «Normale», «Volo» e «Cammino». Volo: W/S avanti e indietro, A/D di lato, frecce ←/→ per virare, E o spazio sale, Q scende, rotella o cursore per la velocità; non entra mai nel terreno. Cammino: ad altezza d'uomo sul terreno, gli edifici fanno da ostacolo; Maiusc per correre. Trascinare per guardarsi intorno; su telefono joystick a schermo (e ▲▼ in volo). Esc o «Esci» per tornare alla vista normale.
+- «Ora del giorno»: giorno e ora (ora italiana) spostano il sole. «Ombre»: ombre di terreno, edifici e alberi calcolate vicino alla telecamera; spente di default con la foto aerea (che ha già le sue), accese con i colori.
+- Con la foto aerea i tetti prendono il colore dall'ortofoto nel punto corrispondente (stessa piramide e stesso livello di dettaglio del terreno), le pareti un tono derivato dal tetto.
+
 L'indirizzo della pagina conserva la vista (`#Est,Nord,distanza,azimut,inclinazione`, UTM ED50), quindi si può condividere.
 
 Dati:

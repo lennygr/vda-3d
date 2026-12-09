@@ -52,9 +52,15 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:14px/1.45 I
 #joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(242,242,240,.85);pointer-events:none}
 #updn{position:fixed;right:20px;bottom:160px;display:flex;flex-direction:column;gap:12px;z-index:2}
 #updn button{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:rgba(18,18,18,.55);color:var(--ink);font:500 15px Inter,system-ui,sans-serif;touch-action:none;backdrop-filter:blur(6px)}
+#sunp{left:50%;transform:translateX(-50%);bottom:120px;display:flex;flex-direction:column;gap:6px;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:10px 14px;backdrop-filter:blur(8px);width:min(420px,calc(100vw - 32px));text-shadow:none}
+#sunp label{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim)}
+#sunp label span{width:44px}
+#sunp input{flex:1;accent-color:#f2f2f0;min-height:28px}
+#sunp b{font-weight:500;color:var(--ink);width:64px;text-align:right;font-variant-numeric:tabular-nums}
+#sunp i{font-style:normal;font-size:11.5px;color:var(--dim)}
 @media (max-width:900px){#hint{display:none}}
 body.nav #ttl p{display:none}
-@media (max-width:600px){body.nav #ctl>.grp:not(#modeg){display:none}#navtop{top:50px;left:16px}#ttl p{display:none}#hint{display:none}.grp span{display:none}#stat{left:16px;align-items:flex-start;text-align:left;max-width:none}}
+@media (max-width:600px){body.nav #ctl>.grp:not(#modeg),body.nav #sunp{display:none!important}#navtop{top:50px;left:16px}#ttl p{display:none}#hint{display:none}.grp span{display:none}#stat{left:16px;align-items:flex-start;text-align:left;max-width:none}}
 </style>
 <canvas id="view" tabindex="0" aria-label="Modello 3D della Valle d'Aosta"></canvas>
 <header class="ov" id="ttl">
@@ -74,6 +80,9 @@ body.nav #ttl p{display:none}
   <div class="grp" role="group" aria-label="Superficie" id="surf" hidden><span>Superficie</span>
     <button data-surf="photo" aria-pressed="true">Foto aerea</button><button data-surf="col" aria-pressed="false">Colori</button>
   </div>
+  <div class="grp" role="group" aria-label="Sole e ombre" id="sung"><span>Sole</span>
+    <button id="sunb" aria-expanded="false" aria-controls="sunp">Ora del giorno</button><button id="shb" aria-pressed="false">Ombre</button>
+  </div>
   <div class="grp" role="group" aria-label="Modo di vista" id="modeg"><span>Vista</span>
     <button data-mode="orbit" aria-pressed="true">Normale</button><button data-mode="fly" aria-pressed="false">Volo</button><button data-mode="walk" aria-pressed="false">Cammino</button>
   </div>
@@ -82,6 +91,11 @@ body.nav #ttl p{display:none}
 <div class="ov" id="navtop" hidden>
   <div class="grp" id="spdg"><span>Velocità</span><input type="range" id="speed" min="0" max="100" step="1" aria-label="Velocità di volo"><b id="spdv"></b></div>
   <div class="grp"><button id="exit">Esci (Esc)</button></div>
+</div>
+<div class="ov" id="sunp" hidden>
+  <label><span>Giorno</span><input type="range" id="sday" min="1" max="365" step="1" aria-label="Giorno dell'anno"><b id="sdayv"></b></label>
+  <label><span>Ora</span><input type="range" id="stime" min="0" max="1435" step="5" aria-label="Ora locale"><b id="stimev"></b></label>
+  <i id="sinfo"></i>
 </div>
 <div id="joy" hidden aria-hidden="true"><i></i></div>
 <div id="updn" hidden><button id="up" aria-label="Sali">▲</button><button id="dn" aria-label="Scendi">▼</button></div>
@@ -240,10 +254,13 @@ renderer.setClearColor(0x000000, 1);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 1, 2e6);
 const terrain = new THREE.Group(); scene.add(terrain);
-scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a241c, 1.1));
-const sun = new THREE.DirectionalLight(0xfff4e6, 3.3);
-{ const az = THREE.MathUtils.degToRad(315), el = THREE.MathUtils.degToRad(42); sun.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); }
-scene.add(sun);
+const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x2a241c, 1.1); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff4e6, 3.3), sunDir = new THREE.Vector3();
+{ const az = THREE.MathUtils.degToRad(315), el = THREE.MathUtils.degToRad(42); sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); sun.position.copy(sunDir); }
+scene.add(sun); scene.add(sun.target);
+renderer.shadowMap.enabled = false; renderer.shadowMap.type = THREE.PCFShadowMap;
+const SHADOW_PX = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0 ? 1024 : 2048;
+sun.shadow.mapSize.set(SHADOW_PX, SHADOW_PX); sun.shadow.camera.layers.enable(1);   // layer 1: casters outside the view
 const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
 
 /* ---------- aerial photo (Ortofoto 2024): one 256 px image per terrain tile, from vda-3d-orto ---------- */
@@ -505,6 +522,7 @@ function buildMesh(t) {
   const span = N * s;
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(span / 2, (t.min + t.max) / 2, span / 2), Math.hypot(span / 2, span / 2, (t.max - t.min) / 2 + drop));
   const mesh = new THREE.Mesh(g, material);
+  mesh.castShadow = mesh.receiveShadow = true;
   mesh.position.set(t.ox, 0, t.oz); mesh.matrixAutoUpdate = false; mesh.updateMatrix();
   mesh.visible = false; terrain.add(mesh); t.mesh = mesh;
 }
@@ -738,6 +756,7 @@ function buildBuildings(b) {
   g.setAttribute('bc', new THREE.Float32BufferAttribute(BC, 2));
   g.computeBoundingSphere();
   const mesh = new THREE.Mesh(g, matB);
+  mesh.castShadow = mesh.receiveShadow = true;
   mesh.userData.cellStart = cellStart; mesh.userData.pool = [];
   return mesh;
 }
@@ -766,7 +785,7 @@ function buildLines(l) {
   if (P.length) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3));
-    g.computeBoundingSphere(); wm = new THREE.Mesh(g, matW);
+    g.computeBoundingSphere(); wm = new THREE.Mesh(g, matW); wm.receiveShadow = true;
   }
   if (LP.length) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(LP, 3));
@@ -804,7 +823,7 @@ function buildTrees(t, recs, keep = 1) {
       im.setColorAt(k, tmpC.setRGB(pc[0] * f, pc[1] * f, pc[2] * f));
     });
     im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
-    im.computeBoundingSphere();
+    im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true;
     im.position.set(t.ox, 0, t.oz); im.matrixAutoUpdate = false; im.updateMatrix();
     terrain.add(im); meshes.push(im);
   }
@@ -863,6 +882,7 @@ function select() {
   for (const r of roots) visit(r, kFactor, out);
   for (const t of renderList) { if (t.mesh) t.mesh.visible = false; if (t.trees) for (const m of t.trees) m.visible = false; }
   for (const t of out) {
+    t.mainFrame = frameNo;
     if (t.mesh) t.mesh.visible = true;
     oApply(t);
     if (t.k >= 8 && FX) { const ak = areaKeyOf(t); if (ak) wantArea(ak, t.dist); }
@@ -1034,12 +1054,101 @@ for (const b of document.querySelectorAll('[data-surf]')) b.addEventListener('cl
   photo = b.dataset.surf === 'photo';
   document.querySelectorAll('[data-surf]').forEach(o => o.setAttribute('aria-pressed', o === b));
   if (!photo) for (const t of tiles.values()) if (t.oKey) { t.oKey = null; if (t.mesh) t.mesh.material = material; }
-  dirty = true;
+  applyShadows(); dirty = true;
 });
 $('#reset').addEventListener('click', () => { home(); history.replaceState(null, '', location.pathname); });
 addEventListener('hashchange', viewFromHash);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; }
 addEventListener('resize', resize);
+
+/* ---------- sun: date and time move it; shadows near the camera ---------- */
+const LAT = 45.74 * Math.PI / 180, LON = 7.32;                       // Aosta
+function sunAt(ms) {                                                 // solar azimuth (from north, clockwise) and elevation, radians
+  const d = ms / 864e5 - 10957.5, r = Math.PI / 180;
+  const g = (357.529 + 0.98560028 * d) * r, q = 280.459 + 0.98564736 * d;
+  const L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * r, e = (23.439 - 3.6e-7 * d) * r;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const H = ((18.697374558 + 24.06570982441908 * d) * 15 + LON) * r - ra;
+  const el = Math.asin(Math.sin(LAT) * Math.sin(dec) + Math.cos(LAT) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(-Math.sin(H) * Math.cos(dec), Math.sin(dec) * Math.cos(LAT) - Math.cos(dec) * Math.sin(LAT) * Math.cos(H));
+  return { az: (az + 2 * Math.PI) % (2 * Math.PI), el };
+}
+const lastSun = (y, m) => { const d = new Date(Date.UTC(y, m + 1, 0)); return d.getUTCDate() - d.getUTCDay(); };
+function italyToUTC(y, doy, min) {                                   // Italian civil time (CET / CEST) -> UTC ms
+  const base = Date.UTC(y, 0, doy, 0, min), dst0 = Date.UTC(y, 2, lastSun(y, 2), 1), dst1 = Date.UTC(y, 9, lastSun(y, 9), 1);
+  const t1 = base - 36e5; return t1 >= dst0 - 36e5 && t1 < dst1 - 36e5 ? base - 72e5 : t1;
+}
+const sday = $('#sday'), stime = $('#stime'), YEAR = new Date().getFullYear();
+sday.max = (YEAR % 4 === 0 && YEAR % 100 !== 0) || YEAR % 400 === 0 ? 366 : 365;
+sday.value = Math.floor((Date.UTC(YEAR, new Date().getMonth(), new Date().getDate()) - Date.UTC(YEAR, 0, 0)) / 864e5); stime.value = 720;
+const warm = new THREE.Color(1, 0.72, 0.48), noon = new THREE.Color(1, 0.96, 0.9);
+function applySun() {
+  const doy = +sday.value, min = +stime.value, { az, el } = sunAt(italyToUTC(YEAR, doy, min));
+  sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
+  const se = Math.sin(el), day = Math.min(1, Math.max(0, (se + 0.02) / 0.14));
+  sun.intensity = 3.3 * day; sun.color.copy(warm).lerp(noon, Math.min(1, Math.max(0, se / 0.5)));
+  hemi.intensity = 0.3 + 0.8 * Math.min(1, Math.max(0, (se + 0.1) / 0.4));
+  $('#sdayv').textContent = new Date(Date.UTC(YEAR, 0, doy)).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  $('#stimev').textContent = String(min / 60 | 0).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+  const deg = x => Math.round(x * 180 / Math.PI);
+  $('#sinfo').textContent = el > 0 ? `Sole a ${deg(el)}° sull'orizzonte, azimut ${deg(az)}° · ora italiana` : 'Sole sotto l\'orizzonte · ora italiana';
+  dirty = true;
+}
+sday.addEventListener('input', applySun); stime.addEventListener('input', applySun); applySun();
+$('#sunb').addEventListener('click', () => { const p = $('#sunp'); p.hidden = !p.hidden; $('#sunb').setAttribute('aria-expanded', !p.hidden); placeSun(); });
+function placeSun() { $('#sunp').style.bottom = $('#stat').offsetHeight + 24 + 'px'; }
+addEventListener('resize', placeSun);
+const shadowPref = { photo: false, col: true };                       // the photo already has its own shadows
+function applyShadows() {
+  const on = shadowPref[photo && OM ? 'photo' : 'col'];
+  $('#shb').setAttribute('aria-pressed', on);
+  if (renderer.shadowMap.enabled !== on) { renderer.shadowMap.enabled = sun.castShadow = on; renderer.shadowMap.needsUpdate = true; }
+  dirty = true;
+}
+$('#shb').addEventListener('click', () => { const k = photo && OM ? 'photo' : 'col'; shadowPref[k] = !shadowPref[k]; applyShadows(); });
+const sFocus = new THREE.Vector3(), sTmp = new THREE.Vector3(), sRot = new THREE.Matrix4(), sInv = new THREE.Matrix4();
+function updateSunLight() {
+  if (!sun.castShadow) { sun.target.position.set(0, 0, 0); sun.position.copy(sunDir); return; }
+  let hs;                                                             // half size of the shadow box, metres
+  if (mode === 'orbit') { sFocus.copy(controls.target); hs = camera.position.distanceTo(controls.target) * 0.9; }
+  else {
+    camera.getWorldDirection(sTmp); const hg = camera.position.y - (heightAt(camera.position.x, camera.position.z) ?? 0) * exag;
+    hs = mode === 'walk' ? 120 : hg * 1.5; sFocus.copy(camera.position).addScaledVector(sTmp.setY(0).normalize(), hs * 0.6);
+  }
+  hs = Math.min(2500, Math.max(60, hs));
+  const texel = 2 * hs / SHADOW_PX;                                   // snap to whole texels: no shimmering while moving
+  sRot.lookAt(sunDir, sTmp.set(0, 0, 0), Math.abs(sunDir.y) > 0.99 ? new THREE.Vector3(0, 0, 1) : upY); sInv.copy(sRot).invert();
+  sFocus.applyMatrix4(sInv); sFocus.x = Math.round(sFocus.x / texel) * texel; sFocus.y = Math.round(sFocus.y / texel) * texel; sFocus.applyMatrix4(sRot);
+  const D = 20000, c = sun.shadow.camera;
+  sun.target.position.copy(sFocus); sun.position.copy(sFocus).addScaledVector(sunDir, D);
+  sun.target.updateMatrixWorld();
+  c.left = c.bottom = -hs; c.right = c.top = hs; c.near = D - 8000; c.far = D + hs * 2 + 2000; c.updateProjectionMatrix();
+  sun.shadow.normalBias = texel * 0.8; sun.shadow.bias = -0.3 / (c.far - c.near);
+}
+// terrain and trees outside the view can still cast shadows into it: draw them in the shadow pass only (layer 1)
+let shadowList = [];
+function selectShadow() {
+  for (const t of shadowList) {
+    if (t.mesh) { t.mesh.layers.set(0); if (t.mainFrame !== frameNo) t.mesh.visible = false; }
+    if (t.trees) for (const m of t.trees) { m.layers.set(0); if (t.mainFrame !== frameNo) m.visible = false; }
+  }
+  shadowList = [];
+  if (!sun.castShadow) return;
+  sun.updateMatrixWorld(); sun.shadow.updateMatrices(sun);
+  const fr = sun.shadow.getFrustum(), texel = (sun.shadow.camera.right * 2) / SHADOW_PX, anc = new Set();
+  for (const t of renderList) for (let d = 1; d <= t.k; d++) anc.add(key(t.k - d, t.tx >> d, t.ty >> d));
+  const kidsOf = t => { const l = []; for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const c = tiles.get(key(t.k + 1, t.tx * 2 + i, t.ty * 2 + j)); if (c) l.push(c); } return l; };
+  const go = t => {
+    if (t.mainFrame === frameNo) return;
+    tileBox(t); if (!fr.intersectsBox(box)) return;
+    const kids = kidsOf(t);
+    if (anc.has(t.key) || (t.s > texel * 4 && kids.length && kids.every(c => c.mesh))) { for (const c of kids) go(c); return; }
+    if (!t.mesh) return;
+    t.mesh.visible = true; t.mesh.layers.set(1); shadowList.push(t);
+    if (t.trees) for (const m of t.trees) { m.visible = true; m.layers.set(1); }
+  };
+  for (const r of roots) go(r);
+}
 
 /* ---------- flight and walk ---------- */
 let mode = 'orbit', yaw = 0, pitch = 0, vUp = 0, walkY = null;
@@ -1171,7 +1280,7 @@ function loop() {
   else if (navStep(dt)) dirty = true;
   readout();
   const busy = inflight > 0 || oInflight > 0 || treeQ.length > 0 || buildQ.length > 0;
-  if (dirty || busy) { dirty = false; select(); renderer.render(scene, camera); }
+  if (dirty || busy) { dirty = false; updateSunLight(); select(); selectShadow(); renderer.render(scene, camera); }
   const net = inflight || oInflight ? `Scarico dettaglio… ${(bytesTotal / 1e6).toFixed(0)} MB` : `${(bytesTotal / 1e6).toFixed(0)} MB caricati · ${renderList.length} tasselli`;
   if (net !== lastNet) { netEl.textContent = net; lastNet = net; }
 }
@@ -1186,6 +1295,7 @@ function loop() {
     FX = await fetch('features.json').then(r => r.ok ? r.json() : null).catch(() => null);
     OM = await om;
     if (OM) { $('#surf').hidden = false; $('#oattr').hidden = false; }
+    applyShadows();
     Xc = M.x0 + (M.w - 1) * M.cell / 2; Yc = M.y0 - (M.h - 1) * M.cell / 2;
     for (const [k, x, y] of M.base) baseSet.add(key(k, x, y));
     lmsg.textContent = 'Scarico il modello di base';
