@@ -45,8 +45,16 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:14px/1.45 I
 #load i{display:block;font-style:normal;color:var(--dim);font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}
 #bar{width:220px;height:3px;background:#222;border-radius:3px;margin:14px auto 0;overflow:hidden}
 #bar>u{display:block;height:100%;width:0;background:#f2f2f0;text-decoration:none}
+#navtop{top:64px;left:20px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#navtop input{width:140px;accent-color:#f2f2f0;margin:0 6px}
+#navtop b{font-weight:500;font-size:12px;min-width:64px;font-variant-numeric:tabular-nums}
+#joy{position:fixed;left:24px;bottom:160px;width:124px;height:124px;border-radius:50%;background:rgba(18,18,18,.45);border:1px solid var(--line);touch-action:none;z-index:2;backdrop-filter:blur(6px)}
+#joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(242,242,240,.85);pointer-events:none}
+#updn{position:fixed;right:20px;bottom:160px;display:flex;flex-direction:column;gap:12px;z-index:2}
+#updn button{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:rgba(18,18,18,.55);color:var(--ink);font:500 15px Inter,system-ui,sans-serif;touch-action:none;backdrop-filter:blur(6px)}
 @media (max-width:900px){#hint{display:none}}
-@media (max-width:600px){#ttl h1{font-size:18px}#ttl p{display:none}#hint{display:none}.grp span{display:none}#stat{left:16px;align-items:flex-start;text-align:left;max-width:none}}
+body.nav #ttl p{display:none}
+@media (max-width:600px){body.nav #ctl>.grp:not(#modeg){display:none}#navtop{top:50px;left:16px}#ttl p{display:none}#hint{display:none}.grp span{display:none}#stat{left:16px;align-items:flex-start;text-align:left;max-width:none}}
 </style>
 <canvas id="view" tabindex="0" aria-label="Modello 3D della Valle d'Aosta"></canvas>
 <header class="ov" id="ttl">
@@ -66,8 +74,17 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:14px/1.45 I
   <div class="grp" role="group" aria-label="Superficie" id="surf" hidden><span>Superficie</span>
     <button data-surf="photo" aria-pressed="true">Foto aerea</button><button data-surf="col" aria-pressed="false">Colori</button>
   </div>
+  <div class="grp" role="group" aria-label="Modo di vista" id="modeg"><span>Vista</span>
+    <button data-mode="orbit" aria-pressed="true">Normale</button><button data-mode="fly" aria-pressed="false">Volo</button><button data-mode="walk" aria-pressed="false">Cammino</button>
+  </div>
   <div class="grp"><button id="reset">Vista iniziale</button></div>
 </nav>
+<div class="ov" id="navtop" hidden>
+  <div class="grp" id="spdg"><span>Velocità</span><input type="range" id="speed" min="0" max="100" step="1" aria-label="Velocità di volo"><b id="spdv"></b></div>
+  <div class="grp"><button id="exit">Esci (Esc)</button></div>
+</div>
+<div id="joy" hidden aria-hidden="true"><i></i></div>
+<div id="updn" hidden><button id="up" aria-label="Sali">▲</button><button id="dn" aria-label="Scendi">▼</button></div>
 <p class="ov" id="hint">Trascina per ruotare · rotella o pizzico per lo zoom · tasto destro o due dita per spostarti · doppio clic per centrare un punto. Alberi ed edifici compaiono quando ti avvicini.</p>
 <footer class="ov" id="stat">
   <span id="q">&nbsp;</span>
@@ -604,6 +621,7 @@ async function loadArea(a) {
   for (const t of d.trees) a.trees.set(key(9, t.tx, t.ty), t);
   a.group = new THREE.Group(); a.group.position.set(ox, 0, oz); terrain.add(a.group);
   a.bld = buildBuildings(d.b); if (a.bld) a.group.add(a.bld);
+  a.foot = buildFoot(d.b);
   const [wm, cm] = buildLines(d.l); a.water = wm; a.cable = cm;
   if (wm) a.group.add(wm); if (cm) a.group.add(cm);
   a.box = new THREE.Box3(new THREE.Vector3(ox, -100, oz), new THREE.Vector3(ox + N * GRP * 2, 5000, oz + N * GRP * 2));
@@ -614,6 +632,40 @@ function freeArea(a) {
   if (a.group) { terrain.remove(a.group); a.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   if (a.bld && a.bld.userData.mats) for (const m of a.bld.userData.mats) if (m !== matB) m.dispose();
   areas.delete(a.key);
+}
+// building footprints on a 32 m grid, for walking collisions (area-local metres)
+function buildFoot(b) {
+  const polys = [], grid = new Map();
+  for (let i = 0, o = 0; i < b.n.length; i++) {
+    const n = b.n[i], p = b.p.subarray(o * 2, (o + n) * 2); o += n;
+    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+    for (let j = 0; j < n; j++) { x0 = Math.min(x0, p[2 * j]); x1 = Math.max(x1, p[2 * j]); z0 = Math.min(z0, p[2 * j + 1]); z1 = Math.max(z1, p[2 * j + 1]); }
+    polys.push({ p, n, x0, z0, x1, z1 });
+    for (let gx = Math.floor((x0 - 1) / 32); gx <= Math.floor((x1 + 1) / 32); gx++) for (let gz = Math.floor((z0 - 1) / 32); gz <= Math.floor((z1 + 1) / 32); gz++) {
+      const k = (gx + 64) * 4096 + gz + 64; let l = grid.get(k); if (!l) grid.set(k, l = []); l.push(i);
+    }
+  }
+  return { polys, grid };
+}
+function blocked(x, z, r = 0.35) {
+  for (const a of areas.values()) {
+    if (!a.foot) continue;
+    const lx = x - a.ox, lz = z - a.oz;
+    const l = a.foot.grid.get((Math.floor(lx / 32) + 64) * 4096 + Math.floor(lz / 32) + 64); if (!l) continue;
+    for (const i of l) {
+      const q = a.foot.polys[i];
+      if (lx < q.x0 - r || lx > q.x1 + r || lz < q.z0 - r || lz > q.z1 + r) continue;
+      const p = q.p, n = q.n; let inside = false;
+      for (let j = 0, k = n - 1; j < n; k = j++) {
+        const xj = p[2 * j], zj = p[2 * j + 1], xk = p[2 * k], zk = p[2 * k + 1];
+        if ((zj > lz) !== (zk > lz) && lx < (xk - xj) * (lz - zj) / (zk - zj) + xj) inside = !inside;
+        const ex = xk - xj, ez = zk - zj, L = ex * ex + ez * ez || 1, f = Math.min(1, Math.max(0, ((lx - xj) * ex + (lz - zj) * ez) / L));
+        if (Math.hypot(lx - xj - f * ex, lz - zj - f * ez) < r) return true;
+      }
+      if (inside) return true;
+    }
+  }
+  return false;
 }
 const WALLS = [[214, 204, 184], [196, 186, 170], [226, 218, 200], [182, 172, 160], [205, 190, 160]].map(L3);
 const ROOFS = [[92, 90, 94], [104, 100, 98], [110, 72, 58], [128, 64, 52], [78, 76, 80]].map(L3);
@@ -910,6 +962,7 @@ function pick(clientX, clientY) {
 }
 
 /* ---------- interaction ---------- */
+const HINT = $('#hint').textContent;
 function home() {
   controls.target.set(0, 1500 * exag, 0);
   camera.position.set(8000, 62000, 72000);
@@ -943,7 +996,7 @@ function flyTo(p) {
     if (f >= 1) { anim = null; viewToHash(); }
   };
 }
-canvas.addEventListener('dblclick', e => { const hit = pick(e.clientX, e.clientY); if (hit) flyTo(hit.p); });
+canvas.addEventListener('dblclick', e => { if (mode !== 'orbit') return; const hit = pick(e.clientX, e.clientY); if (hit) flyTo(hit.p); });
 controls.addEventListener('change', () => { dirty = true; });
 controls.addEventListener('end', () => {
   const r = canvas.getBoundingClientRect(), hit = pick(r.left + r.width / 2, r.top + r.height / 2);
@@ -988,16 +1041,135 @@ addEventListener('hashchange', viewFromHash);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; }
 addEventListener('resize', resize);
 
+/* ---------- flight and walk ---------- */
+let mode = 'orbit', yaw = 0, pitch = 0, vUp = 0, walkY = null;
+const keys = new Set(), joy = { x: 0, y: 0 }, EYE = 1.7, touchUI = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+const speedEl = $('#speed'), spdv = $('#spdv');
+const sliderToSpeed = v => 2 * Math.pow(1500, v / 100);       // 2 m/s ... 3000 m/s
+let flySpeed = 60;
+function showSpeed() { spdv.textContent = Math.round(flySpeed * 3.6).toLocaleString('it-IT') + ' km/h'; }
+speedEl.value = Math.round(100 * Math.log(flySpeed / 2) / Math.log(1500)); showSpeed();
+speedEl.addEventListener('input', () => { flySpeed = sliderToSpeed(+speedEl.value); showSpeed(); });
+const okWalk = (x, z) => heightAt(x, z) !== null && !(show.bld && blocked(x, z));
+function placeNav() { const b = $('#stat').offsetHeight + 28 + 'px'; $('#joy').style.bottom = b; $('#updn').style.bottom = b; }
+function setMode(m) {
+  if (m === mode) return;
+  const prev = mode; mode = m;
+  document.querySelectorAll('[data-mode]').forEach(o => o.setAttribute('aria-pressed', o.dataset.mode === m));
+  document.body.classList.toggle('nav', m !== 'orbit');
+  $('#navtop').hidden = m === 'orbit'; $('#spdg').hidden = m !== 'fly';
+  $('#joy').hidden = m === 'orbit' || !touchUI; $('#updn').hidden = m !== 'fly' || !touchUI;
+  $('#hint').textContent = m === 'fly' ? 'Volo: W/S avanti e indietro · A/D di lato · frecce ←/→ per virare · E o spazio sale, Q scende · trascina per guardarti intorno · rotella per la velocità · Esc per uscire.'
+    : m === 'walk' ? 'Cammino: W/A/S/D per muoverti · Maiusc per correre · frecce ←/→ per girarti · trascina per guardarti intorno · Esc per uscire.' : HINT;
+  keys.clear(); joy.x = joy.y = 0; vUp = 0; walkY = null;
+  if (m === 'orbit') {
+    camera.near = 1; camera.updateProjectionMatrix();
+    const dir = camera.getWorldDirection(new THREE.Vector3()), r = canvas.getBoundingClientRect(), hit = pick(r.left + r.width / 2, r.top + r.height / 2);
+    const hd = Math.max(30, Math.min(400, (camera.position.y - (heightAt(camera.position.x, camera.position.z) ?? 0) * exag) * 2));
+    let tgt = hit && hit.p.distanceTo(camera.position) > 20 && hit.p.distanceTo(camera.position) < hd * 3 ? hit.p : null;
+    if (!tgt) { tgt = camera.position.clone().addScaledVector(dir.setY(0).normalize(), hd); const h = heightAt(tgt.x, tgt.z); if (h !== null) tgt.y = h * exag; }
+    controls.target.copy(tgt); camera.up.set(0, 1, 0); controls.enabled = true; controls.update(); viewToHash();
+  } else {
+    controls.enabled = false; anim = null;
+    if (prev === 'orbit') { const d = camera.getWorldDirection(new THREE.Vector3()); yaw = Math.atan2(-d.x, -d.z); pitch = Math.asin(Math.max(-1, Math.min(1, d.y))); }
+    camera.rotation.order = 'YXZ';
+    camera.near = m === 'walk' ? 0.2 : 0.5; camera.updateProjectionMatrix();
+    if (m === 'walk') {
+      const c = prev === 'orbit' ? controls.target : camera.position;
+      let x = c.x, z = c.z;
+      for (let i = 0, ok = false; i < 400 && !ok; i++) {        // nearest free spot on a spiral, if we land on a roof
+        const a = i * 2.4, rr = Math.sqrt(i) * 3; const px = c.x + Math.cos(a) * rr, pz = c.z + Math.sin(a) * rr;
+        if (okWalk(px, pz)) { x = px; z = pz; ok = true; }
+      }
+      camera.position.x = x; camera.position.z = z; pitch = Math.max(-0.5, Math.min(0.3, prev === 'orbit' ? 0 : pitch));
+    }
+    placeNav();
+  }
+  dirty = true;
+}
+for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => setMode(b.dataset.mode));
+$('#exit').addEventListener('click', () => setMode('orbit'));
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && mode !== 'orbit') { setMode('orbit'); return; }
+  if (mode === 'orbit' || e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
+  keys.add(e.code);
+  if (/^(Space|Arrow)/.test(e.code)) e.preventDefault();
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+let lookId = null, lookX = 0, lookY = 0;
+canvas.addEventListener('pointerdown', e => { if (mode === 'orbit' || lookId !== null) return; lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch {} });
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerId !== lookId) return;
+  const k = touchUI ? 0.006 : 0.004;
+  yaw -= (e.clientX - lookX) * k; pitch = Math.max(-1.5, Math.min(1.5, pitch - (e.clientY - lookY) * k)); lookX = e.clientX; lookY = e.clientY; dirty = true;
+});
+for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, e => { if (e.pointerId === lookId) lookId = null; });
+canvas.addEventListener('wheel', e => {
+  if (mode !== 'fly') return;
+  e.preventDefault(); flySpeed = Math.min(3000, Math.max(2, flySpeed * Math.pow(1.0015, -e.deltaY)));
+  speedEl.value = Math.round(100 * Math.log(flySpeed / 2) / Math.log(1500)); showSpeed();
+}, { passive: false });
+{
+  const J = $('#joy'), knob = J.firstElementChild; let jid = null;
+  const upd = e => { const r = J.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+    joy.x = x; joy.y = y; knob.style.transform = `translate(${x * R * 0.6}px,${y * R * 0.6}px)`; };
+  J.addEventListener('pointerdown', e => { jid = e.pointerId; try { J.setPointerCapture(jid); } catch {} upd(e); e.preventDefault(); });
+  J.addEventListener('pointermove', e => { if (e.pointerId === jid) upd(e); });
+  for (const ev of ['pointerup', 'pointercancel']) J.addEventListener(ev, e => { if (e.pointerId !== jid) return; jid = null; joy.x = joy.y = 0; knob.style.transform = ''; });
+  for (const [id, v] of [['#up', 1], ['#dn', -1]]) {
+    const b = $(id);
+    b.addEventListener('pointerdown', e => { vUp = v; try { b.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { vUp = 0; });
+  }
+}
+const fwd = new THREE.Vector3(), rgt = new THREE.Vector3();
+function navStep(dt) {
+  dt = Math.min(dt, 0.25);
+  const K = c => keys.has(c) ? 1 : 0;
+  let f = K('KeyW') + K('ArrowUp') - K('KeyS') - K('ArrowDown') - joy.y, s = K('KeyD') - K('KeyA'), u = K('KeyE') + K('Space') - K('KeyQ') - K('KeyC') + vUp;
+  let turn = K('ArrowLeft') - K('ArrowRight');
+  if (mode === 'fly') turn -= joy.x * Math.abs(joy.x); else s += joy.x;
+  f = Math.max(-1, Math.min(1, f)); s = Math.max(-1, Math.min(1, s));
+  yaw += turn * dt * 1.1;
+  const p = camera.position, moving = f || s || u || turn || lookId !== null;
+  rgt.set(Math.cos(yaw), 0, -Math.sin(yaw));
+  if (mode === 'fly') {
+    const sp = flySpeed * dt;
+    fwd.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+    p.addScaledVector(fwd, f * sp).addScaledVector(rgt, s * sp); p.y += u * sp;
+    const h = heightAt(p.x, p.z); if (h !== null) p.y = Math.max(p.y, h * exag + 3);
+    p.y = Math.min(p.y, 60000);
+  } else {
+    const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') || Math.hypot(joy.x, joy.y) > 0.95 ? 5 : 1.6) * dt;   // walk 1.6 m/s, run 5 m/s
+    fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+    const mx = (fwd.x * f + rgt.x * s) * sp, mz = (fwd.z * f + rgt.z * s) * sp;
+    if (mx || mz) {
+      const free = !okWalk(p.x, p.z);                  // stuck inside a footprint: let the walker out
+      if (free || okWalk(p.x + mx, p.z + mz)) { p.x += mx; p.z += mz; }
+      else if (okWalk(p.x + mx, p.z)) p.x += mx;
+      else if (okWalk(p.x, p.z + mz)) p.z += mz;
+    }
+    const h = heightAt(p.x, p.z);
+    if (h !== null) { const y = h * exag + EYE; walkY = walkY === null ? y : walkY + (y - walkY) * Math.min(1, dt * 12); p.y = walkY; }
+  }
+  camera.rotation.set(pitch, yaw, 0);
+  return moving || mode === 'walk' && walkY !== null && Math.abs(p.y - walkY) > 0.01;
+}
+addEventListener('resize', () => { if (mode !== 'orbit') placeNav(); });
+
 /* ---------- main loop ---------- */
 function clampGround() {
   const h = heightAt(camera.position.x, camera.position.z);
   if (h !== null) { const minY = h * exag + 8; if (camera.position.y < minY) camera.position.y = minY; }
 }
-let lastNet = '';
+let lastNet = '', lastT = performance.now();
 function loop() {
   requestAnimationFrame(loop);
-  if (anim) anim();
-  controls.update(); clampGround(); readout();
+  const now = performance.now(), dt = (now - lastT) / 1000; lastT = now;
+  if (mode === 'orbit') { if (anim) anim(); controls.update(); clampGround(); }
+  else if (navStep(dt)) dirty = true;
+  readout();
   const busy = inflight > 0 || oInflight > 0 || treeQ.length > 0 || buildQ.length > 0;
   if (dirty || busy) { dirty = false; select(); renderer.render(scene, camera); }
   const net = inflight || oInflight ? `Scarico dettaglio… ${(bytesTotal / 1e6).toFixed(0)} MB` : `${(bytesTotal / 1e6).toFixed(0)} MB caricati · ${renderList.length} tasselli`;
