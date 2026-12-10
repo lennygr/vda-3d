@@ -1,0 +1,1384 @@
+{
+ "url": "http://127.0.0.1:8000/",
+ "quando": "2026-12-10T13:36:03.944Z",
+ "viste": [
+  {
+   "dev": "pc",
+   "view": "aosta",
+   "finito_s": 72,
+   "fine": {
+    "s": 76,
+    "richieste": 185,
+    "MB": 16.6,
+    "in_corso": 0,
+    "s404": 4,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 294,
+      "tris": 3150609
+     },
+     "max": {
+      "calls": 298,
+      "tris": 3192060
+     },
+     "frames": 50
+    },
+    "net": "16 MB caricati · 88 tasselli",
+    "q": " ",
+    "heapMB": 164,
+    "qual": "Auto · Media"
+   },
+   "serie": [
+    {
+     "s": 27,
+     "richieste": 113,
+     "MB": 16,
+     "in_corso": 4,
+     "s404": 4,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 125,
+       "tris": 1418226
+      },
+      "max": {
+       "calls": 125,
+       "tris": 1418226
+      },
+      "frames": 31
+     },
+     "net": "Scarico dettaglio… 16 MB",
+     "q": " ",
+     "heapMB": 149,
+     "qual": "Auto · Media"
+    },
+    {
+     "s": 30,
+     "richieste": 117,
+     "MB": 16.1,
+     "in_corso": 0,
+     "s404": 4,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 133,
+       "tris": 1519602
+      },
+      "max": {
+       "calls": 133,
+       "tris": 1519602
+      },
+      "frames": 32
+     },
+     "net": "Scarico dettaglio… 16 MB",
+     "q": " ",
+     "heapMB": 156,
+     "qual": "Auto · Media"
+    },
+    {
+     "s": 59,
+     "richieste": 174,
+     "MB": 16.5,
+     "in_corso": 0,
+     "s404": 4,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 279,
+       "tris": 2963991
+      },
+      "max": {
+       "calls": 279,
+       "tris": 2963991
+      },
+      "frames": 44
+     },
+     "net": "Scarico dettaglio… 16 MB",
+     "q": " ",
+     "heapMB": 169,
+     "qual": "Auto · Media"
+    },
+    {
+     "s": 60,
+     "richieste": 174,
+     "MB": 16.5,
+     "in_corso": 0,
+     "s404": 4,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 279,
+       "tris": 2963991
+      },
+      "max": {
+       "calls": 279,
+       "tris": 2963991
+      },
+      "frames": 44
+     },
+     "net": "Scarico dettaglio… 16 MB",
+     "q": " ",
+     "heapMB": 169,
+     "qual": "Auto · Media"
+    }
+   ],
+   "perTipo": {
+    "altro": {
+     "n": 13,
+     "MB": 1.68,
+     "s404": 0
+    },
+    "colori10": {
+     "n": 0,
+     "MB": 0,
+     "s404": 1
+    },
+    "colori11": {
+     "n": 0,
+     "MB": 0,
+     "s404": 3
+    },
+    "colori5": {
+     "n": 1,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "colori6": {
+     "n": 1,
+     "MB": 0.32,
+     "s404": 0
+    },
+    "colori7": {
+     "n": 1,
+     "MB": 0.4,
+     "s404": 0
+    },
+    "colori8": {
+     "n": 1,
+     "MB": 0.36,
+     "s404": 0
+    },
+    "colori9": {
+     "n": 1,
+     "MB": 0.31,
+     "s404": 0
+    },
+    "foto0": {
+     "n": 1,
+     "MB": 0,
+     "s404": 0
+    },
+    "foto1": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto10": {
+     "n": 59,
+     "MB": 0.39,
+     "s404": 0
+    },
+    "foto11": {
+     "n": 23,
+     "MB": 0.1,
+     "s404": 0
+    },
+    "foto2": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto3": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto4": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto5": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto6": {
+     "n": 4,
+     "MB": 0.03,
+     "s404": 0
+    },
+    "foto7": {
+     "n": 9,
+     "MB": 0.07,
+     "s404": 0
+    },
+    "foto8": {
+     "n": 14,
+     "MB": 0.11,
+     "s404": 0
+    },
+    "foto9": {
+     "n": 31,
+     "MB": 0.26,
+     "s404": 0
+    },
+    "oggetti": {
+     "n": 1,
+     "MB": 0.2,
+     "s404": 0
+    },
+    "terreno10": {
+     "n": 1,
+     "MB": 0.86,
+     "s404": 0
+    },
+    "terreno11": {
+     "n": 3,
+     "MB": 1.62,
+     "s404": 0
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 2.14,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 2.09,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 1,
+     "MB": 1.6,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 1,
+     "MB": 1.13,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "pc",
+   "view": "courmayeur",
+   "finito_s": 127,
+   "fine": {
+    "s": 131,
+    "richieste": 274,
+    "MB": 18,
+    "in_corso": 0,
+    "s404": 0,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 183,
+      "tris": 4528740
+     },
+     "max": {
+      "calls": 183,
+      "tris": 4550724
+     },
+     "frames": 53
+    },
+    "net": "18 MB caricati · 141 tasselli",
+    "q": " ",
+    "heapMB": 156,
+    "qual": "Auto · Media"
+   },
+   "serie": [
+    {
+     "s": 26,
+     "richieste": 124,
+     "MB": 14.5,
+     "in_corso": 6,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 120,
+       "tris": 2041570
+      },
+      "max": {
+       "calls": 120,
+       "tris": 2041570
+      },
+      "frames": 26
+     },
+     "net": "Scarico dettaglio… 14 MB",
+     "q": " ",
+     "heapMB": 133,
+     "qual": "Auto · Alta"
+    },
+    {
+     "s": 30,
+     "richieste": 130,
+     "MB": 14.6,
+     "in_corso": 0,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 130,
+       "tris": 2333170
+      },
+      "max": {
+       "calls": 130,
+       "tris": 2333170
+      },
+      "frames": 27
+     },
+     "net": "Scarico dettaglio… 14 MB",
+     "q": " ",
+     "heapMB": 125,
+     "qual": "Auto · Alta"
+    },
+    {
+     "s": 60,
+     "richieste": 198,
+     "MB": 17.6,
+     "in_corso": 1,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 137,
+       "tris": 3175394
+      },
+      "max": {
+       "calls": 157,
+       "tris": 3175394
+      },
+      "frames": 38
+     },
+     "net": "Scarico dettaglio… 17 MB",
+     "q": " ",
+     "heapMB": 139,
+     "qual": "Auto · Media"
+    },
+    {
+     "s": 90,
+     "richieste": 240,
+     "MB": 17.9,
+     "in_corso": 0,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 161,
+       "tris": 3958096
+      },
+      "max": {
+       "calls": 161,
+       "tris": 3958096
+      },
+      "frames": 45
+     },
+     "net": "Scarico dettaglio… 17 MB",
+     "q": " ",
+     "heapMB": 155,
+     "qual": "Auto · Media"
+    },
+    {
+     "s": 119,
+     "richieste": 272,
+     "MB": 18,
+     "in_corso": 0,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 180,
+       "tris": 4523129
+      },
+      "max": {
+       "calls": 180,
+       "tris": 4523129
+      },
+      "frames": 51
+     },
+     "net": "Scarico dettaglio… 18 MB",
+     "q": " ",
+     "heapMB": 158,
+     "qual": "Auto · Media"
+    },
+    {
+     "s": 120,
+     "richieste": 272,
+     "MB": 18,
+     "in_corso": 0,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 180,
+       "tris": 4523129
+      },
+      "max": {
+       "calls": 180,
+       "tris": 4523129
+      },
+      "frames": 51
+     },
+     "net": "Scarico dettaglio… 18 MB",
+     "q": " ",
+     "heapMB": 158,
+     "qual": "Auto · Media"
+    }
+   ],
+   "perTipo": {
+    "altro": {
+     "n": 13,
+     "MB": 1.68,
+     "s404": 0
+    },
+    "colori5": {
+     "n": 1,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "colori6": {
+     "n": 1,
+     "MB": 0.18,
+     "s404": 0
+    },
+    "colori7": {
+     "n": 2,
+     "MB": 0.48,
+     "s404": 0
+    },
+    "colori8": {
+     "n": 1,
+     "MB": 0.27,
+     "s404": 0
+    },
+    "colori9": {
+     "n": 2,
+     "MB": 0.34,
+     "s404": 0
+    },
+    "foto0": {
+     "n": 1,
+     "MB": 0,
+     "s404": 0
+    },
+    "foto1": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto2": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto3": {
+     "n": 5,
+     "MB": 0.03,
+     "s404": 0
+    },
+    "foto4": {
+     "n": 9,
+     "MB": 0.04,
+     "s404": 0
+    },
+    "foto5": {
+     "n": 20,
+     "MB": 0.1,
+     "s404": 0
+    },
+    "foto6": {
+     "n": 43,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "foto7": {
+     "n": 55,
+     "MB": 0.34,
+     "s404": 0
+    },
+    "foto8": {
+     "n": 51,
+     "MB": 0.33,
+     "s404": 0
+    },
+    "foto9": {
+     "n": 58,
+     "MB": 0.39,
+     "s404": 0
+    },
+    "oggetti": {
+     "n": 2,
+     "MB": 0.28,
+     "s404": 0
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.62,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 2,
+     "MB": 4.32,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 1,
+     "MB": 1.82,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 2,
+     "MB": 2.66,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": []
+  },
+  {
+   "dev": "pc",
+   "view": "fine",
+   "finito_s": 59,
+   "fine": {
+    "s": 63,
+    "richieste": 192,
+    "MB": 23.4,
+    "in_corso": 0,
+    "s404": 6,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 204,
+      "tris": 2835768
+     },
+     "max": {
+      "calls": 211,
+      "tris": 2911416
+     },
+     "frames": 47
+    },
+    "net": "23 MB caricati · 83 tasselli",
+    "q": " ",
+    "heapMB": 233,
+    "qual": "Auto · Media"
+   },
+   "serie": [
+    {
+     "s": 24,
+     "richieste": 141,
+     "MB": 22.2,
+     "in_corso": 4,
+     "s404": 4,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 142,
+       "tris": 1806263
+      },
+      "max": {
+       "calls": 142,
+       "tris": 1806263
+      },
+      "frames": 34
+     },
+     "net": "Scarico dettaglio… 22 MB",
+     "q": " ",
+     "heapMB": 224,
+     "qual": "Auto · Media"
+    },
+    {
+     "s": 30,
+     "richieste": 151,
+     "MB": 22.3,
+     "in_corso": 0,
+     "s404": 4,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 160,
+       "tris": 2014183
+      },
+      "max": {
+       "calls": 160,
+       "tris": 2014183
+      },
+      "frames": 36
+     },
+     "net": "Scarico dettaglio… 22 MB",
+     "q": " ",
+     "heapMB": 204,
+     "qual": "Auto · Media"
+    },
+    {
+     "s": 60,
+     "richieste": 192,
+     "MB": 23.4,
+     "in_corso": 0,
+     "s404": 6,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 211,
+       "tris": 2911416
+      },
+      "max": {
+       "calls": 211,
+       "tris": 2911416
+      },
+      "frames": 46
+     },
+     "net": "23 MB caricati · 83 tasselli",
+     "q": " ",
+     "heapMB": 233,
+     "qual": "Auto · Media"
+    }
+   ],
+   "perTipo": {
+    "altro": {
+     "n": 13,
+     "MB": 1.68,
+     "s404": 0
+    },
+    "colori10": {
+     "n": 0,
+     "MB": 0,
+     "s404": 4
+    },
+    "colori11": {
+     "n": 0,
+     "MB": 0,
+     "s404": 2
+    },
+    "colori5": {
+     "n": 1,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "colori6": {
+     "n": 1,
+     "MB": 0.32,
+     "s404": 0
+    },
+    "colori7": {
+     "n": 1,
+     "MB": 0.4,
+     "s404": 0
+    },
+    "colori8": {
+     "n": 2,
+     "MB": 0.67,
+     "s404": 0
+    },
+    "colori9": {
+     "n": 4,
+     "MB": 0.95,
+     "s404": 0
+    },
+    "foto0": {
+     "n": 1,
+     "MB": 0,
+     "s404": 0
+    },
+    "foto1": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto10": {
+     "n": 42,
+     "MB": 0.22,
+     "s404": 0
+    },
+    "foto11": {
+     "n": 57,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "foto2": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto3": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto4": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto5": {
+     "n": 4,
+     "MB": 0.03,
+     "s404": 0
+    },
+    "foto6": {
+     "n": 4,
+     "MB": 0.03,
+     "s404": 0
+    },
+    "foto7": {
+     "n": 5,
+     "MB": 0.04,
+     "s404": 0
+    },
+    "foto8": {
+     "n": 9,
+     "MB": 0.06,
+     "s404": 0
+    },
+    "foto9": {
+     "n": 16,
+     "MB": 0.11,
+     "s404": 0
+    },
+    "oggetti": {
+     "n": 4,
+     "MB": 0.77,
+     "s404": 0
+    },
+    "terreno10": {
+     "n": 4,
+     "MB": 1.91,
+     "s404": 0
+    },
+    "terreno11": {
+     "n": 2,
+     "MB": 0.66,
+     "s404": 0
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 2.14,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 2.09,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 2,
+     "MB": 3.29,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 4,
+     "MB": 4.65,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "tel",
+   "view": "aosta",
+   "finito_s": 10,
+   "fine": {
+    "s": 14,
+    "richieste": 89,
+    "MB": 15.3,
+    "in_corso": 0,
+    "s404": 3,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 51,
+      "tris": 858264
+     },
+     "max": {
+      "calls": 53,
+      "tris": 895221
+     },
+     "frames": 40
+    },
+    "net": "15 MB caricati · 25 tasselli",
+    "q": " ",
+    "heapMB": 160,
+    "qual": "Auto · Media"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 13,
+     "MB": 1.68,
+     "s404": 0
+    },
+    "colori10": {
+     "n": 0,
+     "MB": 0,
+     "s404": 1
+    },
+    "colori11": {
+     "n": 0,
+     "MB": 0,
+     "s404": 2
+    },
+    "colori5": {
+     "n": 1,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "colori6": {
+     "n": 1,
+     "MB": 0.32,
+     "s404": 0
+    },
+    "colori7": {
+     "n": 1,
+     "MB": 0.4,
+     "s404": 0
+    },
+    "colori8": {
+     "n": 1,
+     "MB": 0.36,
+     "s404": 0
+    },
+    "colori9": {
+     "n": 1,
+     "MB": 0.31,
+     "s404": 0
+    },
+    "foto0": {
+     "n": 1,
+     "MB": 0,
+     "s404": 0
+    },
+    "foto1": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto10": {
+     "n": 18,
+     "MB": 0.12,
+     "s404": 0
+    },
+    "foto11": {
+     "n": 1,
+     "MB": 0,
+     "s404": 0
+    },
+    "foto2": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto3": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto4": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto5": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto6": {
+     "n": 4,
+     "MB": 0.03,
+     "s404": 0
+    },
+    "foto7": {
+     "n": 5,
+     "MB": 0.04,
+     "s404": 0
+    },
+    "foto8": {
+     "n": 7,
+     "MB": 0.05,
+     "s404": 0
+    },
+    "foto9": {
+     "n": 13,
+     "MB": 0.11,
+     "s404": 0
+    },
+    "oggetti": {
+     "n": 1,
+     "MB": 0.2,
+     "s404": 0
+    },
+    "terreno10": {
+     "n": 1,
+     "MB": 0.86,
+     "s404": 0
+    },
+    "terreno11": {
+     "n": 2,
+     "MB": 1.02,
+     "s404": 0
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 2.14,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 2.09,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 1,
+     "MB": 1.6,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 1,
+     "MB": 1.13,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "tel",
+   "view": "courmayeur",
+   "finito_s": 25,
+   "fine": {
+    "s": 29,
+    "richieste": 128,
+    "MB": 16,
+    "in_corso": 0,
+    "s404": 0,
+    "falliti": 0,
+    "annullati": 1,
+    "gl": {
+     "last": {
+      "calls": 66,
+      "tris": 1422464
+     },
+     "max": {
+      "calls": 107,
+      "tris": 2407336
+     },
+     "frames": 39
+    },
+    "net": "15 MB caricati · 43 tasselli",
+    "q": " ",
+    "heapMB": 139,
+    "qual": "Auto · Media"
+   },
+   "serie": [
+    {
+     "s": 23,
+     "richieste": 127,
+     "MB": 15.9,
+     "in_corso": 4,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 1,
+     "gl": {
+      "last": {
+       "calls": 66,
+       "tris": 1422464
+      },
+      "max": {
+       "calls": 107,
+       "tris": 2407336
+      },
+      "frames": 37
+     },
+     "net": "Scarico dettaglio… 15 MB",
+     "q": " ",
+     "heapMB": 137,
+     "qual": "Auto · Media"
+    }
+   ],
+   "perTipo": {
+    "altro": {
+     "n": 13,
+     "MB": 1.68,
+     "s404": 0
+    },
+    "colori5": {
+     "n": 1,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "colori6": {
+     "n": 1,
+     "MB": 0.18,
+     "s404": 0
+    },
+    "colori7": {
+     "n": 3,
+     "MB": 0.29,
+     "s404": 0
+    },
+    "colori8": {
+     "n": 1,
+     "MB": 0.27,
+     "s404": 0
+    },
+    "colori9": {
+     "n": 2,
+     "MB": 0.34,
+     "s404": 0
+    },
+    "foto0": {
+     "n": 1,
+     "MB": 0,
+     "s404": 0
+    },
+    "foto1": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto3": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto4": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto5": {
+     "n": 10,
+     "MB": 0.05,
+     "s404": 0
+    },
+    "foto6": {
+     "n": 13,
+     "MB": 0.08,
+     "s404": 0
+    },
+    "foto7": {
+     "n": 18,
+     "MB": 0.12,
+     "s404": 0
+    },
+    "foto8": {
+     "n": 24,
+     "MB": 0.16,
+     "s404": 0
+    },
+    "foto9": {
+     "n": 24,
+     "MB": 0.16,
+     "s404": 0
+    },
+    "oggetti": {
+     "n": 3,
+     "MB": 0.42,
+     "s404": 0
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.62,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 3,
+     "MB": 3.28,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 1,
+     "MB": 1.82,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 2,
+     "MB": 2.66,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": []
+  },
+  {
+   "dev": "tel",
+   "view": "fine",
+   "finito_s": 13,
+   "fine": {
+    "s": 17,
+    "richieste": 105,
+    "MB": 20.3,
+    "in_corso": 0,
+    "s404": 4,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 59,
+      "tris": 1004348
+     },
+     "max": {
+      "calls": 59,
+      "tris": 1005172
+     },
+     "frames": 39
+    },
+    "net": "20 MB caricati · 30 tasselli",
+    "q": " ",
+    "heapMB": 191,
+    "qual": "Auto · Media"
+   },
+   "serie": [
+    {
+     "s": 16,
+     "richieste": 105,
+     "MB": 20.3,
+     "in_corso": 0,
+     "s404": 4,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 59,
+       "tris": 1004348
+      },
+      "max": {
+       "calls": 59,
+       "tris": 1005172
+      },
+      "frames": 39
+     },
+     "net": "20 MB caricati · 30 tasselli",
+     "q": " ",
+     "heapMB": 191,
+     "qual": "Auto · Media"
+    }
+   ],
+   "perTipo": {
+    "altro": {
+     "n": 13,
+     "MB": 1.68,
+     "s404": 0
+    },
+    "colori10": {
+     "n": 0,
+     "MB": 0,
+     "s404": 2
+    },
+    "colori11": {
+     "n": 0,
+     "MB": 0,
+     "s404": 2
+    },
+    "colori5": {
+     "n": 1,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "colori6": {
+     "n": 1,
+     "MB": 0.32,
+     "s404": 0
+    },
+    "colori7": {
+     "n": 1,
+     "MB": 0.4,
+     "s404": 0
+    },
+    "colori8": {
+     "n": 2,
+     "MB": 0.67,
+     "s404": 0
+    },
+    "colori9": {
+     "n": 3,
+     "MB": 0.78,
+     "s404": 0
+    },
+    "foto0": {
+     "n": 1,
+     "MB": 0,
+     "s404": 0
+    },
+    "foto1": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto10": {
+     "n": 18,
+     "MB": 0.1,
+     "s404": 0
+    },
+    "foto11": {
+     "n": 16,
+     "MB": 0.07,
+     "s404": 0
+    },
+    "foto2": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto3": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto4": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto5": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto6": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto7": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto8": {
+     "n": 5,
+     "MB": 0.03,
+     "s404": 0
+    },
+    "foto9": {
+     "n": 9,
+     "MB": 0.06,
+     "s404": 0
+    },
+    "oggetti": {
+     "n": 3,
+     "MB": 0.57,
+     "s404": 0
+    },
+    "terreno10": {
+     "n": 2,
+     "MB": 1.02,
+     "s404": 0
+    },
+    "terreno11": {
+     "n": 2,
+     "MB": 0.66,
+     "s404": 0
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 2.14,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 2.09,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 2,
+     "MB": 3.29,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 3,
+     "MB": 3.29,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  }
+ ],
+ "volo": [
+  {
+   "dev": "pc",
+   "view": "aosta",
+   "nota": "versione senza ali: prova del volo saltata"
+  },
+  {
+   "dev": "tel",
+   "view": "courmayeur",
+   "nota": "versione senza ali: prova del volo saltata"
+  }
+ ]
+}
