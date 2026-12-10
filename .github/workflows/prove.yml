@@ -24,7 +24,7 @@ jobs:
         env: { URL_IN: '${{ github.event.inputs.url }}' }
         run: |
           URL="$URL_IN"
-          if [ -z "$URL" ]; then (python3 -m http.server 8000 >/dev/null 2>&1 &); URL=http://127.0.0.1:8000/; sleep 1; fi
+          if [ -z "$URL" ]; then (python3 -m http.server 8000 --bind 127.0.0.1 >/dev/null 2>&1 &); URL=http://127.0.0.1:8000/; sleep 1; fi
           NODE_PATH=/tmp/pw/node_modules node tools/prove.cjs "$URL" /tmp/out
       - name: Salva i risultati sul ramo prove
         if: always()

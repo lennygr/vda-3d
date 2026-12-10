@@ -11,6 +11,8 @@ const DEVICES = {
   tel: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
 };
 const SETTLE_MAX = 150e3;
+// qualità fissa «Media» per confronti ripetibili (con il rendering software la qualità Auto dipende dal caso)
+const QHOOK = `try { localStorage.setItem('vda-q', '1'); } catch (e) {}`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // draw call e triangoli per fotogramma (pass delle ombre compreso)
@@ -62,13 +64,17 @@ async function snap(page, L, t0) {
 
 async function run(browser, dev, view) {
   const ctx = await browser.newContext(DEVICES[dev]);
-  await ctx.addInitScript(GLHOOK);
+  ctx.setDefaultTimeout(90e3);
+  await ctx.addInitScript(GLHOOK); await ctx.addInitScript(QHOOK);
+  try { return await run1(ctx, dev, view); } finally { await ctx.close().catch(() => {}); }
+}
+async function run1(ctx, dev, view) {
   const page = await ctx.newPage(), L = netLog(page), logs = [];
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') logs.push(m.type() + ': ' + m.text().slice(0, 200)); });
   page.on('pageerror', e => logs.push('pageerror: ' + e.message));
   const t0 = Date.now(), serie = [];
-  await page.goto(BASE + '#' + VIEWS[view], { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('#load.gone', { timeout: 60e3 }).catch(() => logs.push('base non caricata in 60 s'));
+  await page.goto(BASE + '#' + VIEWS[view], { waitUntil: 'domcontentloaded', timeout: 90e3 });
+  await page.waitForSelector('#load.gone', { timeout: 90e3 }).catch(() => logs.push('base non caricata in 90 s'));
   let shot15 = false, quiet = 0, finito = null;
   while (Date.now() - t0 < SETTLE_MAX) {
     await sleep(1000);
@@ -82,14 +88,17 @@ async function run(browser, dev, view) {
   const fine = await snap(page, L, t0);
   await page.screenshot({ path: path.join(OUT, `${dev}-${view}-fine.jpg`), type: 'jpeg', quality: 72 });
   const r = { dev, view, finito_s: finito, fine, serie, perTipo: Object.fromEntries(Object.entries(L.byKind).sort().map(([k, v]) => [k, { n: v.n, MB: +(v.kb / 1024).toFixed(2), s404: v.s404 }])), errori: L.errors.slice(0, 10), console: logs.slice(0, 15) };
-  await ctx.close();
   return r;
 }
 
 // volo: entra in Volo, razzo, picchiata, cabrata, poi giù fino a toccare terra; letture dell'HUD
 async function flight(browser, dev, view) {
   const ctx = await browser.newContext(DEVICES[dev]);
-  await ctx.addInitScript(GLHOOK);
+  ctx.setDefaultTimeout(90e3);
+  await ctx.addInitScript(GLHOOK); await ctx.addInitScript(QHOOK);
+  try { return await flight1(ctx, dev, view); } finally { await ctx.close().catch(() => {}); }
+}
+async function flight1(ctx, dev, view) {
   const page = await ctx.newPage(), logs = [];
   page.on('pageerror', e => logs.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') logs.push('error: ' + m.text().slice(0, 200)); });
@@ -101,7 +110,7 @@ async function flight(browser, dev, view) {
   const tap = async sel => { if (dev === 'tel') await page.tap(sel); else await page.click(sel); };
   await tap('[data-mode=fly]');
   const elytra = await page.$('#rk');
-  if (!elytra) { await ctx.close(); return { dev, view, nota: 'versione senza ali: prova del volo saltata' }; }
+  if (!elytra) return { dev, view, nota: 'versione senza ali: prova del volo saltata' };
   await sleep(2000); out.push(await hud('planata 2 s'));
   if (dev === 'tel') await page.tap('#rk'); else await page.keyboard.press('Space');
   await sleep(2500); out.push(await hud('dopo il razzo'));
@@ -110,28 +119,27 @@ async function flight(browser, dev, view) {
     await page.keyboard.down('KeyS'); await sleep(1500); await page.keyboard.up('KeyS'); out.push(await hud('cabrata 1,5 s'));
     await page.keyboard.down('KeyW'); await sleep(3000); out.push(await hud('picchiata 3 s'));
     const t0 = Date.now();
-    while (Date.now() - t0 < 60e3 && (await page.getAttribute('[data-mode][aria-pressed=true]', 'data-mode')) === 'fly') await sleep(500);
+    while (Date.now() - t0 < 120e3 && (await page.getAttribute('[data-mode][aria-pressed=true]', 'data-mode')) === 'fly') await sleep(500);
     await page.keyboard.up('KeyW');
     out.push(await hud(`a terra dopo ${Math.round((Date.now() - t0) / 1000)} s`));
     await page.screenshot({ path: path.join(OUT, `${dev}-${view}-atterrato.jpg`), type: 'jpeg', quality: 72 });
     await page.keyboard.press('KeyR'); await sleep(2500); out.push(await hud('decollo con razzo da terra'));
   }
-  await ctx.close();
   return { dev, view, letture: out, console: logs };
 }
 
+const launch = () => chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
+async function fresh(fn) { const b = await launch(); try { return await fn(b); } finally { await b.close().catch(() => {}); } }   // un browser per prova: una pagina bloccata non rallenta le altre
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
   const res = { url: BASE, quando: new Date().toISOString(), viste: [], volo: [] };
   for (const dev of ['pc', 'tel']) for (const view of Object.keys(VIEWS)) {
-    try { res.viste.push(await run(browser, dev, view)); } catch (e) { res.viste.push({ dev, view, errore: String(e) }); }
+    try { res.viste.push(await fresh(b => run(b, dev, view))); } catch (e) { res.viste.push({ dev, view, errore: String(e) }); }
     fs.writeFileSync(path.join(OUT, 'risultati.json'), JSON.stringify(res, null, 1));
     console.log(dev, view, JSON.stringify(res.viste.at(-1).fine || res.viste.at(-1)));
   }
   for (const [dev, view] of [['pc', 'aosta'], ['tel', 'courmayeur']]) {
-    try { res.volo.push(await flight(browser, dev, view)); } catch (e) { res.volo.push({ dev, view, errore: String(e) }); }
+    try { res.volo.push(await fresh(b => flight(b, dev, view))); } catch (e) { res.volo.push({ dev, view, errore: String(e) }); }
     console.log('volo', JSON.stringify(res.volo.at(-1)));
   }
   fs.writeFileSync(path.join(OUT, 'risultati.json'), JSON.stringify(res, null, 1));
-  await browser.close();
 })();
