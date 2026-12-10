@@ -1360,9 +1360,10 @@ function setMode(m) {
   $('#navtop').hidden = m === 'orbit'; $('#spdg').hidden = m !== 'fly';
   $('#joy').hidden = m !== 'walk' || !touchUI; $('#updn').hidden = m === 'orbit' || !touchUI; $('#jp').hidden = m !== 'walk';
   $('#hint').textContent = m === 'fly' ? 'Volo con le ali, come le elytra di Minecraft: clic per agganciare il mouse e guidare con lo sguardo · guarda in basso per prendere velocità, in alto per salire perdendola · spazio o tasto destro: razzo · W/S o ↑/↓ beccheggio, A/D o ←/→ virata · rotella: velocità ×1–8 · toccando terra atterri · Esc per uscire.'
-    : m === 'walk' ? 'Cammino: W/A/S/D per muoverti · Maiusc per correre · spazio per saltare, di nuovo spazio in aria per aprire le ali · R per decollare con un razzo · frecce ←/→ per girarti · trascina per guardarti intorno · Esc per uscire.' : HINT;
+    : m === 'walk' ? 'Cammino: clic per agganciare il mouse e guardarti intorno · W/A/S/D per muoverti · Maiusc per correre · spazio per saltare, di nuovo spazio in aria per aprire le ali · R per decollare con un razzo · frecce ←/→ per girarti · trascina per guardarti intorno · Esc per uscire.' : HINT;
   keys.clear(); joy.x = joy.y = 0; walkY = null;
-  if (prev === 'fly') { if (document.pointerLockElement) document.exitPointerLock(); camera.fov = 45; qEl.innerHTML = '&nbsp;'; }
+  if (m === 'orbit' && document.pointerLockElement) document.exitPointerLock();
+  if (prev === 'fly') { camera.fov = 45; qEl.innerHTML = '&nbsp;'; }
   if (m === 'orbit') {
     camera.near = 1; camera.updateProjectionMatrix();
     const dir = camera.getWorldDirection(new THREE.Vector3()), r = canvas.getBoundingClientRect(), hit = pick(r.left + r.width / 2, r.top + r.height / 2);
@@ -1408,7 +1409,7 @@ canvas.addEventListener('contextmenu', e => { if (mode !== 'orbit') e.preventDef
 canvas.addEventListener('pointerdown', e => {
   if (mode === 'orbit') return;
   if (mode === 'fly' && e.button === 2) { rocket(); return; }
-  if (mode === 'fly' && !touchUI && document.pointerLockElement !== canvas && canvas.requestPointerLock) { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); }
+  if (!touchUI && document.pointerLockElement !== canvas && canvas.requestPointerLock) { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); }   // mouse captured in volo e cammino, Esc lo libera
   if (lookId !== null) return;
   lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch {}
 });
