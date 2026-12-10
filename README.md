@@ -10,6 +10,7 @@ Modello 3D navigabile della Valle d'Aosta nel browser: https://lennygr.github.io
 Comandi:
 - Vista «Normale», «Volo» e «Cammino». Volo: W/S avanti e indietro, A/D di lato, frecce ←/→ per virare, E o spazio sale, Q scende, rotella o cursore per la velocità; non entra mai nel terreno né negli edifici. Cammino: ad altezza d'uomo sul terreno, gli edifici fanno da ostacolo; Maiusc per correre. Trascinare per guardarsi intorno; su telefono joystick a schermo (e ▲▼ in volo). Esc o «Esci» per tornare alla vista normale.
 - All'apertura la luce è fissa (da nord-ovest, come rilievo). «Ora del giorno»: giorno e ora (ora italiana) spostano il sole vero; «Luce fissa» torna alla luce iniziale. «Ombre»: ombre di terreno, edifici e alberi calcolate vicino alla telecamera, che sfumano verso il bordo dell'area coperta; spente di default con la foto aerea (che ha già le sue), accese con i colori.
+- «Qualità»: Auto (di default) abbassa risoluzione, dettaglio del terreno, distanza degli alberi e ombre quando gli FPS scendono e li rialza quando c'è margine; Alta, Media e Bassa li fissano (scelta ricordata dal browser). Su telefono: niente antialiasing, dettaglio del terreno e distanza degli alberi ridotti, meno memoria per tasselli e foto.
 - Con la foto aerea i tetti prendono il colore dall'ortofoto nel punto corrispondente (stessa piramide e stesso livello di dettaglio del terreno), le pareti un tono derivato dal tetto.
 
 L'indirizzo della pagina conserva la vista (`#Est,Nord,distanza,azimut,inclinazione`, UTM ED50), quindi si può condividere.

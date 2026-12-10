@@ -74,6 +74,9 @@ body.nav #ttl p{display:none}
   <div class="grp" role="group" aria-label="Dettaglio"><span>Dettaglio</span>
     <button data-q="3" aria-pressed="false">Leggero</button><button data-q="1.6" aria-pressed="true">Alto</button><button data-q="1" aria-pressed="false">Massimo</button>
   </div>
+  <div class="grp" role="group" aria-label="Qualità grafica" id="qualg"><span>Qualità</span>
+    <button data-ql="auto" aria-pressed="true">Auto</button><button data-ql="0" aria-pressed="false">Alta</button><button data-ql="1" aria-pressed="false">Media</button><button data-ql="2" aria-pressed="false">Bassa</button>
+  </div>
   <div class="grp" role="group" aria-label="Elementi"><span>Mostra</span>
     <button data-lay="trees" aria-pressed="true">Alberi</button><button data-lay="bld" aria-pressed="true">Edifici</button><button data-lay="water" aria-pressed="true">Acque</button><button data-lay="cover" aria-pressed="true">Colori suolo</button>
   </div>
@@ -235,8 +238,8 @@ const decode = (buf, kind, parents) => new Promise((res, rej) => {
 
 /* ---------- fetch with byte counting ---------- */
 let bytesTotal = 0;
-async function getBin(url, onProg) {
-  const r = await fetch(url);
+async function getBin(url, onProg, signal) {
+  const r = await fetch(url, { signal });
   if (!r.ok) throw new Error(url + ' ' + r.status);
   const len = +r.headers.get('content-length') || 0;
   if (!r.body || !onProg) { const b = await r.arrayBuffer(); bytesTotal += b.byteLength; return b; }
@@ -245,12 +248,20 @@ async function getBin(url, onProg) {
   const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
   return out.buffer;
 }
-const getOpt = url => getBin(url).catch(() => null);
+const getOpt = (url, signal) => getBin(url, null, signal).catch(() => null);
+const isAbort = err => err && err.name === 'AbortError';
 
 /* ---------- three.js scene ---------- */
 const canvas = $('#view');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+const MOBILE = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
+// quality levels: 0 Alta (computer: as before), 1 Media, 2 Bassa. pr = pixel ratio cap, sse = terrain error factor, trees = tree distance factor, shadow = shadow map factor
+const QL = [{ pr: 1.5, sse: 1, trees: 1, shadow: 1 }, { pr: 1.25, sse: 1.4, trees: 0.6, shadow: 0.5 }, { pr: 1, sse: 2, trees: 0.35, shadow: 0.5 }];
+const DEV = MOBILE ? { sse: 1.5, trees: 0.5, photoTrees: 0.6, tiles: 220, bundles: 12, areas: 8, otex: 140, net: 3, onet: 4 }
+  : { sse: 1, trees: 1, photoTrees: 1, tiles: 420, bundles: 20, areas: 16, otex: 300, net: 4, onet: 6 };
+let qAuto = true, qLevel = 0;
+{ const v = localStorage.getItem('vda-q'); if (v && v !== 'auto' && QL[+v]) { qAuto = false; qLevel = +v; } }
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, QL[qLevel].pr));
 renderer.setClearColor(0x000000, 1);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 1, 2e6);
@@ -260,7 +271,9 @@ const sun = new THREE.DirectionalLight(0xfff4e6, 3.3), sunDir = new THREE.Vector
 { const az = THREE.MathUtils.degToRad(315), el = THREE.MathUtils.degToRad(42); sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); sun.position.copy(sunDir); }
 scene.add(sun); scene.add(sun.target);
 renderer.shadowMap.enabled = false; renderer.shadowMap.type = THREE.PCFShadowMap;
-const SHADOW_PX = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0 ? 1024 : 2048;
+const SHADOW_BASE = MOBILE ? 1024 : 2048;
+let SHADOW_PX = SHADOW_BASE * QL[qLevel].shadow;
+renderer.shadowMap.autoUpdate = false;                               // redrawn only when the view, the sun or the geometry change
 sun.shadow.mapSize.set(SHADOW_PX, SHADOW_PX); sun.shadow.camera.layers.enable(1);   // layer 1: casters outside the view
 // shadows fade out towards the edge of the area they cover (round, from 55 % to 95 % of the half size)
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(
@@ -335,14 +348,14 @@ function oApply(t) {                           // pick the finest loaded photo f
     let want = -1;
     for (let k = t.k; k >= 0; k--) if (oExists(k, t.tx >> (t.k - k), t.ty >> (t.k - k))) { want = k; break; }
     if (want >= 0) {
-      const e = oWant(want, t.tx >> (t.k - want), t.ty >> (t.k - want), t.dist);
+      const e = oWant(want, t.tx >> (t.k - want), t.ty >> (t.k - want), t.prio);
       if (e.state === 'loaded') { src = e; d = want; }
       else {
         for (let k = want - 1; k >= 0; k--) {
           const a = otex.get(key(k, t.tx >> (t.k - k), t.ty >> (t.k - k)));
           if (a && a.state === 'loaded') { src = a; d = k; a.lastUsed = frameNo; break; }
         }
-        if (!src && want > 0) { const k = Math.max(0, want - 3); if (oExists(k, t.tx >> (t.k - k), t.ty >> (t.k - k))) oWant(k, t.tx >> (t.k - k), t.ty >> (t.k - k), t.dist * 0.5); }
+        if (!src && want > 0) { const k = Math.max(0, want - 3); if (oExists(k, t.tx >> (t.k - k), t.ty >> (t.k - k))) oWant(k, t.tx >> (t.k - k), t.ty >> (t.k - k), t.prio * 0.5); }
       }
     }
   }
@@ -356,32 +369,37 @@ function oApply(t) {                           // pick the finest loaded photo f
   t.mesh.material = m; t.oKey = ok;
 }
 async function oLoad(e) {
-  const r = await fetch(`${ORTO}${e.k}/${e.x >> 4}_${e.y >> 4}/${e.x}_${e.y}.avif`);
+  const ctl = e.ctl = new AbortController();
+  const r = await fetch(`${ORTO}${e.k}/${e.x >> 4}_${e.y >> 4}/${e.x}_${e.y}.avif`, { signal: ctl.signal });
   if (!r.ok) throw new Error('orto ' + r.status);
   const blob = await r.blob(); bytesTotal += blob.size;
-  const bmp = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  const bmp = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });   // decoded off the main thread
+  if (ctl.signal.aborted) { bmp.close(); throw new DOMException('aborted', 'AbortError'); }
   const tex = new THREE.Texture(bmp);
   tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; tex.anisotropy = maxAniso; tex.needsUpdate = true;
-  e.tex = tex; e.state = 'loaded';
+  tex.onUpdate = () => { bmp.close(); };          // the GPU has its copy: free the decoded image
+  e.tex = tex; e.state = 'loaded'; e.ctl = null;
 }
 function oPump() {
-  if (!OM || !photo || oInflight >= 6) return;
+  if (!OM) return;
+  for (const e of otex.values()) if (e.state === 'loading' && e.ctl && e.need < frameNo - 2) e.ctl.abort();   // left the view
+  if (!photo || oInflight >= DEV.onet) return;
   const q = [];
   for (const e of otex.values()) if (e.state === 'idle' && e.need >= frameNo - 1) q.push(e);
   q.sort((a, b) => a.prio - b.prio);
   for (const e of q) {
-    if (oInflight >= 6) break;
+    if (oInflight >= DEV.onet) break;
     e.state = 'loading'; oInflight++;
-    oLoad(e).catch(err => { console.warn(err); e.state = 'error'; }).finally(() => { oInflight--; dirty = true; });
+    oLoad(e).catch(err => { if (isAbort(err)) e.state = 'idle'; else { console.warn(err); e.state = 'error'; } e.ctl = null; }).finally(() => { oInflight--; dirty = true; });
   }
 }
 function oEvict() {
   if (frameNo % 30) return;
   const loaded = [...otex.values()].filter(e => e.state === 'loaded' && e.lastUsed < frameNo - 2);
-  if (otex.size < 700 && loaded.length < 400) return;
+  if (otex.size < DEV.otex * 2.3 && loaded.length < DEV.otex * 1.33) return;
   loaded.sort((a, b) => a.lastUsed - b.lastUsed);
   const gone = new Set();
-  for (const e of loaded.slice(0, Math.max(0, loaded.length - 300))) {
+  for (const e of loaded.slice(0, Math.max(0, loaded.length - DEV.otex))) {
     const kk = key(e.k, e.x, e.y);
     e.tex.image.close && e.tex.image.close(); e.tex.dispose(); otex.delete(kk); gone.add(kk);
   }
@@ -510,7 +528,7 @@ function colorize(t, nor, col, pos) {
   }
   for (let n = 0; n < NSK; n++) { const [j, i] = EDGES[n], v = j * NN + i, w = NV + n; for (let c = 0; c < 3; c++) col[w * 3 + c] = col[v * 3 + c] * 0.9; }
 }
-function buildMesh(t) {
+function meshArrays(t) {
   const s = t.s, q = M.q, h = t.h, m = t.mask;
   const pos = new Float32Array(NVT * 3), nor = new Int8Array(NVT * 3), col = new Uint16Array(NVT * 3);
   const valid = m ? new Uint8Array(NV) : null;
@@ -531,10 +549,16 @@ function buildMesh(t) {
     nor[w * 3] = nor[v * 3]; nor[w * 3 + 1] = nor[v * 3 + 1]; nor[w * 3 + 2] = nor[v * 3 + 2];
   }
   colorize(t, nor, col, pos);
+  return { pos, nor, col, valid, drop };
+}
+// once on the GPU the vertex arrays are not needed any more (heights stay in t.h): free them
+function dropArray() { this.array = null; }
+function buildMesh(t) {
+  const { pos, nor, col, valid, drop } = meshArrays(t), m = t.mask, s = t.s;
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3, true));
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3).onUpload(dropArray));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3, true).onUpload(dropArray));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3, true).onUpload(dropArray));
   if (m) { g.setIndex(buildIndex(valid)); g.userData.own = true; }
   else { sharedIndex = sharedIndex || buildIndex(null); g.setIndex(sharedIndex); }
   const span = N * s;
@@ -546,9 +570,8 @@ function buildMesh(t) {
 }
 function recolorAll() {
   for (const t of tiles.values()) if (t.mesh) {
-    const g = t.mesh.geometry;
-    colorize(t, g.attributes.normal.array, g.attributes.color.array, g.attributes.position.array);
-    g.attributes.color.needsUpdate = true;
+    const c = t.mesh.geometry.attributes.color;
+    c.array = meshArrays(t).col; c.needsUpdate = true;
   }
   dirty = true;
 }
@@ -564,7 +587,7 @@ function freeMesh(t) {
 
 /* ---------- loading queue (terrain + land cover) ---------- */
 let inflight = 0;
-const MAXINFLIGHT = 4;
+const MAXINFLIGHT = DEV.net;
 function want(k, x, y, prio) {
   const bk = k + '/' + (x >> 4) + '_' + (y >> 4);
   let b = bundles.get(bk);
@@ -572,6 +595,7 @@ function want(k, x, y, prio) {
   if (b.need !== frameNo) { b.need = frameNo; b.prio = prio; } else b.prio = Math.min(b.prio, prio);
 }
 function pump() {
+  for (const m of [bundles, areas]) for (const b of m.values()) if (b.state === 'loading' && b.ctl && b.need < frameNo - 2) b.ctl.abort();   // left the view
   if (inflight >= MAXINFLIGHT) return;
   const q = [];
   for (const b of bundles.values()) if (b.state === 'idle' && b.need >= frameNo - 1) q.push(b);
@@ -580,13 +604,16 @@ function pump() {
   for (const b of q) {
     if (inflight >= MAXINFLIGHT) break;
     b.state = 'loading'; inflight++;
-    (b.area ? loadArea(b) : loadBundle(b)).catch(err => { console.warn(err); b.state = /missing parent/.test(err.message) ? 'idle' : 'error'; })
-      .finally(() => { inflight--; dirty = true; });
+    b.ctl = new AbortController();
+    (b.area ? loadArea(b) : loadBundle(b)).catch(err => { if (!isAbort(err)) console.warn(err); b.state = isAbort(err) || /missing parent/.test(err.message) ? 'idle' : 'error'; })
+      .finally(() => { b.ctl = null; inflight--; dirty = true; });
   }
 }
 async function loadBundle(b) {
   const bk = b.k + '/' + b.ax + '_' + b.ay;
-  const [buf, cbuf] = await Promise.all([getBin(`t/${b.k}/${b.ax}_${b.ay}.png`), FX ? getOpt(`c/${b.k}/${b.ax}_${b.ay}.png`) : null]);
+  const sig = b.ctl.signal;
+  const [buf, cbuf] = await Promise.all([getBin(`t/${b.k}/${b.ax}_${b.ay}.png`, null, sig), FX ? getOpt(`c/${b.k}/${b.ax}_${b.ay}.png`, sig) : null]);
+  if (sig.aborted) throw new DOMException('aborted', 'AbortError');
   const parents = {};
   for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
     const pk = key(b.k - 1, b.ax * 8 + i, b.ay * 8 + j), t = tiles.get(pk);
@@ -599,9 +626,9 @@ async function loadBundle(b) {
 }
 function evict() {
   const loaded = [...bundles.values()].filter(b => b.state === 'loaded');
-  if (loaded.length > 20) {
+  if (loaded.length > DEV.bundles) {
     loaded.sort((a, b) => a.lastUsed - b.lastUsed);
-    for (const b of loaded.slice(0, loaded.length - 20)) {
+    for (const b of loaded.slice(0, loaded.length - DEV.bundles)) {
       if (b.lastUsed >= frameNo - 2) break;
       for (const k of b.keys) { const t = tiles.get(k); if (t) { freeMesh(t); tiles.delete(k); } }
       bundles.delete(b.k + '/' + b.ax + '_' + b.ay);
@@ -609,14 +636,14 @@ function evict() {
   }
   const meshes = []; let live = 0;
   for (const t of tiles.values()) if (t.mesh) { live++; if (!t.mesh.visible) meshes.push(t); }
-  if (live > 420) {
+  if (live > DEV.tiles) {
     meshes.sort((a, b) => a.lastUsed - b.lastUsed);
-    for (const t of meshes.slice(0, live - 420)) if (t.lastUsed < frameNo - 2) freeMesh(t);
+    for (const t of meshes.slice(0, live - DEV.tiles)) if (t.lastUsed < frameNo - 2) freeMesh(t);
   }
   const la = [...areas.values()].filter(a => a.state === 'loaded');
-  if (la.length > 16) {
+  if (la.length > DEV.areas) {
     la.sort((a, b) => a.lastUsed - b.lastUsed);
-    for (const a of la.slice(0, la.length - 16)) if (a.lastUsed < frameNo - 30) freeArea(a);
+    for (const a of la.slice(0, la.length - DEV.areas)) if (a.lastUsed < frameNo - 30) freeArea(a);
   }
 }
 
@@ -638,6 +665,8 @@ function mergeGeoms(list) {
 }
 const geoConifer = mergeGeoms([new THREE.ConeGeometry(0.24, 0.84, 7, 1).translate(0, 0.58, 0), new THREE.CylinderGeometry(0.035, 0.045, 0.22, 5).translate(0, 0.11, 0)]);
 const geoBroad = mergeGeoms([new THREE.IcosahedronGeometry(0.34, 1).scale(1, 0.95, 1).translate(0, 0.64, 0), new THREE.CylinderGeometry(0.04, 0.055, 0.36, 5).translate(0, 0.18, 0)]);
+const geoConiferLo = mergeGeoms([new THREE.ConeGeometry(0.24, 0.84, 5, 1).translate(0, 0.58, 0), new THREE.CylinderGeometry(0.035, 0.045, 0.22, 3).translate(0, 0.11, 0)]);
+const geoBroadLo = mergeGeoms([new THREE.IcosahedronGeometry(0.34, 0).scale(1, 0.95, 1).translate(0, 0.64, 0), new THREE.CylinderGeometry(0.04, 0.055, 0.36, 3).translate(0, 0.18, 0)]);
 const colConifer = [L3([36, 58, 40]), L3([44, 70, 44]), L3([30, 50, 36])], colBroad = [L3([62, 92, 46]), L3([74, 104, 52]), L3([54, 82, 44]), L3([88, 110, 56])];
 
 function areaKeyOf(t) { if (t.k < 8) return null; const d = t.k - 5; return (t.tx >> d) + '_' + (t.ty >> d); }   // 4 km areas = level-5 tiles
@@ -649,7 +678,7 @@ function wantArea(ak, prio) {
   a.lastUsed = frameNo;
 }
 async function loadArea(a) {
-  const buf = await getBin(`f/${a.key}.png`);
+  const buf = await getBin(`f/${a.key}.png`, null, a.ctl.signal);
   const d = await decode(buf, 'feat');
   if (!areas.has(a.key)) return;
   const [ox, oz] = tileOrigin(9, a.ax * GRP, a.ay * GRP);
@@ -827,7 +856,8 @@ function buildTrees(t, recs, keep = 1) {
     }
   }
   const meshes = [];
-  for (const [conifer, geo, pal] of [[1, geoConifer, colConifer], [0, geoBroad, colBroad]]) {
+  const lo = keep < 1;                             // far tiles: fewer trees, simpler shapes
+  for (const [conifer, geo, pal] of [[1, lo ? geoConiferLo : geoConifer, colConifer], [0, lo ? geoBroadLo : geoBroad, colBroad]]) {
     const list = items[conifer]; if (!list.length) continue;
     const im = new THREE.InstancedMesh(geo, matT, list.length);
     list.forEach(([u, v, H, rnd, r2], k) => {
@@ -870,8 +900,11 @@ function visit(t, kFactor, out) {
   if (!frustum.intersectsBox(box)) return;
   const dist = Math.max(1, box.distanceToPoint(camera.position));
   t.dist = dist;
+  // download priority: near first, and near the centre of the screen before the edges
+  const cx = (box.min.x + box.max.x) / 2 - camera.position.x, cy = (box.min.y + box.max.y) / 2 - camera.position.y, cz = (box.min.z + box.max.z) / 2 - camera.position.z;
+  t.prio = dist * (2 - (cx * viewDir.x + cy * viewDir.y + cz * viewDir.z) / (Math.hypot(cx, cy, cz) || 1));
   const err = t.s * kFactor / dist;
-  if (err > sseLimit && t.k < MAXLV) {
+  if (err > sseEff && t.k < MAXLV) {
     const kids = [];
     for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
       const k = t.k + 1, x = t.tx * 2 + dx, y = t.ty * 2 + dy;
@@ -881,7 +914,7 @@ function visit(t, kFactor, out) {
       let ready = true;
       for (const [k, x, y] of kids) {
         const c = tiles.get(key(k, x, y));
-        if (!c) { ready = false; if (k >= 5) want(k, x, y, dist); }
+        if (!c) { ready = false; if (k >= 5) want(k, x, y, t.prio); }
         else if (!c.mesh) { ready = false; buildQ.push([dist, c]); }
       }
       if (ready) { for (const [k, x, y] of kids) visit(tiles.get(key(k, x, y)), kFactor, out); return; }
@@ -890,10 +923,14 @@ function visit(t, kFactor, out) {
   out.push(t);
 }
 const AREA_DIST = 6000;
-const treeDist = () => sseLimit >= 3 ? 900 : sseLimit > 1.2 ? 2200 : 3500;
+// trees only near the camera: less far on phones, at lower quality and (phones) with the photo, which already shows the far ones
+const treeDist = () => (sseLimit >= 3 ? 900 : sseLimit > 1.2 ? 2200 : 3500) * DEV.trees * QL[qLevel].trees * (photo && OM ? DEV.photoTrees : 1);
+const viewDir = new THREE.Vector3();
+let sseEff = sseLimit;
 function select() {
   frameNo++;
-  camera.updateMatrixWorld();
+  sseEff = sseLimit * DEV.sse * QL[qLevel].sse;
+  camera.updateMatrixWorld(); camera.getWorldDirection(viewDir);
   pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   frustum.setFromProjectionMatrix(pv);
   const kFactor = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
@@ -904,7 +941,7 @@ function select() {
     t.mainFrame = frameNo;
     if (t.mesh) t.mesh.visible = true;
     oApply(t);
-    if (t.k >= 8 && FX) { const ak = areaKeyOf(t); if (ak) wantArea(ak, t.dist); }
+    if (t.k >= 8 && FX) { const ak = areaKeyOf(t); if (ak) wantArea(ak, t.prio); }
     if (t.k >= 8 && show.trees && t.dist < treeDist()) {
       if (t.trees) for (const m of t.trees) m.visible = true;
       else {
@@ -1177,6 +1214,21 @@ function selectShadow() {
   };
   for (const r of roots) go(r);
 }
+// the shadow map is redrawn only when the shadow camera, the relief or the drawn geometry change
+let shadowSig = '';
+function shadowCheck() {
+  if (!renderer.shadowMap.enabled) { shadowSig = ''; return; }
+  let h = 0;
+  const add = o => {
+    if (!o.visible) return;
+    h = (Math.imul(h, 31) + o.id * 7 + o.layers.mask) | 0;
+    const gr = o.geometry && o.geometry.groups; if (gr) for (const g of gr) h = (Math.imul(h, 31) + g.start + g.count * 3) | 0;
+    for (const c of o.children) add(c);
+  };
+  add(terrain);
+  const p = sun.position, c = sun.shadow.camera, sig = [p.x, p.y, p.z, c.right, exag, SHADOW_PX, h].join();
+  if (sig !== shadowSig) { shadowSig = sig; renderer.shadowMap.needsUpdate = true; }
+}
 
 /* ---------- flight and walk ---------- */
 let mode = 'orbit', yaw = 0, pitch = 0, vUp = 0, walkY = null;
@@ -1312,6 +1364,37 @@ function clampGround() {
   const h = heightAt(camera.position.x, camera.position.z);
   if (h !== null) { const minY = h * exag + 8; if (camera.position.y < minY) camera.position.y = minY; }
 }
+/* ---------- quality: Auto lowers it when the frame rate drops, raises it again when there is room ---------- */
+const QNAMES = ['Alta', 'Media', 'Bassa'];
+function showQuality() {
+  document.querySelectorAll('[data-ql]').forEach(o => o.setAttribute('aria-pressed', o.dataset.ql === (qAuto ? 'auto' : String(qLevel))));
+  const a = $('[data-ql=auto]'); a.textContent = qAuto ? 'Auto · ' + QNAMES[qLevel] : 'Auto';
+}
+function setQuality(l) {
+  if (l === qLevel) return;
+  qLevel = l;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, QL[l].pr));
+  const px = SHADOW_BASE * QL[l].shadow;
+  if (px !== SHADOW_PX) { SHADOW_PX = px; sun.shadow.mapSize.set(px, px); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  qSamples = []; showQuality(); dirty = true;
+}
+for (const b of document.querySelectorAll('[data-ql]')) b.addEventListener('click', () => {
+  qAuto = b.dataset.ql === 'auto'; localStorage.setItem('vda-q', b.dataset.ql);
+  if (!qAuto) setQuality(+b.dataset.ql); else { qUpAt = 0; qSamples = []; }
+  showQuality();
+});
+showQuality();
+let qSamples = [], qPrev = 0, qUpAt = 0, qDownAt = 0;
+function autoQuality(now, drawn) {
+  if (!drawn) { qPrev = 0; return; }                 // only consecutive drawn frames measure the frame rate
+  if (qPrev) qSamples.push(now - qPrev);
+  qPrev = now;
+  if (!qAuto || qSamples.length < 30) return;
+  const ms = qSamples.sort((a, b) => a - b)[15]; qSamples = [];
+  if (ms > 42 && qLevel < 2 && now - qDownAt > 1500) { qDownAt = now; qUpAt = now + 20000; setQuality(qLevel + 1); }   // under ~24 fps
+  else if (ms < 20 && qLevel > 0 && now > qUpAt) { qUpAt = now + 10000; setQuality(qLevel - 1); }                    // over ~50 fps
+}
+
 let lastNet = '', lastT = performance.now();
 function loop() {
   requestAnimationFrame(loop);
@@ -1319,8 +1402,10 @@ function loop() {
   if (mode === 'orbit') { if (anim) anim(); controls.update(); clampGround(); }
   else if (navStep(dt)) dirty = true;
   readout();
-  const busy = inflight > 0 || oInflight > 0 || treeQ.length > 0 || buildQ.length > 0;
-  if (dirty || busy) { dirty = false; updateSunLight(); select(); selectShadow(); renderer.render(scene, camera); }
+  // drawn only when something changed: the view, the light, new tiles or photos (they set dirty), or pending meshes to build
+  const drawn = dirty || treeQ.length > 0 || buildQ.length > 0;
+  if (drawn) { dirty = false; updateSunLight(); select(); selectShadow(); shadowCheck(); renderer.render(scene, camera); }
+  autoQuality(now, drawn);
   const net = inflight || oInflight ? `Scarico dettaglio… ${(bytesTotal / 1e6).toFixed(0)} MB` : `${(bytesTotal / 1e6).toFixed(0)} MB caricati · ${renderList.length} tasselli`;
   if (net !== lastNet) { netEl.textContent = net; lastNet = net; }
 }
