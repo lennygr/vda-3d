@@ -1,0 +1,1228 @@
+{
+ "url": "http://127.0.0.1:8000/",
+ "quando": "2026-12-10T13:49:59.832Z",
+ "viste": [
+  {
+   "dev": "pc",
+   "view": "aosta",
+   "finito_s": 30,
+   "fine": {
+    "s": 34,
+    "richieste": 182,
+    "MB": 16.6,
+    "in_corso": 0,
+    "s404": 4,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 290,
+      "tris": 3079701
+     },
+     "max": {
+      "calls": 296,
+      "tris": 3156521
+     },
+     "frames": 37
+    },
+    "net": "16 MB caricati · 88 tasselli",
+    "q": " ",
+    "heapMB": 158,
+    "qual": "Auto"
+   },
+   "serie": [
+    {
+     "s": 24,
+     "richieste": 166,
+     "MB": 16.4,
+     "in_corso": 6,
+     "s404": 4,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 266,
+       "tris": 2872154
+      },
+      "max": {
+       "calls": 266,
+       "tris": 2872154
+      },
+      "frames": 32
+     },
+     "net": "Scarico dettaglio… 16 MB",
+     "q": " ",
+     "heapMB": 179,
+     "qual": "Auto"
+    },
+    {
+     "s": 30,
+     "richieste": 182,
+     "MB": 16.6,
+     "in_corso": 0,
+     "s404": 4,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 292,
+       "tris": 3116457
+      },
+      "max": {
+       "calls": 296,
+       "tris": 3156521
+      },
+      "frames": 35
+     },
+     "net": "Scarico dettaglio… 16 MB",
+     "q": " ",
+     "heapMB": 172,
+     "qual": "Auto"
+    },
+    {
+     "s": 31,
+     "richieste": 182,
+     "MB": 16.6,
+     "in_corso": 0,
+     "s404": 4,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 290,
+       "tris": 3079701
+      },
+      "max": {
+       "calls": 296,
+       "tris": 3156521
+      },
+      "frames": 36
+     },
+     "net": "16 MB caricati · 88 tasselli",
+     "q": " ",
+     "heapMB": 172,
+     "qual": "Auto"
+    }
+   ],
+   "perTipo": {
+    "altro": {
+     "n": 13,
+     "MB": 1.68,
+     "s404": 0
+    },
+    "colori10": {
+     "n": 0,
+     "MB": 0,
+     "s404": 1
+    },
+    "colori11": {
+     "n": 0,
+     "MB": 0,
+     "s404": 3
+    },
+    "colori5": {
+     "n": 1,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "colori6": {
+     "n": 1,
+     "MB": 0.32,
+     "s404": 0
+    },
+    "colori7": {
+     "n": 1,
+     "MB": 0.4,
+     "s404": 0
+    },
+    "colori8": {
+     "n": 1,
+     "MB": 0.36,
+     "s404": 0
+    },
+    "colori9": {
+     "n": 1,
+     "MB": 0.31,
+     "s404": 0
+    },
+    "foto0": {
+     "n": 1,
+     "MB": 0,
+     "s404": 0
+    },
+    "foto1": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto10": {
+     "n": 59,
+     "MB": 0.39,
+     "s404": 0
+    },
+    "foto11": {
+     "n": 23,
+     "MB": 0.1,
+     "s404": 0
+    },
+    "foto2": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto3": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto4": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto5": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto6": {
+     "n": 4,
+     "MB": 0.03,
+     "s404": 0
+    },
+    "foto7": {
+     "n": 9,
+     "MB": 0.07,
+     "s404": 0
+    },
+    "foto8": {
+     "n": 12,
+     "MB": 0.09,
+     "s404": 0
+    },
+    "foto9": {
+     "n": 31,
+     "MB": 0.26,
+     "s404": 0
+    },
+    "oggetti": {
+     "n": 1,
+     "MB": 0.2,
+     "s404": 0
+    },
+    "terreno10": {
+     "n": 1,
+     "MB": 0.86,
+     "s404": 0
+    },
+    "terreno11": {
+     "n": 3,
+     "MB": 1.62,
+     "s404": 0
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 2.14,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 2.09,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 1,
+     "MB": 1.6,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 1,
+     "MB": 1.13,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "pc",
+   "view": "courmayeur",
+   "finito_s": 71,
+   "fine": {
+    "s": 75,
+    "richieste": 234,
+    "MB": 17.7,
+    "in_corso": 0,
+    "s404": 0,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 182,
+      "tris": 4527637
+     },
+     "max": {
+      "calls": 182,
+      "tris": 4529283
+     },
+     "frames": 43
+    },
+    "net": "17 MB caricati · 141 tasselli",
+    "q": " ",
+    "heapMB": 141,
+    "qual": "Auto"
+   },
+   "serie": [
+    {
+     "s": 28,
+     "richieste": 153,
+     "MB": 17.2,
+     "in_corso": 6,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 165,
+       "tris": 4042554
+      },
+      "max": {
+       "calls": 165,
+       "tris": 4042554
+      },
+      "frames": 27
+     },
+     "net": "Scarico dettaglio… 17 MB",
+     "q": " ",
+     "heapMB": 152,
+     "qual": "Auto"
+    },
+    {
+     "s": 30,
+     "richieste": 153,
+     "MB": 17.3,
+     "in_corso": 0,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 165,
+       "tris": 4042554
+      },
+      "max": {
+       "calls": 165,
+       "tris": 4042554
+      },
+      "frames": 27
+     },
+     "net": "Scarico dettaglio… 17 MB",
+     "q": " ",
+     "heapMB": 152,
+     "qual": "Auto"
+    },
+    {
+     "s": 31,
+     "richieste": 159,
+     "MB": 17.3,
+     "in_corso": 0,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 167,
+       "tris": 4091335
+      },
+      "max": {
+       "calls": 167,
+       "tris": 4091335
+      },
+      "frames": 28
+     },
+     "net": "Scarico dettaglio… 17 MB",
+     "q": " ",
+     "heapMB": 152,
+     "qual": "Auto"
+    },
+    {
+     "s": 60,
+     "richieste": 219,
+     "MB": 17.7,
+     "in_corso": 0,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 182,
+       "tris": 4527637
+      },
+      "max": {
+       "calls": 182,
+       "tris": 4529283
+      },
+      "frames": 38
+     },
+     "net": "Scarico dettaglio… 17 MB",
+     "q": " ",
+     "heapMB": 141,
+     "qual": "Auto"
+    }
+   ],
+   "perTipo": {
+    "altro": {
+     "n": 13,
+     "MB": 1.68,
+     "s404": 0
+    },
+    "colori5": {
+     "n": 1,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "colori6": {
+     "n": 1,
+     "MB": 0.18,
+     "s404": 0
+    },
+    "colori7": {
+     "n": 2,
+     "MB": 0.48,
+     "s404": 0
+    },
+    "colori8": {
+     "n": 1,
+     "MB": 0.27,
+     "s404": 0
+    },
+    "colori9": {
+     "n": 2,
+     "MB": 0.34,
+     "s404": 0
+    },
+    "foto0": {
+     "n": 1,
+     "MB": 0,
+     "s404": 0
+    },
+    "foto1": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto2": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto3": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto4": {
+     "n": 9,
+     "MB": 0.04,
+     "s404": 0
+    },
+    "foto5": {
+     "n": 16,
+     "MB": 0.08,
+     "s404": 0
+    },
+    "foto6": {
+     "n": 39,
+     "MB": 0.22,
+     "s404": 0
+    },
+    "foto7": {
+     "n": 53,
+     "MB": 0.33,
+     "s404": 0
+    },
+    "foto8": {
+     "n": 50,
+     "MB": 0.32,
+     "s404": 0
+    },
+    "foto9": {
+     "n": 31,
+     "MB": 0.2,
+     "s404": 0
+    },
+    "oggetti": {
+     "n": 2,
+     "MB": 0.28,
+     "s404": 0
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.62,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 2,
+     "MB": 4.32,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 1,
+     "MB": 1.82,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 2,
+     "MB": 2.66,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "pc",
+   "view": "fine",
+   "finito_s": 29,
+   "fine": {
+    "s": 33,
+    "richieste": 185,
+    "MB": 23.4,
+    "in_corso": 0,
+    "s404": 6,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 204,
+      "tris": 2835768
+     },
+     "max": {
+      "calls": 206,
+      "tris": 2841393
+     },
+     "frames": 40
+    },
+    "net": "23 MB caricati · 83 tasselli",
+    "q": " ",
+    "heapMB": 220,
+    "qual": "Auto"
+   },
+   "serie": [
+    {
+     "s": 24,
+     "richieste": 178,
+     "MB": 23.3,
+     "in_corso": 6,
+     "s404": 6,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 204,
+       "tris": 2835768
+      },
+      "max": {
+       "calls": 206,
+       "tris": 2841393
+      },
+      "frames": 36
+     },
+     "net": "Scarico dettaglio… 23 MB",
+     "q": " ",
+     "heapMB": 252,
+     "qual": "Auto"
+    },
+    {
+     "s": 30,
+     "richieste": 185,
+     "MB": 23.4,
+     "in_corso": 0,
+     "s404": 6,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 204,
+       "tris": 2835768
+      },
+      "max": {
+       "calls": 206,
+       "tris": 2841393
+      },
+      "frames": 39
+     },
+     "net": "23 MB caricati · 83 tasselli",
+     "q": " ",
+     "heapMB": 220,
+     "qual": "Auto"
+    }
+   ],
+   "perTipo": {
+    "altro": {
+     "n": 13,
+     "MB": 1.68,
+     "s404": 0
+    },
+    "colori10": {
+     "n": 0,
+     "MB": 0,
+     "s404": 4
+    },
+    "colori11": {
+     "n": 0,
+     "MB": 0,
+     "s404": 2
+    },
+    "colori5": {
+     "n": 1,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "colori6": {
+     "n": 1,
+     "MB": 0.32,
+     "s404": 0
+    },
+    "colori7": {
+     "n": 1,
+     "MB": 0.4,
+     "s404": 0
+    },
+    "colori8": {
+     "n": 2,
+     "MB": 0.67,
+     "s404": 0
+    },
+    "colori9": {
+     "n": 4,
+     "MB": 0.95,
+     "s404": 0
+    },
+    "foto0": {
+     "n": 1,
+     "MB": 0,
+     "s404": 0
+    },
+    "foto1": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto10": {
+     "n": 38,
+     "MB": 0.2,
+     "s404": 0
+    },
+    "foto11": {
+     "n": 57,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "foto2": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto3": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto4": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto5": {
+     "n": 4,
+     "MB": 0.03,
+     "s404": 0
+    },
+    "foto6": {
+     "n": 4,
+     "MB": 0.03,
+     "s404": 0
+    },
+    "foto7": {
+     "n": 5,
+     "MB": 0.04,
+     "s404": 0
+    },
+    "foto8": {
+     "n": 6,
+     "MB": 0.04,
+     "s404": 0
+    },
+    "foto9": {
+     "n": 16,
+     "MB": 0.11,
+     "s404": 0
+    },
+    "oggetti": {
+     "n": 4,
+     "MB": 0.77,
+     "s404": 0
+    },
+    "terreno10": {
+     "n": 4,
+     "MB": 1.91,
+     "s404": 0
+    },
+    "terreno11": {
+     "n": 2,
+     "MB": 0.66,
+     "s404": 0
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 2.14,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 2.09,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 2,
+     "MB": 3.29,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 4,
+     "MB": 4.65,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "tel",
+   "view": "aosta",
+   "finito_s": 6,
+   "fine": {
+    "s": 10,
+    "richieste": 83,
+    "MB": 14.2,
+    "in_corso": 0,
+    "s404": 1,
+    "falliti": 0,
+    "annullati": 2,
+    "gl": {
+     "last": {
+      "calls": 51,
+      "tris": 858264
+     },
+     "max": {
+      "calls": 51,
+      "tris": 858910
+     },
+     "frames": 36
+    },
+    "net": "14 MB caricati · 25 tasselli",
+    "q": " ",
+    "heapMB": 135,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 13,
+     "MB": 1.68,
+     "s404": 0
+    },
+    "colori10": {
+     "n": 0,
+     "MB": 0,
+     "s404": 1
+    },
+    "colori5": {
+     "n": 1,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "colori6": {
+     "n": 1,
+     "MB": 0.32,
+     "s404": 0
+    },
+    "colori7": {
+     "n": 1,
+     "MB": 0.4,
+     "s404": 0
+    },
+    "colori8": {
+     "n": 1,
+     "MB": 0.36,
+     "s404": 0
+    },
+    "colori9": {
+     "n": 1,
+     "MB": 0.31,
+     "s404": 0
+    },
+    "foto0": {
+     "n": 1,
+     "MB": 0,
+     "s404": 0
+    },
+    "foto1": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto10": {
+     "n": 18,
+     "MB": 0.12,
+     "s404": 0
+    },
+    "foto2": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto4": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto5": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto6": {
+     "n": 4,
+     "MB": 0.03,
+     "s404": 0
+    },
+    "foto7": {
+     "n": 5,
+     "MB": 0.04,
+     "s404": 0
+    },
+    "foto8": {
+     "n": 7,
+     "MB": 0.05,
+     "s404": 0
+    },
+    "foto9": {
+     "n": 13,
+     "MB": 0.11,
+     "s404": 0
+    },
+    "oggetti": {
+     "n": 1,
+     "MB": 0.2,
+     "s404": 0
+    },
+    "terreno10": {
+     "n": 1,
+     "MB": 0.86,
+     "s404": 0
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 2.14,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 2.09,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 1,
+     "MB": 1.6,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 1,
+     "MB": 1.13,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "tel",
+   "view": "courmayeur",
+   "finito_s": 9,
+   "fine": {
+    "s": 13,
+    "richieste": 102,
+    "MB": 14.4,
+    "in_corso": 0,
+    "s404": 0,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 55,
+      "tris": 1397110
+     },
+     "max": {
+      "calls": 55,
+      "tris": 1397110
+     },
+     "frames": 30
+    },
+    "net": "14 MB caricati · 43 tasselli",
+    "q": " ",
+    "heapMB": 126,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 13,
+     "MB": 1.68,
+     "s404": 0
+    },
+    "colori5": {
+     "n": 1,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "colori6": {
+     "n": 1,
+     "MB": 0.18,
+     "s404": 0
+    },
+    "colori7": {
+     "n": 1,
+     "MB": 0.21,
+     "s404": 0
+    },
+    "colori8": {
+     "n": 1,
+     "MB": 0.27,
+     "s404": 0
+    },
+    "colori9": {
+     "n": 2,
+     "MB": 0.34,
+     "s404": 0
+    },
+    "foto0": {
+     "n": 1,
+     "MB": 0,
+     "s404": 0
+    },
+    "foto1": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto2": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto3": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto4": {
+     "n": 5,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto5": {
+     "n": 10,
+     "MB": 0.05,
+     "s404": 0
+    },
+    "foto6": {
+     "n": 13,
+     "MB": 0.08,
+     "s404": 0
+    },
+    "foto7": {
+     "n": 18,
+     "MB": 0.12,
+     "s404": 0
+    },
+    "foto8": {
+     "n": 14,
+     "MB": 0.09,
+     "s404": 0
+    },
+    "foto9": {
+     "n": 10,
+     "MB": 0.06,
+     "s404": 0
+    },
+    "oggetti": {
+     "n": 2,
+     "MB": 0.28,
+     "s404": 0
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.62,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 2.15,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 1,
+     "MB": 1.82,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 2,
+     "MB": 2.66,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "tel",
+   "view": "fine",
+   "finito_s": 7,
+   "fine": {
+    "s": 11,
+    "richieste": 104,
+    "MB": 20.3,
+    "in_corso": 0,
+    "s404": 4,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 59,
+      "tris": 1004348
+     },
+     "max": {
+      "calls": 59,
+      "tris": 1004348
+     },
+     "frames": 35
+    },
+    "net": "20 MB caricati · 30 tasselli",
+    "q": " ",
+    "heapMB": 201,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 13,
+     "MB": 1.68,
+     "s404": 0
+    },
+    "colori10": {
+     "n": 0,
+     "MB": 0,
+     "s404": 2
+    },
+    "colori11": {
+     "n": 0,
+     "MB": 0,
+     "s404": 2
+    },
+    "colori5": {
+     "n": 1,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "colori6": {
+     "n": 1,
+     "MB": 0.32,
+     "s404": 0
+    },
+    "colori7": {
+     "n": 1,
+     "MB": 0.4,
+     "s404": 0
+    },
+    "colori8": {
+     "n": 2,
+     "MB": 0.67,
+     "s404": 0
+    },
+    "colori9": {
+     "n": 3,
+     "MB": 0.78,
+     "s404": 0
+    },
+    "foto0": {
+     "n": 1,
+     "MB": 0,
+     "s404": 0
+    },
+    "foto1": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto10": {
+     "n": 18,
+     "MB": 0.1,
+     "s404": 0
+    },
+    "foto11": {
+     "n": 16,
+     "MB": 0.07,
+     "s404": 0
+    },
+    "foto2": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto3": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto4": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto5": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto6": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto7": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto8": {
+     "n": 5,
+     "MB": 0.03,
+     "s404": 0
+    },
+    "foto9": {
+     "n": 9,
+     "MB": 0.06,
+     "s404": 0
+    },
+    "oggetti": {
+     "n": 3,
+     "MB": 0.57,
+     "s404": 0
+    },
+    "terreno10": {
+     "n": 2,
+     "MB": 1.02,
+     "s404": 0
+    },
+    "terreno11": {
+     "n": 2,
+     "MB": 0.66,
+     "s404": 0
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 2.14,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 2.09,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 2,
+     "MB": 3.29,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 3,
+     "MB": 3.29,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  }
+ ],
+ "volo": [
+  {
+   "dev": "pc",
+   "view": "aosta",
+   "nota": "versione senza ali: prova del volo saltata"
+  },
+  {
+   "dev": "tel",
+   "view": "courmayeur",
+   "nota": "versione senza ali: prova del volo saltata"
+  }
+ ]
+}
