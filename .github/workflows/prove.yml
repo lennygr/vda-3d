@@ -1,0 +1,37 @@
+name: prove-sito
+# Prove del visualizzatore in Chrome headless (rendering software): conteggi di rete, draw call, triangoli e schermate.
+# push su un ramo prova-*: prova il checkout servito in locale (ortofoto e three.js dal web);
+# lanciata a mano con un indirizzo: prova quell'indirizzo (per esempio il sito pubblicato).
+# I risultati vanno sul ramo «prove», in una cartella <ramo>-<commit>.
+on:
+  push:
+    branches: ['prova-*']
+  workflow_dispatch:
+    inputs:
+      url: { description: 'Indirizzo da provare (vuoto = checkout servito in locale)', default: '' }
+permissions:
+  contents: write
+concurrency: { group: 'prove-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Playwright
+        run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i --silent playwright-core@1.49.1
+      - name: Prove
+        env: { URL_IN: '${{ github.event.inputs.url }}' }
+        run: |
+          URL="$URL_IN"
+          if [ -z "$URL" ]; then (python3 -m http.server 8000 >/dev/null 2>&1 &); URL=http://127.0.0.1:8000/; sleep 1; fi
+          NODE_PATH=/tmp/pw/node_modules node tools/prove.cjs "$URL" /tmp/out
+      - name: Salva i risultati sul ramo prove
+        if: always()
+        run: |
+          D="${GITHUB_REF_NAME}-${GITHUB_SHA::7}"; [ -n "${{ github.event.inputs.url }}" ] && D="online-$(date -u +%m%d-%H%M)"
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q --depth 1 origin prove; then git checkout -q -f -B prove FETCH_HEAD; else git checkout -q -f --orphan prove; git rm -rqf --cached .; fi
+          git clean -fdxq
+          mkdir -p "$D" && cp -r /tmp/out/. "$D"/ && git add "$D" && git commit -qm "Prove $D"
+          for i in 1 2 3; do git push -q origin prove && break; git fetch -q --depth 1 origin prove && git rebase -q FETCH_HEAD; done
