@@ -51,7 +51,11 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:14px/1.45 I
 #joy{position:fixed;left:24px;bottom:160px;width:124px;height:124px;border-radius:50%;background:rgba(18,18,18,.45);border:1px solid var(--line);touch-action:none;z-index:2;backdrop-filter:blur(6px)}
 #joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(242,242,240,.85);pointer-events:none}
 #updn{position:fixed;right:20px;bottom:160px;display:flex;flex-direction:column;gap:12px;z-index:2}
-#updn button{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:rgba(18,18,18,.55);color:var(--ink);font:500 15px Inter,system-ui,sans-serif;touch-action:none;backdrop-filter:blur(6px)}
+#updn button{width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:rgba(18,18,18,.55);color:var(--ink);font:500 13px Inter,system-ui,sans-serif;touch-action:none;backdrop-filter:blur(6px)}
+#updn button:active{background:rgba(242,242,240,.85);color:#000}
+#toast{left:50%;top:26%;transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:var(--chip);border:1px solid var(--line);font-size:14px;font-weight:500;text-shadow:none;opacity:0;transition:opacity .35s;pointer-events:none;backdrop-filter:blur(8px);max-width:calc(100vw - 32px);text-align:center}
+#toast.on{opacity:1}
+#toast.hit{border-color:rgba(255,128,104,.8)}
 #sunp{left:50%;transform:translateX(-50%);bottom:120px;display:flex;flex-direction:column;gap:6px;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:10px 14px;backdrop-filter:blur(8px);width:min(420px,calc(100vw - 32px));text-shadow:none}
 #sunp label{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim)}
 #sunp label span{width:44px}
@@ -92,7 +96,7 @@ body.nav #ttl p{display:none}
   <div class="grp"><button id="reset">Vista iniziale</button></div>
 </nav>
 <div class="ov" id="navtop" hidden>
-  <div class="grp" id="spdg"><span>Velocità</span><input type="range" id="speed" min="0" max="100" step="1" aria-label="Velocità di volo"><b id="spdv"></b></div>
+  <div class="grp" id="spdg"><span>Velocità</span><input type="range" id="speed" min="0" max="100" step="1" aria-label="Velocità del volo: 1× come in Minecraft, fino a 8×"><b id="spdv"></b></div>
   <div class="grp"><button id="exit">Esci (Esc)</button></div>
 </div>
 <div class="ov" id="sunp" hidden>
@@ -102,7 +106,8 @@ body.nav #ttl p{display:none}
   <div class="grp" style="align-self:flex-start"><button id="sunfix">Luce fissa</button></div>
 </div>
 <div id="joy" hidden aria-hidden="true"><i></i></div>
-<div id="updn" hidden><button id="up" aria-label="Sali">▲</button><button id="dn" aria-label="Scendi">▼</button></div>
+<div id="updn" hidden><button id="jp" aria-label="Salta; in aria apre le ali">Salta</button><button id="rk" aria-label="Razzo">Razzo</button></div>
+<div class="ov" id="toast" role="status" aria-live="polite"></div>
 <p class="ov" id="hint">Trascina per ruotare · rotella o pizzico per lo zoom · tasto destro o due dita per spostarti · doppio clic per centrare un punto. Alberi ed edifici compaiono quando ti avvicini.</p>
 <footer class="ov" id="stat">
   <span id="q">&nbsp;</span>
@@ -123,6 +128,10 @@ const $ = s => document.querySelector(s);
 const lmsg = $('#lmsg'), lbar = $('#bar>u'), netEl = $('#net'), qEl = $('#q');
 const N = 128, NN = 129, A = 131, MASKLEN = Math.ceil(A * A / 8), GRP = 16;
 let MAXLV = 9;                     // 9 = 2 m; 10 = 1 m and 11 = 0.5 m where the 0.5 m DTM exists
+const COVER_LV = 9;                // c/ holds land cover up to level 9; finer tiles sample it from their level-9 ancestor
+// a failed download (not an abort) is tried again later, up to 6 times: 2 s, 4 s, 8 s ... 60 s
+const retryLater = (e, err) => { if (!isAbort(err)) console.warn(err); e.tries = (e.tries || 0) + 1; e.retryAt = performance.now() + Math.min(60e3, 1000 * 2 ** e.tries); e.state = 'error'; };
+const retryDue = (e, now) => e.state === 'error' && e.tries < 6 && now >= e.retryAt;
 let M, FX = null; // terrain manifest, features index
 
 /* ---------- worker: inflate + decode terrain, land cover and feature bundles ---------- */
@@ -384,13 +393,13 @@ function oPump() {
   if (!OM) return;
   for (const e of otex.values()) if (e.state === 'loading' && e.ctl && e.need < frameNo - 2) e.ctl.abort();   // left the view
   if (!photo || oInflight >= DEV.onet) return;
-  const q = [];
-  for (const e of otex.values()) if (e.state === 'idle' && e.need >= frameNo - 1) q.push(e);
+  const q = [], now = performance.now();
+  for (const e of otex.values()) if ((e.state === 'idle' || retryDue(e, now)) && e.need >= frameNo - 1) q.push(e);
   q.sort((a, b) => a.prio - b.prio);
   for (const e of q) {
     if (oInflight >= DEV.onet) break;
     e.state = 'loading'; oInflight++;
-    oLoad(e).catch(err => { if (isAbort(err)) e.state = 'idle'; else { console.warn(err); e.state = 'error'; } e.ctl = null; }).finally(() => { oInflight--; dirty = true; });
+    oLoad(e).catch(err => { if (isAbort(err)) e.state = 'idle'; else retryLater(e, err); e.ctl = null; }).finally(() => { oInflight--; dirty = true; });
   }
 }
 function oEvict() {
@@ -441,7 +450,7 @@ function addTiles(list, bkey, cls) {
     t.key = kk; t.bkey = bkey; t.s = spacing(t.k); t.ox = ox; t.oz = oz;
     t.min = t.hmin * M.q; t.max = t.hmax * M.q;
     t.cls = cls ? cls[kk] || null : null;
-    if (!t.cls && t.k >= 9) {                    // no land cover stored at this level: sample the nearest ancestor that has it
+    if (!t.cls && (t.k >= 9 || t.virt)) {        // no land cover stored at this level: sample the nearest ancestor that has it
       for (let d = 1; d <= t.k - 5; d++) {
         const par = tiles.get(key(t.k - d, t.tx >> d, t.ty >> d));
         if (!par || !par.cls) continue;
@@ -597,22 +606,22 @@ function want(k, x, y, prio) {
 function pump() {
   for (const m of [bundles, areas]) for (const b of m.values()) if (b.state === 'loading' && b.ctl && b.need < frameNo - 2) b.ctl.abort();   // left the view
   if (inflight >= MAXINFLIGHT) return;
-  const q = [];
-  for (const b of bundles.values()) if (b.state === 'idle' && b.need >= frameNo - 1) q.push(b);
-  for (const a of areas.values()) if (a.state === 'idle' && a.need >= frameNo - 1) q.push(a);
+  const q = [], now = performance.now();
+  for (const b of bundles.values()) if ((b.state === 'idle' || retryDue(b, now)) && b.need >= frameNo - 1) q.push(b);
+  for (const a of areas.values()) if ((a.state === 'idle' || retryDue(a, now)) && a.need >= frameNo - 1) q.push(a);
   q.sort((a, b) => a.prio - b.prio);
   for (const b of q) {
     if (inflight >= MAXINFLIGHT) break;
     b.state = 'loading'; inflight++;
     b.ctl = new AbortController();
-    (b.area ? loadArea(b) : loadBundle(b)).catch(err => { if (!isAbort(err)) console.warn(err); b.state = isAbort(err) || /missing parent/.test(err.message) ? 'idle' : 'error'; })
+    (b.area ? loadArea(b) : loadBundle(b)).catch(err => { if (isAbort(err) || /missing parent/.test(err.message)) b.state = 'idle'; else retryLater(b, err); })
       .finally(() => { b.ctl = null; inflight--; dirty = true; });
   }
 }
 async function loadBundle(b) {
   const bk = b.k + '/' + b.ax + '_' + b.ay;
   const sig = b.ctl.signal;
-  const [buf, cbuf] = await Promise.all([getBin(`t/${b.k}/${b.ax}_${b.ay}.png`, null, sig), FX ? getOpt(`c/${b.k}/${b.ax}_${b.ay}.png`, sig) : null]);
+  const [buf, cbuf] = await Promise.all([getBin(`t/${b.k}/${b.ax}_${b.ay}.png`, null, sig), FX && b.k <= COVER_LV ? getOpt(`c/${b.k}/${b.ax}_${b.ay}.png`, sig) : null]);
   if (sig.aborted) throw new DOMException('aborted', 'AbortError');
   const parents = {};
   for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
@@ -905,22 +914,46 @@ function visit(t, kFactor, out) {
   t.prio = dist * (2 - (cx * viewDir.x + cy * viewDir.y + cz * viewDir.z) / (Math.hypot(cx, cy, cz) || 1));
   const err = t.s * kFactor / dist;
   if (err > sseEff && t.k < MAXLV) {
-    const kids = [];
+    const kids = []; let any = false;
     for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
-      const k = t.k + 1, x = t.tx * 2 + dx, y = t.ty * 2 + dy;
-      if (exists(k, x, y)) kids.push([k, x, y]);
+      const k = t.k + 1, x = t.tx * 2 + dx, y = t.ty * 2 + dy, e = exists(k, x, y);
+      any = any || e; kids.push([k, x, y, e]);
     }
-    if (kids.length) {
+    if (any) {
       let ready = true;
-      for (const [k, x, y] of kids) {
-        const c = tiles.get(key(k, x, y));
+      for (const [k, x, y, e] of kids) {
+        let c = tiles.get(key(k, x, y));
+        if (!c && !e) { if (emptyQ.has(key(k, x, y))) continue; c = virtualChild(t, x & 1, y & 1, kids); if (c === false) { emptyQ.add(key(k, x, y)); continue; } }   // quadrant without data
         if (!c) { ready = false; if (k >= 5) want(k, x, y, t.prio); }
         else if (!c.mesh) { ready = false; buildQ.push([dist, c]); }
       }
-      if (ready) { for (const [k, x, y] of kids) visit(tiles.get(key(k, x, y)), kFactor, out); return; }
+      if (ready) { for (const [k, x, y] of kids) { const c = tiles.get(key(k, x, y)); if (c) visit(c, kFactor, out); } return; }
     }
   }
   out.push(t);
+}
+// at the edge of the 1 m / 0.5 m areas (and of the region) a tile can have only 1-3 of its 4 children: the missing
+// quadrants are filled with children interpolated from the parent, otherwise refining the parent leaves holes (black wedges)
+const emptyQ = new Set();
+function virtualChild(t, qx, qy, kids) {
+  const sk = kids.find(([k, x, y, e]) => e && tiles.has(key(k, x, y)));
+  if (!sk) return null;                                          // wait for the real siblings' bundle
+  const sib = tiles.get(key(sk[0], sk[1], sk[2])), P = t.h, pm = t.mask;
+  const h = new Uint16Array(A * A), mask = pm ? new Uint8Array(MASKLEN) : null, ok = n => (pm[n >> 3] >> (n & 7)) & 1;
+  let lo = 65535, hi = 0, anyValid = !pm;
+  for (let j = 0; j < A; j++) for (let i = 0; i < A; i++) {
+    // child node (i-1, j-1) lies at parent node (qx*64 + (i-1)/2, qy*64 + (j-1)/2); arrays carry a 1-node apron
+    const u = qx * 64 + (i - 1) / 2 + 1, v = qy * 64 + (j - 1) / 2 + 1, i0 = Math.min(A - 2, u | 0), j0 = Math.min(A - 2, v | 0), a = u - i0, b = v - j0, p = j0 * A + i0, n = j * A + i;
+    if (pm) { if (!(ok(p) && ok(p + 1) && ok(p + A) && ok(p + A + 1))) continue; mask[n >> 3] |= 1 << (n & 7); }
+    const z = Math.round((P[p] * (1 - a) + P[p + 1] * a) * (1 - b) + (P[p + A] * (1 - a) + P[p + A + 1] * a) * b);
+    h[n] = z;
+    if (i >= 1 && i <= NN && j >= 1 && j <= NN) { lo = Math.min(lo, z); hi = Math.max(hi, z); anyValid = true; }
+  }
+  if (!anyValid) return false;
+  const c = { k: t.k + 1, tx: t.tx * 2 + qx, ty: t.ty * 2 + qy, hmin: lo, hmax: hi, h, mask, virt: true };
+  addTiles([c], sib.bkey, null);
+  const b = bundles.get(sib.bkey); if (b) b.keys.push(c.key);   // freed together with the real siblings
+  return c;
 }
 const AREA_DIST = 6000;
 // trees only near the camera: less far on phones, at lower quality and (phones) with the photo, which already shows the far ones
@@ -973,9 +1006,10 @@ function select() {
   for (const [, c] of buildQ) { if (c.mesh) continue; buildMesh(c); built++; if (performance.now() - t0 > 10) break; }
   for (const [, t, recs] of treeQ) { if (performance.now() - t0 > 14) break; if (!t.trees) { buildTrees(t, recs, t.k >= 9 ? 1 : 0.55); built++; } }
   if (built) dirty = true;
+  lastBuilt = built;
   pump(); oPump(); evict(); oEvict();
 }
-let roots = [];
+let roots = [], lastBuilt = 0;
 // photo mode: draw the buildings that stand on terrain tile t (d = t.k - 5, or -1 for the whole area) with t's photo
 function bldRange(a, t, d) {
   const m = a.bld; if (!m || !m.visible) return;
@@ -1083,7 +1117,7 @@ let lastPick = 0, pendingPick = null;
 canvas.addEventListener('pointermove', e => { pendingPick = [e.clientX, e.clientY]; });
 canvas.addEventListener('pointerleave', () => { pendingPick = null; qEl.innerHTML = '&nbsp;'; });
 function readout() {
-  if (!pendingPick || performance.now() - lastPick < 120) return;
+  if (mode === 'fly' || !pendingPick || performance.now() - lastPick < 120) return;
   lastPick = performance.now();
   const hit = pick(pendingPick[0], pendingPick[1]); pendingPick = null;
   if (!hit || hit.h == null) { qEl.innerHTML = '&nbsp;'; return; }
@@ -1093,7 +1127,7 @@ function readout() {
 for (const b of document.querySelectorAll('[data-ex]')) b.addEventListener('click', () => {
   const nx = +b.dataset.ex, ratio = nx / exag; exag = nx;
   terrain.scale.y = exag; terrain.updateMatrixWorld(true);
-  controls.target.y *= ratio; camera.position.y *= ratio;
+  controls.target.y *= ratio; camera.position.y *= ratio; wing.a.y *= ratio; wing.b.y *= ratio;
   document.querySelectorAll('[data-ex]').forEach(o => o.setAttribute('aria-pressed', o === b)); dirty = true;
 });
 for (const b of document.querySelectorAll('[data-q]')) b.addEventListener('click', () => {
@@ -1231,27 +1265,105 @@ function shadowCheck() {
 }
 
 /* ---------- flight and walk ---------- */
-let mode = 'orbit', yaw = 0, pitch = 0, vUp = 0, walkY = null;
+let mode = 'orbit', yaw = 0, pitch = 0, walkY = null, jumpV = null, launch = null;
 const keys = new Set(), joy = { x: 0, y: 0 }, EYE = 1.7, touchUI = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 const speedEl = $('#speed'), spdv = $('#spdv');
-const sliderToSpeed = v => 2 * Math.pow(1500, v / 100);       // 2 m/s ... 3000 m/s
-let flySpeed = 60;
-function showSpeed() { spdv.textContent = Math.round(flySpeed * 3.6).toLocaleString('it-IT') + ' km/h'; }
-speedEl.value = Math.round(100 * Math.log(flySpeed / 2) / Math.log(1500)); showSpeed();
-speedEl.addEventListener('input', () => { flySpeed = sliderToSpeed(+speedEl.value); showSpeed(); });
-const okFly = (x, y, z) => !show.bld || !blocked(x, z, 1.5, y / exag);
+let flyScale = 1;                                               // 1 = Minecraft speeds (1 block = 1 m); up to 8x: lengths stretched, same handling
+function showSpeed() { spdv.textContent = '×' + flyScale.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+function setScale(v) { flyScale = Math.min(8, Math.max(1, v)); speedEl.value = Math.round(100 * Math.log(flyScale) / Math.log(8)); showSpeed(); }
+setScale(1);
+speedEl.addEventListener('input', () => { flyScale = Math.pow(8, +speedEl.value / 100); showSpeed(); });
+const okFly = (x, y, z) => !show.bld || !blocked(x, z, 0.8, y / exag);
 const okWalk = (x, z) => heightAt(x, z) !== null && !(show.bld && blocked(x, z));
+const kmh = ms => Math.round(ms * 3.6).toLocaleString('it-IT'), metres = m => Math.round(m).toLocaleString('it-IT');
+let toastT = 0;
+function toast(msg, hit = false) { const t = $('#toast'); t.textContent = msg; t.classList.toggle('hit', hit); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
 function placeNav() { const b = $('#stat').offsetHeight + 28 + 'px'; $('#joy').style.bottom = b; $('#updn').style.bottom = b; }
+
+/* wings, as Minecraft's elytra (LivingEntity gliding, 20 ticks a second, speeds in blocks = metres per tick):
+   gravity 0.08 eased by cos²(pitch); looking down turns height into speed, looking up turns speed into height;
+   the horizontal velocity swings 10 % a tick towards where you look; drag 1 % a tick (2 % vertical).
+   A rocket (firework of flight 1, 20-31 ticks) pulls the velocity towards 1.5 blocks a tick along the view. */
+const TICK = 20, PMAX = 1.56, CLEAR = 1.2;
+const wing = { v: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3(), acc: 0, rocket: 0, roll: 0, shake: 0, yaw0: 0, fov: 45, hud: 0 };
+const lk = new THREE.Vector3(), walkV = new THREE.Vector3();
+const lookDir = out => { const c = Math.cos(pitch); return out.set(-Math.sin(yaw) * c, Math.sin(pitch), -Math.cos(yaw) * c); };
+const rocketLife = () => 20 + (Math.random() * 6 | 0) + (Math.random() * 7 | 0);
+function rocket() { if (mode === 'fly') wing.rocket = Math.max(wing.rocket, rocketLife()); else if (mode === 'walk') takeOff(); dirty = true; }
+function jumpOrOpen() { if (mode !== 'walk') return; if (jumpV === null) jumpV = 8.4; else { launch = 'jump'; setMode('fly'); } }   // jump 0.42 blocks/tick; in the air: open the wings
+function takeOff() { launch = 'rocket'; setMode('fly'); }
+function startGlide(prev) {
+  const p = camera.position, g = (heightAt(p.x, p.z) ?? 0) * exag;
+  wing.rocket = 0; wing.acc = 0; wing.roll = 0; wing.shake = 0; wing.yaw0 = yaw; wing.fov = camera.fov;
+  if (prev === 'walk') {                                       // from the ground: jump, open the wings (and light a rocket, unless opened in a jump)
+    const u = TICK * flyScale;                                 // m/s -> blocks/tick at this scale: the jump stays a real jump
+    wing.v.set(walkV.x / u, (launch === 'jump' ? jumpV ?? 0 : 8.4) / u, walkV.z / u);
+    if (launch !== 'jump') { pitch = Math.max(pitch, 0.35); wing.rocket = rocketLife(); }
+  } else {
+    if (p.y - g > 1500) {                                       // too high to glide down: start 600 m up, 1.5 km before the point you were looking at
+      const t = controls.target, hx = -Math.sin(yaw), hz = -Math.cos(yaw);
+      p.set(t.x - hx * 1500, 0, t.z - hz * 1500);
+      p.y = Math.max((heightAt(p.x, p.z) ?? 0) * exag, t.y) + 600;
+      pitch = Math.atan2(t.y - p.y, 1500);
+    } else p.y = Math.max(p.y, g + 30);
+    pitch = Math.max(-0.45, Math.min(0.15, pitch));
+    wing.v.copy(lookDir(lk)).multiplyScalar(1.2);              // about 24 m/s along the view
+  }
+  launch = null; jumpV = null;
+  wing.a.copy(p); wing.b.copy(p);
+  if (!wing.told) { wing.told = true; toast(touchUI ? 'Trascina per guidare · Razzo per accelerare' : 'Muovi il mouse per guidare (clic per agganciarlo) · spazio: razzo'); }
+}
+function land() {
+  const sp = wing.v.length() * TICK * flyScale;
+  camera.position.copy(wing.b); setMode('walk');
+  if (sp > 17) toast(`Schianto a ${kmh(sp)} km/h`, true); else toast('Atterrato');
+  return false;
+}
+function glideTick() {
+  const v = wing.v; lookDir(lk);
+  if (wing.rocket > 0) { wing.rocket--; v.x += lk.x * 0.1 + (lk.x * 1.5 - v.x) * 0.5; v.y += lk.y * 0.1 + (lk.y * 1.5 - v.y) * 0.5; v.z += lk.z * 0.1 + (lk.z * 1.5 - v.z) * 0.5; }
+  const d = Math.hypot(lk.x, lk.z), e = Math.hypot(v.x, v.z), c2 = Math.cos(pitch) ** 2;
+  v.y += 0.08 * (-1 + c2 * 0.75);
+  if (v.y < 0 && d > 0) { const i = v.y * -0.1 * c2; v.x += lk.x * i / d; v.y += i; v.z += lk.z * i / d; }
+  if (pitch > 0 && d > 0) { const i = e * Math.sin(pitch) * 0.04; v.x -= lk.x * i / d; v.y += i * 3.2; v.z -= lk.z * i / d; }
+  if (d > 0) { v.x += (lk.x / d * e - v.x) * 0.1; v.z += (lk.z / d * e - v.z) * 0.1; }
+  v.x *= 0.99; v.y *= 0.98; v.z *= 0.99;
+  // move in small steps, axis by axis as in Minecraft: the ground lands you, a wall stops that axis, a roof below lands you
+  const p = wing.b, S = flyScale, h0 = Math.hypot(v.x, v.z);
+  wing.a.copy(p);
+  const n = Math.min(80, Math.max(1, Math.ceil(v.length() * S / 1.5))), sx = v.x * S / n, sy = v.y * S / n, sz = v.z * S / n;
+  let ax = true, ay = true, az = true;
+  for (let i = 0; i < n; i++) {
+    const inside = !okFly(p.x, p.y, p.z);                       // started inside a footprint: let it out
+    if (ay && sy) { if (inside || okFly(p.x, p.y + sy, p.z)) p.y += sy; else if (sy < 0) return land(); else { ay = false; v.y = 0; } }
+    if (ax && sx) { if (inside || okFly(p.x + sx, p.y, p.z)) p.x += sx; else { ax = false; v.x = 0; } }
+    if (az && sz) { if (inside || okFly(p.x, p.y, p.z + sz)) p.z += sz; else { az = false; v.z = 0; } }
+    const h = heightAt(p.x, p.z);
+    if (h !== null && p.y < h * exag + CLEAR) { p.y = h * exag + CLEAR; return land(); }
+    if (h === null && p.y < 0) { p.y = 0; v.y = Math.max(0, v.y); }
+  }
+  p.y = Math.min(p.y, 60000);
+  const loss = h0 - Math.hypot(v.x, v.z);                       // Minecraft hurts you above 0.3 blocks/tick lost against a wall
+  if (!ax || !az) { if (loss > 0.3) { wing.shake = Math.min(1, loss / 2); toast(`Urto contro un edificio a ${kmh(loss * TICK * S)} km/h`, true); } }
+  return true;
+}
+function flyHud() {
+  const now = performance.now(); if (now - wing.hud < 120) return; wing.hud = now;
+  const p = camera.position, g = heightAt(p.x, p.z);
+  qEl.textContent = `${kmh(wing.v.length() * TICK * flyScale)} km/h · quota ${metres(p.y / exag)} m` + (g !== null ? ` · ${metres((p.y - g * exag) / exag)} m dal suolo` : '') + (wing.rocket > 0 ? ' · razzo' : '');
+}
 function setMode(m) {
   if (m === mode) return;
   const prev = mode; mode = m;
   document.querySelectorAll('[data-mode]').forEach(o => o.setAttribute('aria-pressed', o.dataset.mode === m));
   document.body.classList.toggle('nav', m !== 'orbit');
   $('#navtop').hidden = m === 'orbit'; $('#spdg').hidden = m !== 'fly';
-  $('#joy').hidden = m === 'orbit' || !touchUI; $('#updn').hidden = m !== 'fly' || !touchUI;
-  $('#hint').textContent = m === 'fly' ? 'Volo (gli edifici fanno da ostacolo): W/S avanti e indietro · A/D di lato · frecce ←/→ per virare · E o spazio sale, Q scende · trascina per guardarti intorno · rotella per la velocità · Esc per uscire.'
-    : m === 'walk' ? 'Cammino: W/A/S/D per muoverti · Maiusc per correre · frecce ←/→ per girarti · trascina per guardarti intorno · Esc per uscire.' : HINT;
-  keys.clear(); joy.x = joy.y = 0; vUp = 0; walkY = null;
+  $('#joy').hidden = m !== 'walk' || !touchUI; $('#updn').hidden = m === 'orbit' || !touchUI; $('#jp').hidden = m !== 'walk';
+  $('#hint').textContent = m === 'fly' ? 'Volo con le ali, come le elytra di Minecraft: clic per agganciare il mouse e guidare con lo sguardo · guarda in basso per prendere velocità, in alto per salire perdendola · spazio o tasto destro: razzo · W/S o ↑/↓ beccheggio, A/D o ←/→ virata · rotella: velocità ×1–8 · toccando terra atterri · Esc per uscire.'
+    : m === 'walk' ? 'Cammino: clic per agganciare il mouse e guardarti intorno · W/A/S/D per muoverti · Maiusc per correre · spazio per saltare, di nuovo spazio in aria per aprire le ali · R per decollare con un razzo · frecce ←/→ per girarti · trascina per guardarti intorno · Esc per uscire.' : HINT;
+  keys.clear(); joy.x = joy.y = 0; walkY = null;
+  if (m === 'orbit' && document.pointerLockElement) document.exitPointerLock();
+  if (prev === 'fly') { camera.fov = 45; qEl.innerHTML = '&nbsp;'; }
   if (m === 'orbit') {
     camera.near = 1; camera.updateProjectionMatrix();
     const dir = camera.getWorldDirection(new THREE.Vector3()), r = canvas.getBoundingClientRect(), hit = pick(r.left + r.width / 2, r.top + r.height / 2);
@@ -1271,8 +1383,8 @@ function setMode(m) {
         const a = i * 2.4, rr = Math.sqrt(i) * 3; const px = c.x + Math.cos(a) * rr, pz = c.z + Math.sin(a) * rr;
         if (okWalk(px, pz)) { x = px; z = pz; ok = true; }
       }
-      camera.position.x = x; camera.position.z = z; pitch = Math.max(-0.5, Math.min(0.3, prev === 'orbit' ? 0 : pitch));
-    }
+      camera.position.x = x; camera.position.z = z; pitch = Math.max(-0.5, Math.min(0.3, prev === 'orbit' ? 0 : pitch)); jumpV = null; walkV.set(0, 0, 0);
+    } else startGlide(prev);
     placeNav();
   }
   dirty = true;
@@ -1284,22 +1396,34 @@ addEventListener('keydown', e => {
   if (mode === 'orbit' || e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
   keys.add(e.code);
   if (/^(Space|Arrow)/.test(e.code)) e.preventDefault();
+  if (e.repeat) return;
+  if (mode === 'fly' && /^(Space|KeyF|KeyR)$/.test(e.code)) rocket();
+  else if (mode === 'walk' && e.code === 'Space') jumpOrOpen();
+  else if (mode === 'walk' && /^(KeyF|KeyR)$/.test(e.code)) takeOff();
 });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 let lookId = null, lookX = 0, lookY = 0;
-canvas.addEventListener('pointerdown', e => { if (mode === 'orbit' || lookId !== null) return; lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch {} });
+const pLim = () => mode === 'fly' ? PMAX : 1.5;
+canvas.addEventListener('contextmenu', e => { if (mode !== 'orbit') e.preventDefault(); });
+canvas.addEventListener('pointerdown', e => {
+  if (mode === 'orbit') return;
+  if (mode === 'fly' && e.button === 2) { rocket(); return; }
+  if (!touchUI && document.pointerLockElement !== canvas && canvas.requestPointerLock) { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); }   // mouse captured in volo e cammino, Esc lo libera
+  if (lookId !== null) return;
+  lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch {}
+});
 canvas.addEventListener('pointermove', e => {
-  if (e.pointerId !== lookId) return;
+  if (e.pointerId !== lookId || document.pointerLockElement === canvas) return;
   const k = touchUI ? 0.006 : 0.004;
-  yaw -= (e.clientX - lookX) * k; pitch = Math.max(-1.5, Math.min(1.5, pitch - (e.clientY - lookY) * k)); lookX = e.clientX; lookY = e.clientY; dirty = true;
+  yaw -= (e.clientX - lookX) * k; pitch = Math.max(-pLim(), Math.min(pLim(), pitch - (e.clientY - lookY) * k)); lookX = e.clientX; lookY = e.clientY; dirty = true;
+});
+document.addEventListener('mousemove', e => {                      // mouse captured (pointer lock): steer by looking, as in Minecraft
+  if (document.pointerLockElement !== canvas || mode === 'orbit') return;
+  yaw -= e.movementX * 0.0022; pitch = Math.max(-pLim(), Math.min(pLim(), pitch - e.movementY * 0.0022)); dirty = true;
 });
 for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, e => { if (e.pointerId === lookId) lookId = null; });
-canvas.addEventListener('wheel', e => {
-  if (mode !== 'fly') return;
-  e.preventDefault(); flySpeed = Math.min(3000, Math.max(2, flySpeed * Math.pow(1.0015, -e.deltaY)));
-  speedEl.value = Math.round(100 * Math.log(flySpeed / 2) / Math.log(1500)); showSpeed();
-}, { passive: false });
+canvas.addEventListener('wheel', e => { if (mode !== 'fly') return; e.preventDefault(); setScale(flyScale * Math.pow(1.0015, -e.deltaY)); }, { passive: false });
 {
   const J = $('#joy'), knob = J.firstElementChild; let jid = null;
   const upd = e => { const r = J.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
@@ -1307,55 +1431,52 @@ canvas.addEventListener('wheel', e => {
   J.addEventListener('pointerdown', e => { jid = e.pointerId; try { J.setPointerCapture(jid); } catch {} upd(e); e.preventDefault(); });
   J.addEventListener('pointermove', e => { if (e.pointerId === jid) upd(e); });
   for (const ev of ['pointerup', 'pointercancel']) J.addEventListener(ev, e => { if (e.pointerId !== jid) return; jid = null; joy.x = joy.y = 0; knob.style.transform = ''; });
-  for (const [id, v] of [['#up', 1], ['#dn', -1]]) {
-    const b = $(id);
-    b.addEventListener('pointerdown', e => { vUp = v; try { b.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); });
-    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { vUp = 0; });
-  }
+  $('#rk').addEventListener('pointerdown', e => { e.preventDefault(); rocket(); });
+  $('#jp').addEventListener('pointerdown', e => { e.preventDefault(); jumpOrOpen(); });
 }
 const fwd = new THREE.Vector3(), rgt = new THREE.Vector3();
 function navStep(dt) {
   dt = Math.min(dt, 0.25);
-  const K = c => keys.has(c) ? 1 : 0;
-  let f = K('KeyW') + K('ArrowUp') - K('KeyS') - K('ArrowDown') - joy.y, s = K('KeyD') - K('KeyA'), u = K('KeyE') + K('Space') - K('KeyQ') - K('KeyC') + vUp;
-  let turn = K('ArrowLeft') - K('ArrowRight');
-  if (mode === 'fly') turn -= joy.x * Math.abs(joy.x); else s += joy.x;
-  f = Math.max(-1, Math.min(1, f)); s = Math.max(-1, Math.min(1, s));
-  yaw += turn * dt * 1.1;
-  const p = camera.position, moving = f || s || u || turn || lookId !== null;
-  rgt.set(Math.cos(yaw), 0, -Math.sin(yaw));
+  const K = c => keys.has(c) ? 1 : 0, p = camera.position;
   if (mode === 'fly') {
-    const sp = flySpeed * dt;
-    fwd.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
-    const mv = new THREE.Vector3().addScaledVector(fwd, f * sp).addScaledVector(rgt, s * sp); mv.y += u * sp;
-    const L = mv.length(), n = Math.min(60, Math.max(1, Math.ceil(L / 4))), st = mv.divideScalar(n);
-    for (let i = 0; i < n; i++) {                                  // small steps, sliding along walls and roofs
-      const free = !okFly(p.x, p.y, p.z);
-      if (free || okFly(p.x + st.x, p.y + st.y, p.z + st.z)) p.add(st);
-      else {
-        let moved = false;
-        for (const [dx, dy, dz] of [[st.x, 0, st.z], [st.x, st.y, 0], [0, st.y, st.z], [st.x, 0, 0], [0, 0, st.z], [0, st.y, 0]])
-          if ((dx || dy || dz) && okFly(p.x + dx, p.y + dy, p.z + dz)) { p.x += dx; p.y += dy; p.z += dz; moved = true; break; }
-        if (!moved) break;
-      }
-      const h = heightAt(p.x, p.z); if (h !== null) p.y = Math.max(p.y, h * exag + 3);
-    }
-    p.y = Math.min(p.y, 60000);
-  } else {
-    const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') || Math.hypot(joy.x, joy.y) > 0.95 ? 5 : 1.6) * dt;   // walk 1.6 m/s, run 5 m/s
-    fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw));
-    const mx = (fwd.x * f + rgt.x * s) * sp, mz = (fwd.z * f + rgt.z * s) * sp;
-    if (mx || mz) {
-      const free = !okWalk(p.x, p.z);                  // stuck inside a footprint: let the walker out
-      if (free || okWalk(p.x + mx, p.z + mz)) { p.x += mx; p.z += mz; }
-      else if (okWalk(p.x + mx, p.z)) p.x += mx;
-      else if (okWalk(p.x, p.z + mz)) p.z += mz;
-    }
-    const h = heightAt(p.x, p.z);
-    if (h !== null) { const y = h * exag + EYE; walkY = walkY === null ? y : walkY + (y - walkY) * Math.min(1, dt * 12); p.y = walkY; }
+    yaw += (K('ArrowLeft') + K('KeyA') - K('ArrowRight') - K('KeyD')) * dt * 1.3;
+    pitch = Math.max(-PMAX, Math.min(PMAX, pitch - (K('KeyW') + K('ArrowUp') - K('KeyS') - K('ArrowDown')) * dt * 0.9));   // W: nose down
+    wing.acc += dt * TICK;
+    while (wing.acc >= 1) { wing.acc -= 1; if (!glideTick()) return true; }
+    p.lerpVectors(wing.a, wing.b, wing.acc);                    // physics at 20 Hz, drawn in between
+    // feel: the view opens with speed, banks into turns, shakes after a knock
+    const yr = dt > 0 ? (yaw - wing.yaw0) / dt : 0; wing.yaw0 = yaw;
+    wing.roll += (Math.max(-0.17, Math.min(0.17, yr * 0.1)) - wing.roll) * Math.min(1, dt * 5);
+    wing.fov += (45 * (1 + Math.min(0.22, wing.v.length() * 0.06)) - wing.fov) * Math.min(1, dt * 3);
+    if (Math.abs(camera.fov - wing.fov) > 0.05) { camera.fov = wing.fov; camera.updateProjectionMatrix(); }
+    if (wing.shake > 0) { const k = wing.shake * 0.8; p.x += (Math.random() - 0.5) * k; p.y += (Math.random() - 0.5) * k; p.z += (Math.random() - 0.5) * k; wing.shake = Math.max(0, wing.shake - dt * 2.5); }
+    camera.rotation.set(pitch, yaw, wing.roll);
+    flyHud();
+    return true;
+  }
+  let f = K('KeyW') + K('ArrowUp') - K('KeyS') - K('ArrowDown') - joy.y, s = K('KeyD') - K('KeyA') + joy.x;
+  f = Math.max(-1, Math.min(1, f)); s = Math.max(-1, Math.min(1, s));
+  yaw += (K('ArrowLeft') - K('ArrowRight')) * dt * 1.1;
+  const moving = f || s || keys.has('ArrowLeft') || keys.has('ArrowRight') || lookId !== null || jumpV !== null;
+  rgt.set(Math.cos(yaw), 0, -Math.sin(yaw));
+  const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') || Math.hypot(joy.x, joy.y) > 0.95 ? 5 : 1.6) * dt;   // walk 1.6 m/s, run 5 m/s
+  fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+  const mx = (fwd.x * f + rgt.x * s) * sp, mz = (fwd.z * f + rgt.z * s) * sp, x0 = p.x, z0 = p.z;
+  if (mx || mz) {
+    const free = !okWalk(p.x, p.z);                    // stuck inside a footprint: let the walker out
+    if (free || okWalk(p.x + mx, p.z + mz)) { p.x += mx; p.z += mz; }
+    else if (okWalk(p.x + mx, p.z)) p.x += mx;
+    else if (okWalk(p.x, p.z + mz)) p.z += mz;
+  }
+  if (dt > 0) walkV.set((p.x - x0) / dt, 0, (p.z - z0) / dt);
+  const h = heightAt(p.x, p.z);
+  if (h !== null) {
+    const y = h * exag + EYE;
+    if (jumpV !== null) { jumpV -= 32 * dt; p.y += jumpV * dt; if (p.y <= y) { p.y = walkY = y; jumpV = null; } }   // Minecraft gravity: 0.08 blocks/tick²
+    else { walkY = walkY === null ? y : walkY + (y - walkY) * Math.min(1, dt * 12); p.y = walkY; }
   }
   camera.rotation.set(pitch, yaw, 0);
-  return moving || mode === 'walk' && walkY !== null && Math.abs(p.y - walkY) > 0.01;
+  return moving || walkY !== null && Math.abs(p.y - walkY) > 0.01;
 }
 addEventListener('resize', () => { if (mode !== 'orbit') placeNav(); });
 
@@ -1405,7 +1526,7 @@ function loop() {
   // drawn only when something changed: the view, the light, new tiles or photos (they set dirty), or pending meshes to build
   const drawn = dirty || treeQ.length > 0 || buildQ.length > 0;
   if (drawn) { dirty = false; updateSunLight(); select(); selectShadow(); shadowCheck(); renderer.render(scene, camera); }
-  autoQuality(now, drawn);
+  autoQuality(now, drawn && !lastBuilt);         // frames that built meshes or trees (loading) do not measure the rendering speed
   const net = inflight || oInflight ? `Scarico dettaglio… ${(bytesTotal / 1e6).toFixed(0)} MB` : `${(bytesTotal / 1e6).toFixed(0)} MB caricati · ${renderList.length} tasselli`;
   if (net !== lastNet) { netEl.textContent = net; lastNet = net; }
 }
