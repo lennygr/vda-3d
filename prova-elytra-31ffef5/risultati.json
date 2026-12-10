@@ -1,0 +1,330 @@
+{
+ "url": "http://127.0.0.1:8000/",
+ "quando": "2026-12-10T13:39:47.062Z",
+ "viste": [
+  {
+   "dev": "pc",
+   "view": "aosta",
+   "finito_s": 136,
+   "fine": {
+    "s": 140,
+    "richieste": 255,
+    "MB": 17.5,
+    "in_corso": 0,
+    "s404": 0,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 438,
+      "tris": 4842278
+     },
+     "max": {
+      "calls": 440,
+      "tris": 4875808
+     },
+     "frames": 63
+    },
+    "net": "17 MB caricati · 139 tasselli",
+    "q": " ",
+    "heapMB": 172,
+    "qual": "Auto · Alta"
+   },
+   "serie": [
+    {
+     "s": 26,
+     "richieste": 109,
+     "MB": 16,
+     "in_corso": 0,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 125,
+       "tris": 1418226
+      },
+      "max": {
+       "calls": 125,
+       "tris": 1418226
+      },
+      "frames": 30
+     },
+     "net": "Scarico dettaglio… 16 MB",
+     "q": " ",
+     "heapMB": 168,
+     "qual": "Auto · Alta"
+    },
+    {
+     "s": 30,
+     "richieste": 117,
+     "MB": 16.1,
+     "in_corso": 0,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 142,
+       "tris": 1620978
+      },
+      "max": {
+       "calls": 142,
+       "tris": 1620978
+      },
+      "frames": 32
+     },
+     "net": "Scarico dettaglio… 16 MB",
+     "q": " ",
+     "heapMB": 177,
+     "qual": "Auto · Alta"
+    },
+    {
+     "s": 60,
+     "richieste": 176,
+     "MB": 16.4,
+     "in_corso": 0,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 254,
+       "tris": 3003800
+      },
+      "max": {
+       "calls": 254,
+       "tris": 3003800
+      },
+      "frames": 44
+     },
+     "net": "Scarico dettaglio… 16 MB",
+     "q": " ",
+     "heapMB": 156,
+     "qual": "Auto · Alta"
+    },
+    {
+     "s": 90,
+     "richieste": 214,
+     "MB": 16.7,
+     "in_corso": 0,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 346,
+       "tris": 4011550
+      },
+      "max": {
+       "calls": 346,
+       "tris": 4011550
+      },
+      "frames": 52
+     },
+     "net": "Scarico dettaglio… 16 MB",
+     "q": " ",
+     "heapMB": 153,
+     "qual": "Auto · Alta"
+    },
+    {
+     "s": 120,
+     "richieste": 248,
+     "MB": 17.4,
+     "in_corso": 0,
+     "s404": 0,
+     "falliti": 0,
+     "annullati": 0,
+     "gl": {
+      "last": {
+       "calls": 428,
+       "tris": 4750067
+      },
+      "max": {
+       "calls": 428,
+       "tris": 4750067
+      },
+      "frames": 59
+     },
+     "net": "Scarico dettaglio… 17 MB",
+     "q": " ",
+     "heapMB": 166,
+     "qual": "Auto · Alta"
+    }
+   ],
+   "perTipo": {
+    "altro": {
+     "n": 13,
+     "MB": 1.69,
+     "s404": 0
+    },
+    "colori5": {
+     "n": 1,
+     "MB": 0.24,
+     "s404": 0
+    },
+    "colori6": {
+     "n": 1,
+     "MB": 0.32,
+     "s404": 0
+    },
+    "colori7": {
+     "n": 1,
+     "MB": 0.4,
+     "s404": 0
+    },
+    "colori8": {
+     "n": 1,
+     "MB": 0.36,
+     "s404": 0
+    },
+    "colori9": {
+     "n": 1,
+     "MB": 0.31,
+     "s404": 0
+    },
+    "foto0": {
+     "n": 1,
+     "MB": 0,
+     "s404": 0
+    },
+    "foto1": {
+     "n": 1,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto10": {
+     "n": 72,
+     "MB": 0.48,
+     "s404": 0
+    },
+    "foto11": {
+     "n": 83,
+     "MB": 0.38,
+     "s404": 0
+    },
+    "foto2": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto3": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto4": {
+     "n": 2,
+     "MB": 0.01,
+     "s404": 0
+    },
+    "foto5": {
+     "n": 3,
+     "MB": 0.02,
+     "s404": 0
+    },
+    "foto6": {
+     "n": 4,
+     "MB": 0.03,
+     "s404": 0
+    },
+    "foto7": {
+     "n": 9,
+     "MB": 0.07,
+     "s404": 0
+    },
+    "foto8": {
+     "n": 14,
+     "MB": 0.11,
+     "s404": 0
+    },
+    "foto9": {
+     "n": 31,
+     "MB": 0.26,
+     "s404": 0
+    },
+    "oggetti": {
+     "n": 1,
+     "MB": 0.2,
+     "s404": 0
+    },
+    "terreno10": {
+     "n": 2,
+     "MB": 1.32,
+     "s404": 0
+    },
+    "terreno11": {
+     "n": 3,
+     "MB": 1.62,
+     "s404": 0
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 2.14,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 2.09,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 1,
+     "MB": 1.6,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 1,
+     "MB": 1.13,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "pc",
+   "view": "courmayeur",
+   "errore": "TimeoutError: page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n"
+  },
+  {
+   "dev": "pc",
+   "view": "fine",
+   "errore": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:8000/#369400,5065300,260,250,35\", waiting until \"domcontentloaded\"\n"
+  },
+  {
+   "dev": "tel",
+   "view": "aosta",
+   "errore": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:8000/#368750,5066450,700,150,38\", waiting until \"domcontentloaded\"\n"
+  },
+  {
+   "dev": "tel",
+   "view": "courmayeur",
+   "errore": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:8000/#342600,5074000,5000,195,20\", waiting until \"domcontentloaded\"\n"
+  },
+  {
+   "dev": "tel",
+   "view": "fine",
+   "errore": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:8000/#369400,5065300,260,250,35\", waiting until \"domcontentloaded\"\n"
+  }
+ ],
+ "volo": [
+  {
+   "dev": "pc",
+   "view": "aosta",
+   "errore": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:8000/#368750,5066450,700,150,38\", waiting until \"domcontentloaded\"\n"
+  },
+  {
+   "dev": "tel",
+   "view": "courmayeur",
+   "errore": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:8000/#342600,5074000,5000,195,20\", waiting until \"domcontentloaded\"\n"
+  }
+ ]
+}
