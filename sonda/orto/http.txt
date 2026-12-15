@@ -1,0 +1,13 @@
+agea_wms_caps.xml 000 0  90.000628s
+agea_wms_caps.xml FAIL
+agea_1024.jpg 000 0  90.001981s
+agea_1024.jpg FAIL
+agea_2048.jpg 000 0  120.001287s
+agea_2048.jpg FAIL
+agea_wmts_caps.xml 000 0  90.001178s
+agea_wmts_caps.xml FAIL
+ice_1024.jpg 200 130604 image/jpeg 2.251443s
+ice_2048.jpg 200 617188 image/jpeg 2.925719s
+ice_wms_caps.xml 200 221004 text/xml; charset=utf-8 1.218542s
+ice_1024.jpg: JPEG image data, JFIF standard 1.01, aspect ratio, density 1x1, segment length 1
+ice_2048.jpg: JPEG image data, JFIF standard 1.01, aspect ratio, density 1x1, segment length 1
