@@ -4,7 +4,7 @@ usage: python3 lakes.py <copertura.json.gz> <repo root> <out lakes.json>
 Input : OSM areas (ramo osm, osm/copertura.json.gz): natural=water (lake, reservoir, pond, basin or untagged), landuse=reservoir/basin.
         Rivers (water=river, stream, canal) are left out: they are not flat and are drawn as lines.
         Ground heights are read back from the published tiles (tools/dtm_read.py).
-Output: {"v":1,"l":[[z, [E,N, E,N, ...outer], [hole], ...], ...]}  UTM ED50 metres (1 decimal), z water level (m)
+Output: {"v":1,"l":[[z, [E,N, E,N, ...outer], [hole], ...], ...]}  UTM (crs of manifest.json) metres (1 decimal), z water level (m)
 The level is the 25th percentile of the terrain sampled inside the lake (the laser DTM is flat or slightly
 sloped on the water), so the surface meets the shore without flooding the banks.
 """
@@ -17,8 +17,8 @@ import shapely
 from dtm_read import Pyramid
 
 src, root, out = sys.argv[1:4]
-tr = Transformer.from_crs(4326, 23032, always_xy=True)
 P = Pyramid(root)
+tr = Transformer.from_crs(4326, int(str(P.M.get('crs', 'EPSG:23032')).split(':')[-1]), always_xy=True)
 SKIP = ('river', 'stream', 'canal', 'waterfall', 'wastewater', 'stream_pool', 'rapids', 'ditch', 'drain')
 
 

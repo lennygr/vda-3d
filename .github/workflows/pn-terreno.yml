@@ -25,8 +25,8 @@ jobs:
       - name: Confini delle province (OpenStreetMap, Geofabrik)
         run: |
           mkdir -p work log
-          curl -sfL --retry 5 -o /tmp/no.pbf https://download.geofabrik.de/europe/italy/nord-ovest-latest.osm.pbf
-          osmium tags-filter /tmp/no.pbf r/boundary=administrative -o /tmp/adm.pbf --overwrite
+          tools/pn_pbf.sh /tmp/pm.pbf
+          osmium tags-filter /tmp/pm.pbf r/boundary=administrative -o /tmp/adm.pbf --overwrite
           osmium export /tmp/adm.pbf -f geojsonseq --geometry-types=polygon -o /tmp/adm.geojsonseq --overwrite
           /usr/bin/python3 tools/pn_area.py /tmp/adm.geojsonseq work/province.geojson | tee log/area.txt
       - name: DTM 5 m dal WCS della Regione
@@ -50,6 +50,7 @@ jobs:
         with: { path: grid, key: 'pn-grid-v1-${{ github.run_id }}' }
       - name: Pubblica sul ramo piemonte-sito
         run: |
+          cp tools/pn_log.sh /tmp/pn_log.sh
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           mv site /tmp/site; mv log /tmp/log; cp grid/g9.npy.json /tmp/log/
@@ -64,10 +65,6 @@ jobs:
       - name: Log sul ramo piemonte-log
         if: always()
         run: |
-          [ -d /tmp/log ] || mv log /tmp/log 2>/dev/null || mkdir -p /tmp/log
-          git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git fetch -q --depth 1 origin piemonte-log && git checkout -q -f -B piemonte-log FETCH_HEAD
-          git clean -fdxq
-          rm -rf terreno && cp -r /tmp/log terreno && git add terreno
-          git commit -qm "log terreno ${GITHUB_SHA::7}" && git push -q origin HEAD:piemonte-log || true
+          [ -d /tmp/log ] || cp -r log /tmp/log 2>/dev/null || mkdir -p /tmp/log
+          cp /tmp/pn_log.sh /tmp/pnlog.sh 2>/dev/null || cp tools/pn_log.sh /tmp/pnlog.sh
+          bash /tmp/pnlog.sh /tmp/log terreno

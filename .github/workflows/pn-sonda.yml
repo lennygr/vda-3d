@@ -1,156 +1,81 @@
 name: pn-sonda
-# Piemonte Nord 3D: probe of the data sources (DTM/DSM ICE 2009-2011, orthophoto, OSM boundaries, MASE LiDAR).
-# Writes everything it learns to branch piemonte-log, folder sonda/.
+# Piemonte Nord 3D: probe of the data sources, three independent jobs with short timeouts. Results on branch piemonte-log.
 on:
   push:
     branches: [piemonte]
     paths: ['.github/workflows/pn-sonda.yml']
 permissions:
   contents: write
-concurrency: { group: pn-sonda, cancel-in-progress: true }
 jobs:
-  sonda:
+  orto:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Strumenti
-        run: |
-          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y gdal-bin osmium-tool unzip p7zip-full >/dev/null
-          gdalinfo --version; osmium --version | head -1
-          mkdir -p out
-      - name: WCS e scarico DTM/DSM (Regione Piemonte)
+      - name: Ortofoto AGEA 2024 e ICE 2009-2011
         continue-on-error: true
         run: |
-          cd out
-          G=https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01
-          get() { curl -s -m 120 --retry 3 -o "$1" -w "%{http_code} %{size_download} %{content_type}\n" "$2" | sed "s|^|$1 |" >> http.txt; }
-          get dtm_wcs_caps100.xml "$G/taimsdtmwcs/wcs_ice_2009_2011_dtm?service=WCS&version=1.0.0&request=GetCapabilities"
-          get dtm_wcs_caps110.xml "$G/taimsdtmwcs/wcs_ice_2009_2011_dtm?service=WCS&version=1.1.0&request=GetCapabilities"
-          get dtm_wcs_caps201.xml "$G/taimsdtmwcs/wcs_ice_2009_2011_dtm?service=WCS&version=2.0.1&request=GetCapabilities"
-          for s in taimsdsmwcs/wcs_ice_2009_2011_dsm taimsdtmwcs/wcs_ice_2009_2011_dsm taimsdsmwcs/wcs_dsm_ice_2009_2011; do
-            n=$(echo $s | tr '/' '_'); get "dsm_try_$n.xml" "$G/$s?service=WCS&version=1.0.0&request=GetCapabilities"; done
-          get scarico_caps.xml "$G/taimsscaricogp/wms_scaricogp?service=WMS&version=1.3.0&request=GetCapabilities"
-          get dtm_wms_caps.xml "$G/taimsdtmwms/wms_ice_2009_2011_dtm?service=WMS&version=1.3.0&request=GetCapabilities"
-          for id in 224de2ac-023e-441c-9ae0-ea493b217a8e 12a0bdd2-166a-4825-8645-1a4605b70f48 ad786e89-4c44-4de7-8ea7-5c96aab65af2 ec27a3da-2bd8-4f7d-8905-3ac28f488943; do
-            get "meta_$id.xml" "https://www.geoportale.piemonte.it/geonetwork/srv/api/records/r_piemon:$id/formatters/xml"; done
-          get geoportale_dsm_search.json "https://www.geoportale.piemonte.it/geonetwork/srv/ita/q?any=DSM&_content_type=json&fast=index&from=1&to=30"
-          cat http.txt
-          grep -o '<name>[^<]*</name>\|<Name>[^<]*</Name>\|CoverageId>[^<]*<\|Identifier>[^<]*<' dtm_wcs_caps*.xml dsm_try_*.xml scarico_caps.xml 2>/dev/null | sort -u | head -80 || true
-      - name: Prova GetCoverage DTM (Orta, 2 x 2 km)
-        continue-on-error: true
-        run: |
-          cd out
-          G=https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwcs/wcs_ice_2009_2011_dtm
-          cov=DTM
-          echo "coverage: $cov" | tee -a http.txt
-          curl -s -m 300 -o dtm_test.tif -w "getcov %{http_code} %{size_download} %{content_type} %{time_total}s\n" \
-            "$G?service=WCS&version=1.0.0&request=GetCoverage&coverage=$cov&crs=EPSG:32632&bbox=452800,5070700,454800,5072700&resx=5&resy=5&format=GeoTIFF" | tee -a http.txt
-          gdalinfo -stats dtm_test.tif > dtm_test_info.txt 2>&1 || head -c 2000 dtm_test.tif > dtm_test_err.txt
-          head -60 dtm_test_info.txt 2>/dev/null || cat dtm_test_err.txt
-          curl -s -m 120 -o dtm_desc.xml "$G?service=WCS&version=1.0.0&request=DescribeCoverage&coverage=$cov"
-          head -c 6000 dtm_desc.xml
-      - name: Ortofoto AGEA 2024 e ICE 2010 (capabilities e prova)
-        continue-on-error: true
-        run: |
-          cd out
-          get() { curl -s -m 120 --retry 3 -o "$1" -w "%{http_code} %{size_download} %{content_type} %{time_total}s\n" "$2" | sed "s|^|$1 |" >> http.txt; }
+          mkdir -p /tmp/o && cd /tmp/o
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y gdal-bin >/dev/null
+          get() { curl -s -m ${3:-60} -o "$1" -w "$1 %{http_code} %{size_download} %{content_type} %{time_total}s\n" "$2" >> http.txt 2>&1 || echo "$1 FAIL" >> http.txt; }
           A=https://opengis.csi.it/mp/regp_agea_2024
-          get agea_wms_caps.xml "$A?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0"
-          get agea_wmts_caps.xml "$A?SERVICE=WMTS&REQUEST=GetCapabilities"
-          get agea_test_2048.jpg "$A?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=regp_agea_2024&STYLES=&CRS=EPSG:32632&BBOX=452800,5070700,453824,5071724&WIDTH=2048&HEIGHT=2048&FORMAT=image/jpeg"
-          get agea_test_4096.jpg "$A?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=regp_agea_2024&STYLES=&CRS=EPSG:32632&BBOX=452800,5070700,454848,5072748&WIDTH=4096&HEIGHT=4096&FORMAT=image/jpeg"
+          get agea_wms_caps.xml "$A?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0" 90
+          get agea_1024.jpg "$A?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=regp_agea_2024&STYLES=&CRS=EPSG:32632&BBOX=452800,5070700,453312,5071212&WIDTH=1024&HEIGHT=1024&FORMAT=image/jpeg" 90
+          get agea_2048.jpg "$A?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=regp_agea_2024&STYLES=&CRS=EPSG:32632&BBOX=452800,5070700,453824,5071724&WIDTH=2048&HEIGHT=2048&FORMAT=image/jpeg" 120
+          get agea_wmts_caps.xml "$A?SERVICE=WMTS&REQUEST=GetCapabilities" 90
           M=https://geomap.reteunitaria.piemonte.it/mapproxy/service
-          get ice_wms_caps.xml "$M?service=WMS&version=1.3.0&request=GetCapabilities"
-          get ice_test_2048.jpg "$M?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=rp_ortofoto_2010&STYLES=&CRS=EPSG:32632&BBOX=452800,5070700,453824,5071724&WIDTH=2048&HEIGHT=2048&FORMAT=image/jpeg"
-          tail -6 http.txt
-          for f in agea_test_2048.jpg agea_test_4096.jpg ice_test_2048.jpg; do file $f; gdalinfo $f 2>/dev/null | grep -E "Size is|Band" | head -3; done
-          grep -i -E "AccessConstraints|Fees|<Title>|Attribution" agea_wms_caps.xml | head -20 || true
-          grep -o '<Layer[^>]*>\s*<Name>[^<]*' agea_wms_caps.xml | head; grep -o 'EPSG:[0-9]*' agea_wms_caps.xml | sort -u | head -20
-          grep -i -E "AccessConstraints|Fees" ice_wms_caps.xml | head -5 || true
-          # keep small samples only
-          for f in agea_test_2048.jpg ice_test_2048.jpg; do [ -s $f ] && gdal_translate -q -outsize 25% 25% $f small_$f || true; done
-          rm -f agea_test_2048.jpg agea_test_4096.jpg ice_test_2048.jpg
-      - name: Scarico (GetFeatureInfo) e chiome Meta
-        continue-on-error: true
-        run: |
-          cd out
-          S="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsscaricogp/wms_scaricogp"
-          for L in scDTM5ICE scBD3grComuni scBD3comune scCTRNAltimetria; do
-            for fmt in text/plain application/vnd.ogc.gml; do
-              f="gfi_${L}_$(echo $fmt | tr '/.' '__').txt"
-              curl -s -m 60 -o "$f" "$S?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=$L&QUERY_LAYERS=$L&STYLES=&CRS=EPSG:32632&BBOX=452800,5070700,454800,5072700&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=$fmt&FEATURE_COUNT=10"
-              echo "== $f"; head -c 1500 "$f"; echo
-            done
-          done
-          # Meta / WRI High Resolution Canopy Height (1 m, CC BY 4.0): quadkeys at zoom 9 over the area
-          python3 - <<'Q' > meta_qk.txt
-          import math
-          def qk(lon, lat, z):
-              n = 2 ** z; x = int((lon + 180) / 360 * n); la = math.radians(lat)
-              y = int((1 - math.asinh(math.tan(la)) / math.pi) / 2 * n); k = ''
-              for i in range(z, 0, -1):
-                  d = 0; m = 1 << (i - 1)
-                  if x & m: d += 1
-                  if y & m: d += 2
-                  k += str(d)
-              return k
-          s = set()
-          for lo in [7.8 + 0.1 * i for i in range(12)]:
-              for la in [45.0 + 0.1 * j for j in range(16)]:
-                  s.add(qk(lo, la, 9))
-          print(' '.join(sorted(s)))
-          Q
-          cat meta_qk.txt
-          for k in $(cat meta_qk.txt); do curl -s -I -m 30 "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/$k.tif" | grep -i -E "^HTTP|content-length" | tr '\r\n' '  '; echo " $k"; done | tee meta_head.txt
-      - name: OSM (Geofabrik nord-ovest) e confini delle 4 province
-        continue-on-error: true
-        run: |
-          cd out
-          curl -sfL --retry 5 -o /tmp/no.pbf https://download.geofabrik.de/europe/italy/nord-ovest-latest.osm.pbf
-          ls -la /tmp/no.pbf | tee -a http.txt
-          osmium tags-filter /tmp/no.pbf r/boundary=administrative -o /tmp/adm.pbf --overwrite
-          osmium export /tmp/adm.pbf -f geojsonseq --geometry-types=polygon -o /tmp/adm.geojsonseq --overwrite
-          python3 - <<'P'
-          import json
-          want = {'Verbano-Cusio-Ossola', 'Novara', 'Biella', 'Vercelli'}
-          feats = []
-          for line in open('/tmp/adm.geojsonseq', 'rb'):
-              line = line.strip(b'\x1e \n\r')
-              if not line: continue
-              f = json.loads(line); p = f['properties']
-              if p.get('admin_level') == '6' and (p.get('name') in want or p.get('name:it') in want):
-                  feats.append(f)
-          for f in feats:
-              p = f['properties']; g = f['geometry']
-              xs = []; ys = []
-              polys = [g['coordinates']] if g['type'] == 'Polygon' else g['coordinates']
-              for poly in polys:
-                  for x, y in poly[0]: xs.append(x); ys.append(y)
-              print(p.get('name'), p.get('ref'), p.get('ISTAT') or p.get('ref:ISTAT'), g['type'], len(xs), 'bbox', min(xs), min(ys), max(xs), max(ys))
-          json.dump({'type': 'FeatureCollection', 'features': feats}, open('province.geojson', 'w'))
-          P
-          ls -la province.geojson
-      - name: MASE LiDAR (PST-A) Piemonte
-        continue-on-error: true
-        run: |
-          cd out
-          get() { curl -s -m 120 --retry 2 -L -o "$1" -w "%{http_code} %{size_download} %{content_type} %{url_effective}\n" "$2" | sed "s|^|$1 |" >> http.txt; }
-          get mase_wms_caps.xml "http://wms.pcn.minambiente.it/ogc?map=/ms_ogc/WMS_v1.3/servizi-LiDAR/LIDAR_PIEMONTE.map&service=wms&request=getCapabilities&version=1.3.0"
-          get mase_wcs_caps.xml "http://wcs.pcn.minambiente.it/cgi-bin/mapserv.exe?map=/ms_ogc/wcs/LIDAR_PIEMONTE.map&service=wcs&request=getCapabilities&version=1.0.0"
-          get mase_pst_page.html "https://gn.mase.gov.it/portale/pst-dati-lidar"
-          get mase_sim.html "https://sim.mase.gov.it/portalediaccesso/mappe/"
-          tail -4 http.txt
-          grep -o '<Name>[^<]*</Name>' mase_wms_caps.xml | head -30 || true
-          grep -o -i 'href="[^"]*\(download\|lidar\|wcs\|zip\)[^"]*"' mase_pst_page.html | head -30 || true
-      - name: Pubblica sul ramo piemonte-log
+          get ice_1024.jpg "$M?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=rp_ortofoto_2010&STYLES=&CRS=EPSG:32632&BBOX=452800,5070700,453312,5071212&WIDTH=1024&HEIGHT=1024&FORMAT=image/jpeg" 90
+          get ice_2048.jpg "$M?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=rp_ortofoto_2010&STYLES=&CRS=EPSG:32632&BBOX=452800,5070700,453824,5071724&WIDTH=2048&HEIGHT=2048&FORMAT=image/jpeg" 120
+          get ice_wms_caps.xml "$M?service=WMS&version=1.3.0&request=GetCapabilities" 90
+          cat http.txt
+          for f in *.jpg; do echo "$f: $(file -b $f | cut -c1-80)"; done >> http.txt
+          grep -i -h -E "AccessConstraints|Fees" agea_wms_caps.xml ice_wms_caps.xml > constraints.txt 2>/dev/null || true
+          grep -o 'EPSG:[0-9]*' agea_wms_caps.xml | sort -u | tr '\n' ' ' > agea_crs.txt 2>/dev/null || true
+          grep -o '<MaxWidth>[^<]*\|<MaxHeight>[^<]*' agea_wms_caps.xml ice_wms_caps.xml >> constraints.txt 2>/dev/null || true
+          for f in agea_2048.jpg ice_2048.jpg; do [ -s $f ] && gdal_translate -q -of JPEG -outsize 50% 50% $f small_$f 2>/dev/null || true; done
+          rm -f agea_2048.jpg ice_2048.jpg
+      - run: tools/pn_log.sh /tmp/o sonda/orto
         if: always()
+  osm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Velocità estratti OSM
+        continue-on-error: true
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          find out -size +20M -delete
-          mv out /tmp/sonda
-          git fetch -q --depth 1 origin piemonte-log && git checkout -q -B piemonte-log FETCH_HEAD || git checkout -q --orphan piemonte-log
-          git rm -rq --cached . >/dev/null 2>&1 || true; git clean -fdxq
-          rm -rf sonda && mv /tmp/sonda sonda
-          git add sonda && git commit -qm "sonda fonti dati (${GITHUB_SHA::7})" && git push -q origin HEAD:piemonte-log
+          mkdir -p /tmp/s && cd /tmp/s
+          for u in https://download.openstreetmap.fr/extracts/europe/italy/piemonte-latest.osm.pbf https://download.geofabrik.de/europe/italy/nord-ovest-latest.osm.pbf; do
+            curl -sL -m 240 --speed-limit 100000 --speed-time 60 -o /tmp/x.pbf -w "$u %{http_code} %{size_download} %{speed_download} %{time_total}s\n" "$u" >> http.txt 2>&1 || echo "$u FAIL $?" >> http.txt
+            ls -la /tmp/x.pbf >> http.txt 2>&1; rm -f /tmp/x.pbf
+          done
+          cat http.txt
+      - run: tools/pn_log.sh /tmp/s sonda/osm
+        if: always()
+  varie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: DTM WCS, scarico, chiome Meta, MASE
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/v && cd /tmp/v
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y gdal-bin >/dev/null
+          get() { curl -s -m ${3:-60} -L -o "$1" -w "$1 %{http_code} %{size_download} %{content_type} %{time_total}s\n" "$2" >> http.txt 2>&1 || echo "$1 FAIL" >> http.txt; }
+          G=https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01
+          get dtm_test.tif "$G/taimsdtmwcs/wcs_ice_2009_2011_dtm?service=WCS&version=1.0.0&request=GetCoverage&coverage=DTM&crs=EPSG:32632&bbox=452800,5070700,454800,5072700&width=400&height=400&format=GeoTIFF" 120
+          get dtm_desc.xml "$G/taimsdtmwcs/wcs_ice_2009_2011_dtm?service=WCS&version=1.0.0&request=DescribeCoverage&coverage=DTM"
+          gdalinfo -stats dtm_test.tif > dtm_test_info.txt 2>&1 || true
+          S="$G/taimsscaricogp/wms_scaricogp"
+          for L in scDTM5ICE scBD3grComuni scBD3comune; do
+            get "gfi_$L.txt" "$S?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=$L&QUERY_LAYERS=$L&STYLES=&CRS=EPSG:32632&BBOX=452800,5070700,454800,5072700&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=text/plain&FEATURE_COUNT=10"
+          done
+          for k in 120221213 120221231 120221233 120221302 120221320 120221322 120223011 120223100; do
+            curl -s -I -m 30 "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/$k.tif" | grep -i -E "^HTTP|content-length" | tr -d '\r' | tr '\n' ' ' >> meta_head.txt; echo " $k" >> meta_head.txt
+          done
+          get mase_wms_caps.xml "http://wms.pcn.minambiente.it/ogc?map=/ms_ogc/WMS_v1.3/servizi-LiDAR/LIDAR_PIEMONTE.map&service=wms&request=getCapabilities&version=1.3.0"
+          get mase_pst_page.html "https://gn.mase.gov.it/portale/pst-dati-lidar"
+          cat http.txt meta_head.txt; head -40 dtm_test_info.txt
+      - run: tools/pn_log.sh /tmp/v sonda/varie
+        if: always()

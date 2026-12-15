@@ -1,6 +1,7 @@
 """Place names for the viewer labels and search box.
 
-usage: python3 names.py <names.geojsonseq> <boundaries.geojsonseq> <out names.json>
+usage: python3 names.py <names.geojsonseq> <boundaries.geojsonseq> <out names.json> [EPSG] [province,...]
+(Piemonte Nord: 32632 and Verbano-Cusio-Ossola,Novara,Biella,Vercelli; default: Valle d'Aosta, 23032)
 Inputs come from `osmium export -f geojsonseq` (see .github/workflows/nomi.yml).
 Output names.json: {"v":1,"c":[class names],"p":[[cls, E, N, ele|0, weight, name, alt], ...]}
   E, N  UTM ED50 (EPSG:23032), metres; ele  metres from the OSM tag (0 = unknown, the viewer samples the terrain)
@@ -14,7 +15,9 @@ from shapely.geometry import shape, Point
 from shapely.ops import unary_union, transform
 
 CLS = ['citta', 'comune', 'paese', 'frazione', 'cima', 'colle', 'rifugio', 'bivacco', 'lago', 'ghiacciaio']
-tr = Transformer.from_crs(4326, 23032, always_xy=True)
+EPSG = int(sys.argv[4]) if len(sys.argv) > 4 else 23032
+PROV = set(sys.argv[5].split(',')) if len(sys.argv) > 5 else None
+tr = Transformer.from_crs(4326, EPSG, always_xy=True)
 proj = lambda g: transform(tr.transform, g)
 
 
@@ -37,14 +40,14 @@ for ft in feats(bsrc):
     t = ft.get('properties') or {}
     if t.get('boundary') != 'administrative' or ft['geometry']['type'] not in ('Polygon', 'MultiPolygon'):
         continue
-    if t.get('admin_level') == '4' and 'Aost' in t.get('name', ''):
+    if (PROV is None and t.get('admin_level') == '4' and 'Aost' in t.get('name', '')) or (PROV and t.get('admin_level') == '6' and t.get('name') in PROV):
         g = proj(shape(ft['geometry']))
         region = g if region is None else unary_union([region, g])
     elif t.get('admin_level') == '8':
         for n in re.split(r'\s*/\s*', t.get('name', '')):
             comuni.add(n.lower())
 if region is None:
-    sys.exit('Valle d\'Aosta boundary not found')
+    sys.exit('area boundary not found')
 zone = region.buffer(1000).simplify(50)
 print('region area km2', round(region.area / 1e6), 'comuni', len(comuni), flush=True)
 

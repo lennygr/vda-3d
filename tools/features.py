@@ -14,7 +14,11 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-X0, Y0, GW, GH = 329117, 5093888, 44174, 28557   # centre of top-left DTM cell, grid size (2 m)
+_M = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else {'x0': 329117, 'y0': 5093888, 'w': 44174, 'h': 28557, 'cell': 2.0, 'crs': 'EPSG:23032'}
+X0, Y0, GW, GH = _M['x0'], _M['y0'], _M['w'], _M['h']   # centre of top-left DTM cell, grid size
+CELL = float(_M.get('cell', 2.0))                       # metres per level-9 node
+CRS = int(str(_M.get('crs', 'EPSG:23032')).split(':')[-1])
+UNIT = 0.1 if CELL <= 2 else 0.25                       # metres per unit of the local feature coordinates (uint16)
 N, NN, GRP = 128, 129, 16
 OFF = 2000                                       # local coords offset (0.1 m units) so features may stick out of their area
 t0 = time.time()
@@ -27,7 +31,7 @@ def log(*a):
 # ---------------------------------------------------------------- projection
 try:
     from pyproj import Transformer
-    _tr = Transformer.from_crs(4326, 23032, always_xy=True)
+    _tr = Transformer.from_crs(4326, CRS, always_xy=True)
 
     def project(lon, lat):
         return _tr.transform(np.asarray(lon), np.asarray(lat))
@@ -41,8 +45,8 @@ except Exception:                                      # fallback: 3-parameter s
         e2 = f * (2 - f)
         Nn = a / np.sqrt(1 - e2 * np.sin(lat) ** 2)
         x = Nn * np.cos(lat) * np.cos(lon); y = Nn * np.cos(lat) * np.sin(lon); z = Nn * (1 - e2) * np.sin(lat)
-        x, y, z = x + 87.0, y + 98.0, z + 121.0         # WGS84 -> ED50
-        a2, f2 = 6378388.0, 1 / 297.0
+        if CRS == 23032: x, y, z = x + 87.0, y + 98.0, z + 121.0         # WGS84 -> ED50
+        a2, f2 = (6378388.0, 1 / 297.0) if CRS == 23032 else (a, f)
         e22 = f2 * (2 - f2)
         p = np.hypot(x, y); lo = np.arctan2(y, x); la = np.arctan2(z, p * (1 - e22))
         for _ in range(5):
@@ -62,7 +66,7 @@ except Exception:                                      # fallback: 3-parameter s
 
 
 def to_grid(E, Nn):
-    return (np.asarray(E) - X0) / 2.0, (Y0 - np.asarray(Nn)) / 2.0    # col, row (float, node units)
+    return (np.asarray(E) - X0) / CELL, (Y0 - np.asarray(Nn)) / CELL  # col, row (float, node units)
 
 
 # ---------------------------------------------------------------- OSM loading
@@ -193,6 +197,7 @@ def main():
     ap.add_argument('--win', nargs=4, type=int, default=[0, GH, 0, GW])
     ap.add_argument('--dsm-off', nargs=2, type=int, default=[0, 0])
     ap.add_argument('--max-cls-level', type=int, default=9)
+    ap.add_argument('--tree-p', type=float, default=0.15, help='trees per forest cell without DSM (cells >= 4 m)')
     A = ap.parse_args()
     r0, r1, c0, c1 = A.win
     h, w = r1 - r0, c1 - c0
@@ -200,7 +205,7 @@ def main():
     outdir = A.outdir
     man = json.load(open(A.manifest))
     dtm_m = np.load(A.g9, mmap_mode='r')
-    dsm_m = np.load(A.dsm, mmap_mode='r')
+    dsm_m = np.load(A.dsm, mmap_mode='r') if A.dsm != 'none' else np.zeros((1, 1), np.uint16)
     dR, dC = A.dsm_off
 
     def dtm_rows(a, b):
@@ -259,7 +264,7 @@ def main():
         for ln in lines(el):
             water_lines.append((t.get('waterway'), min(ww, 40.0), ln))
             if ww >= 5:
-                draw_line(dr, ln, off, CL['water'], ww / 2)
+                draw_line(dr, ln, off, CL['water'], ww / CELL)
     roads, cables = [], []
     for el in osm.get('strade', []):
         t = el.get('tags', {})
@@ -269,6 +274,8 @@ def main():
             for ln in lines(el): cables.append((t['aerialway'], ln))
             continue
         hw = t.get('highway')
+        if CELL >= 4 and hw in ('path', 'footway', 'cycleway', 'bridleway', 'steps'):
+            continue                                         # too thin for 5 m cells
         if hw in ROAD_W:
             v = CL['road'] if hw in MAJOR else CL['minor'] if hw in ('service', 'living_street', 'pedestrian') else CL['track']
             for ln in lines(el): roads.append((ROAD_W[hw], v, ln))
@@ -276,7 +283,7 @@ def main():
             for ln in lines(el): roads.append((4, CL['rail'], ln))
     roads.sort(key=lambda r: (r[1] == CL['road'], r[0]))          # big roads drawn last
     for wd, v, ln in roads:
-        draw_line(dr, ln, off, v, wd / 2)
+        draw_line(dr, ln, off, v, wd / CELL)
     log('roads drawn', len(roads), 'cables', len(cables))
     bpolys = []
     for el in osm.get('edifici', []):
@@ -301,7 +308,7 @@ def main():
         valid = (dt > 0) & (ds > 0)
         ndsm = np.clip(ds.astype(np.int32) - dt.astype(np.int32), 0, 600).astype(np.int16)
         ndsm[~valid] = 0
-        gy, gx = np.gradient(dt.astype(np.float32), 20.0)               # dm / (2 m * 10) -> tan(slope)
+        gy, gx = np.gradient(dt.astype(np.float32), CELL * 10.0)        # dm / (cell m * 10) -> tan(slope)
         slope = np.hypot(gx, gy); del gx, gy
         bdil = ndimage.binary_dilation(cc == CL['building'], st, iterations=2)
         canopy = valid & np.isin(cc, NAT) & ~bdil & (ndsm >= 25) & (slope < 1.4) & (dt < 25000)
@@ -325,8 +332,12 @@ def main():
         TX.append(tx.astype(np.int32)); TY.append((ty + aa).astype(np.int32))
         TH.append(ndsm[ty, tx]); TE.append(dt[ty, tx]); TL.append(leaf[ty + aa, tx])
         # no DSM here: plant OSM forests with one tree per 8x8 m block (jittered), height decreasing with altitude
-        hb = (((yy // 4) * 2654435761 ^ (xx // 4) * 40503) & 0xffffffff).astype(np.int64)
-        pick = ((yy % 4) == (hb & 3)) & ((xx % 4) == ((hb >> 2) & 3)) & (((hb >> 4) & 255) < 190)
+        if CELL >= 4:                                                   # coarse grid: each forest cell may hold one tree
+            hb = ((yy * 2654435761 ^ xx * 40503 ^ (yy * xx) * 97) & 0xffffffff).astype(np.int64)
+            pick = ((hb >> 4) & 1023) < int(A.tree_p * 1024)
+        else:
+            hb = (((yy // 4) * 2654435761 ^ (xx // 4) * 40503) & 0xffffffff).astype(np.int64)
+            pick = ((yy % 4) == (hb & 3)) & ((xx % 4) == ((hb >> 2) & 3)) & (((hb >> 4) & 255) < 190)
         syn = pick & (ds == 0) & (dt > 0) & (dt < 24000) & (cc == CL['forest'])
         syn[:ia] = False; syn[ib:] = False
         sy, sx = np.nonzero(syn)
@@ -382,8 +393,22 @@ def main():
         else:
             roof = wall = 0
         if roof - base < 25 or roof - base > 900:
-            hh = int(lvh) if lvh and 20 < lvh < 1500 else (30 if tags.get('building') in ('garage', 'garages', 'shed', 'hut', 'carport') else 65)
-            roof = wall = base + hh
+            bt = tags.get('building')
+            fa = float(m.sum()) * CELL * CELL                           # footprint m2 (approximate)
+            try:
+                fa = max(fa, 0.5 * abs(np.dot(xs, np.roll(ys, 1)) - np.dot(ys, np.roll(xs, 1))) * CELL * CELL)
+            except Exception:
+                pass
+            if lvh and 20 < lvh < 1500: hh = int(lvh)
+            elif bt in ('garage', 'garages', 'shed', 'hut', 'carport', 'kiosk', 'roof'): hh = 30
+            elif bt in ('apartments', 'hotel', 'office', 'hospital', 'dormitory'): hh = 130 if fa > 150 else 90
+            elif bt in ('church', 'cathedral', 'chapel'): hh = 140 if fa > 150 else 70
+            elif bt in ('industrial', 'warehouse', 'retail', 'commercial', 'supermarket', 'farm_auxiliary', 'barn', 'greenhouse'): hh = 80
+            elif bt in ('house', 'detached', 'semidetached_house', 'terrace', 'farm'): hh = 65
+            else: hh = 35 if fa < 40 else 65 if fa < 300 else 90 if fa < 1500 else 85
+            pitched = CELL >= 4 and fa < 600 and bt not in ('industrial', 'warehouse', 'retail', 'commercial', 'supermarket', 'greenhouse', 'roof')
+            wall = base + hh
+            roof = wall + (int(min(45, max(15, np.sqrt(fa) * 1.6))) if pitched else 0)
         wall = max(base + 22, min(wall, roof))
         buildings.append((ring, base, wall, roof))
     del bpolys
@@ -467,7 +492,7 @@ def main():
         area((tkx_ // GRP, tky_ // GRP))['trees'].append(rec)
 
     def local(ak, pts):
-        xy = np.rint((pts - [ak[0] * AREA, ak[1] * AREA]) * 20).astype(np.int64) + OFF      # 0.1 m units
+        xy = np.rint((pts - [ak[0] * AREA, ak[1] * AREA]) * (CELL / UNIT)).astype(np.int64) + OFF      # UNIT m units
         return np.clip(xy, 0, 65535).astype(np.uint16)
 
     nb = 0
@@ -514,7 +539,7 @@ def main():
     for typ, wd, ln in water_lines:
         if ln is None or len(ln) < 2:
             continue
-        d = densify(ln, 2.0)                                                # a point every 4 m
+        d = densify(ln, 4.0 / CELL)                                         # a point every 4 m
         d = d[(d[:, 0] >= c0) & (d[:, 0] < c1 - 1) & (d[:, 1] >= r0) & (d[:, 1] < r1 - 1)]
         if len(d) < 2:
             continue
@@ -541,7 +566,7 @@ def main():
         open(os.path.join(outdir, 'f', f'{ak[0]}_{ak[1]}.png'), 'wb').write(data)
         index[f'{ak[0]}_{ak[1]}'] = [len(a['bld']), sum(struct.unpack('<HHH', r[:6])[2] for r in a['trees']), len(a['lines'])]
         fsize += len(data)
-    json.dump({'v': 1, 'off': OFF, 'areas': index, 'classes': CL}, open(os.path.join(outdir, 'features.json'), 'w'), separators=(',', ':'))
+    json.dump({'v': 1, 'off': OFF, 'u': UNIT, 'cell': CELL, 'areas': index, 'classes': CL}, open(os.path.join(outdir, 'features.json'), 'w'), separators=(',', ':'))
     log('feature areas', len(index), round(fsize / 1e6, 1), 'MB', 'buildings', nb)
 
 

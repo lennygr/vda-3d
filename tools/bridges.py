@@ -5,7 +5,7 @@ Input : OSM lines (ramo osm, osm/strade.json.gz); ground heights read back from 
 Output: {"v":1,"b":[[kind, width, z0, z1, [E,N, E,N, ...], [s,zg, s,zg, ...]], ...]}
   kind  0 road, 1 minor road / track, 2 path / footway, 3 railway
   width deck width (m); z0, z1 deck height at the two ends (m); the deck goes linearly with the length between them
-  E,N   UTM ED50 vertices (m, 1 decimal); s,zg piers: distance along the deck (m) and ground height under it (m)
+  E,N   UTM (crs of manifest.json) vertices (m, 1 decimal); s,zg piers: distance along the deck (m) and ground height under it (m)
 Consecutive OSM bridge ways that share an end are joined first, so a bridge split in several ways gets its
 heights from the two real abutments. Deck heights never go below the ground + 0.3 m.
 """
@@ -24,8 +24,8 @@ PATH = ('path', 'footway', 'cycleway', 'bridleway', 'steps')
 RAIL = ('rail', 'narrow_gauge', 'light_rail', 'funicular', 'disused', 'abandoned', 'preserved')
 
 src, root, out = sys.argv[1:4]
-tr = Transformer.from_crs(4326, 23032, always_xy=True)
 P = Pyramid(root)
+tr = Transformer.from_crs(4326, int(str(P.M.get('crs', 'EPSG:23032')).split(':')[-1]), always_xy=True)
 
 
 def kind_width(t):
