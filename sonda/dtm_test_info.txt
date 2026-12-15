@@ -1,2 +1,2 @@
-ERROR 4: dtm_test.tif: No such file or directory
+ERROR 4: `dtm_test.tif' not recognized as being in a supported file format.
 gdalinfo failed - unable to open 'dtm_test.tif'.
