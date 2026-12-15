@@ -17,11 +17,11 @@ jobs:
       - name: Strumenti
         run: |
           sudo apt-get -qq update >/dev/null
-          sudo apt-get -qq install -y gdal-bin python3-gdal python3-numpy python3-scipy python3-pil python3-pyproj python3-shapely osmium-tool >/dev/null
+          sudo apt-get -qq install -y p7zip-full unzip gdal-bin python3-gdal python3-numpy python3-scipy python3-pil python3-pyproj python3-shapely osmium-tool >/dev/null
           /usr/bin/python3 -c "import numpy, scipy, PIL, pyproj, shapely; from osgeo import gdal; print(numpy.__version__, gdal.__version__)"
           df -h / | tail -1; nproc; free -g | head -2
       - uses: actions/cache@v4
-        with: { path: work/blk, key: pn-dtm-blk-v1, restore-keys: pn-dtm-blk- }
+        with: { path: work/zip, key: pn-dtm-zip-v1, restore-keys: pn-dtm-zip- }
       - name: Confini delle province (OpenStreetMap, Geofabrik)
         run: |
           mkdir -p work log
@@ -32,10 +32,10 @@ jobs:
       - name: DTM 5 m dal WCS della Regione
         run: |
           /usr/bin/python3 -W ignore tools/pn_dtm.py work/province.geojson work 2>&1 | tee log/dtm.txt | grep -v '^\[.*\] [0-9]* / ' | tail -40
-          ls -la work; du -sh work/blk
+          ls -la work; du -sh work/zip
       - uses: actions/cache/save@v4
         if: always()
-        with: { path: work/blk, key: 'pn-dtm-blk-v1-${{ github.run_id }}' }
+        with: { path: work/zip, key: 'pn-dtm-zip-v1-${{ github.run_id }}' }
       - name: Tasselli del terreno (livelli 0-9)
         run: |
           mkdir -p site
