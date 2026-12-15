@@ -1,0 +1,5 @@
+https://download.openstreetmap.fr/extracts/europe/italy/piemonte-latest.osm.pbf 200 241081191 33020342 7.300990s
+-rw-r--r-- 1 runner runner 241081191 Dec 15 23:28 /tmp/x.pbf
+https://download.geofabrik.de/europe/italy/nord-ovest-latest.osm.pbf 200 179043845 746007 240.002775s
+https://download.geofabrik.de/europe/italy/nord-ovest-latest.osm.pbf FAIL 28
+-rw-r--r-- 1 runner runner 179043845 Dec 15 23:32 /tmp/x.pbf
