@@ -78,13 +78,17 @@ def fetch(item):
     p = os.path.join(A.out, 'zip', os.path.basename(url))
     if os.path.exists(p) and os.path.getsize(p) > 10000:
         return p
-    data = get(url, timeout=1200)
+    try:
+        data = get(url, timeout=1200, tries=4)
+    except Exception as e:
+        log('sheet not available', sid, e)
+        return None
     open(p + '.part', 'wb').write(data); os.replace(p + '.part', p)
     return p
 
 
 with ThreadPoolExecutor(A.jobs) as ex:
-    zips = list(ex.map(fetch, sorted(sheets.items())))
+    zips = [z for z in ex.map(fetch, sorted(sheets.items())) if z]
 log('downloaded', len(zips), round(sum(os.path.getsize(z) for z in zips) / 1e6), 'MB')
 tifs = []
 for z in zips:

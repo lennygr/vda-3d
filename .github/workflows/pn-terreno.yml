@@ -31,7 +31,8 @@ jobs:
           /usr/bin/python3 tools/pn_area.py /tmp/adm.geojsonseq work/province.geojson | tee log/area.txt
       - name: DTM 5 m dal WCS della Regione
         run: |
-          /usr/bin/python3 -W ignore tools/pn_dtm.py work/province.geojson work 2>&1 | tee log/dtm.txt | grep -v '^\[.*\] [0-9]* / ' | tail -40
+          set -o pipefail
+          /usr/bin/python3 -W ignore tools/pn_dtm.py work/province.geojson work 2>&1 | tee log/dtm.txt | tail -40
           ls -la work; du -sh work/zip
       - uses: actions/cache/save@v4
         if: always()
@@ -39,6 +40,7 @@ jobs:
       - name: Tasselli del terreno (livelli 0-9)
         run: |
           mkdir -p site
+          set -o pipefail
           /usr/bin/python3 -W ignore tools/tiles_h.py work/g9.npy site 0.1 2>&1 | tee log/tiles.txt | tail -12
           cp work/area32632.json site/area.json
           du -sh site/t; ls site
