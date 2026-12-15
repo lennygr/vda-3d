@@ -1,0 +1,7 @@
+GetFeatureInfo results:
+
+Layer 'scDTM5ICE'
+  Feature 15: 
+    identificativo = '94'
+    taglio = 'foglio al 50.000'
+    url_dtm5 = 'https://www.datigeo-piem-download.it/static/regp01/DTM5_ICE/RIPRESA_AEREA_ICE_2009_2011_DTM-SDO_CTR_FOGLI50-94-EPSG32632-TIF.zip'

@@ -1,0 +1,7 @@
+dtm_test.tif 200 470 application/vnd.ogc.se_xml; charset=UTF-8 0.755079s
+dtm_desc.xml 200 3738 text/xml; charset=UTF-8 0.407557s
+gfi_scDTM5ICE.txt 200 262 text/plain; charset=UTF-8 0.442795s
+gfi_scBD3grComuni.txt 200 438 text/plain; charset=UTF-8 0.455663s
+gfi_scBD3comune.txt 200 312 text/plain; charset=UTF-8 0.443639s
+mase_wms_caps.xml 200 30777 text/xml 0.348300s
+mase_pst_page.html 200 115670 text/html;charset=UTF-8 1.129423s

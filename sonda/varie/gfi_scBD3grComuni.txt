@@ -1,0 +1,8 @@
+GetFeatureInfo results:
+
+Layer 'scBD3grComuni'
+  Feature 130: 
+    identificativo = '138'
+    ambito = 'Armeno, Miasino, Pisano, Pettenasco, Nebbiuno, Massino Visconti, Colazza, Lesa, Ameno, San Maurizio d'Opaglio, Pella, Orta San Giulio'
+    taglio = 'gruppo comuni'
+    url = 'https://www.datigeo-piem-download.it/static/regp01/BDTRE_STRUTTURA_AGGREGATA_2025_1ed/BDTRE_STRUTTURA_AGGREGATA_2025_1ed-GRUPPI_COMUNI-138-EPSG32632-GPKG.zip'

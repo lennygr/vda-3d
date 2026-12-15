@@ -1,0 +1,4528 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+		
+			<!DOCTYPE html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<html class="ltr" dir="ltr" lang="it-IT">
+
+<head>
+	<title>PROGETTO PST - DATI LIDAR - Geoportale MASE - Geoportale</title>
+
+	<meta content="initial-scale=1.0, width=device-width" name="viewport" />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<meta content="text/html; charset=UTF-8" http-equiv="content-type" />
+
+
+
+
+
+
+
+
+
+
+
+
+<script type="importmap">{"imports":{"react-dom":"/portale/o/frontend-js-react-web/__liferay__/exports/react-dom.js","@clayui/breadcrumb":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$breadcrumb.js","@clayui/form":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$form.js","@clayui/popover":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$popover.js","@clayui/charts":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$charts.js","@clayui/shared":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$shared.js","@clayui/localized-input":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$localized-input.js","@clayui/modal":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$modal.js","@clayui/empty-state":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$empty-state.js","react":"/portale/o/frontend-js-react-web/__liferay__/exports/react.js","@clayui/navigation-bar":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$navigation-bar.js","@clayui/color-picker":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$color-picker.js","@clayui/pagination":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$pagination.js","@clayui/icon":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$icon.js","@clayui/table":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$table.js","@clayui/autocomplete":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$autocomplete.js","@clayui/slider":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$slider.js","@clayui/management-toolbar":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$management-toolbar.js","@clayui/multi-select":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$multi-select.js","@clayui/nav":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$nav.js","@clayui/time-picker":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$time-picker.js","@clayui/provider":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$provider.js","@clayui/upper-toolbar":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$upper-toolbar.js","@clayui/panel":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$panel.js","@clayui/loading-indicator":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$loading-indicator.js","@clayui/list":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$list.js","@clayui/drop-down":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$drop-down.js","@clayui/date-picker":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$date-picker.js","@clayui/label":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$label.js","@clayui/data-provider":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$data-provider.js","@liferay/frontend-js-api/data-set":"/portale/o/frontend-js-dependencies-web/__liferay__/exports/@liferay$js-api$data-set.js","@clayui/core":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$core.js","@clayui/pagination-bar":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$pagination-bar.js","@clayui/layout":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$layout.js","@clayui/multi-step-nav":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$multi-step-nav.js","@liferay/frontend-js-api":"/portale/o/frontend-js-dependencies-web/__liferay__/exports/@liferay$js-api.js","@clayui/toolbar":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$toolbar.js","@clayui/css":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$css.js","@clayui/badge":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$badge.js","@clayui/alert":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$alert.js","@clayui/link":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$link.js","@clayui/card":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$card.js","@clayui/progress-bar":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$progress-bar.js","@clayui/tooltip":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$tooltip.js","@clayui/button":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$button.js","@clayui/tabs":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$tabs.js","@clayui/sticker":"/portale/o/frontend-taglib-clay/__liferay__/exports/@clayui$sticker.js"},"scopes":{}}</script><script data-senna-track="temporary">var Liferay = window.Liferay || {};Liferay.Icons = Liferay.Icons || {};Liferay.Icons.controlPanelSpritemap = 'https://gn.mase.gov.it/portale/o/admin-theme/images/clay/icons.svg';Liferay.Icons.spritemap = 'https://gn.mase.gov.it/portale/o/geoportale-theme/images/clay/icons.svg';</script>
+<script data-senna-track="permanent" src="/portale/combo?browserId=other&minifierType=js&languageId=it_IT&t=1797029680369&/portale/o/frontend-js-jquery-web/jquery/jquery.min.js&/portale/o/frontend-js-jquery-web/jquery/init.js&/portale/o/frontend-js-jquery-web/jquery/ajax.js&/portale/o/frontend-js-jquery-web/jquery/bootstrap.bundle.min.js&/portale/o/frontend-js-jquery-web/jquery/collapsible_search.js&/portale/o/frontend-js-jquery-web/jquery/fm.js&/portale/o/frontend-js-jquery-web/jquery/form.js&/portale/o/frontend-js-jquery-web/jquery/popper.min.js&/portale/o/frontend-js-jquery-web/jquery/side_navigation.js" type="text/javascript"></script>
+<link data-senna-track="temporary" href="https://gn.mase.gov.it/portale/pst-dati-lidar" rel="canonical" />
+<link data-senna-track="temporary" href="https://gn.mase.gov.it/portale/pst-dati-lidar" hreflang="it-IT" rel="alternate" />
+<link data-senna-track="temporary" href="https://gn.mase.gov.it/portale/en/pst-dati-lidar" hreflang="en-US" rel="alternate" />
+<link data-senna-track="temporary" href="https://gn.mase.gov.it/portale/pst-dati-lidar" hreflang="x-default" rel="alternate" />
+
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="Geoportale MASE">
+<meta property="og:title" content="PROGETTO PST - DATI LIDAR - Geoportale MASE - Geoportale">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gn.mase.gov.it/portale/pst-dati-lidar">
+<meta property="og:image" content="https://gn.mase.gov.it/portale/documents/34926/0/geoportale.png/e6d0a634-d271-db01-ca3c-f55ebed4e1ef?version=1.0&amp;t=1706168773459&amp;imagePreview=1">
+
+<meta property="og:image:secure_url" content="https://gn.mase.gov.it/portale/documents/34926/0/geoportale.png/e6d0a634-d271-db01-ca3c-f55ebed4e1ef?version=1.0&amp;t=1706168773459&amp;imagePreview=1">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:url" content="https://gn.mase.gov.it/portale/documents/34926/0/geoportale.png/e6d0a634-d271-db01-ca3c-f55ebed4e1ef?version=1.0&amp;t=1706168773459&amp;imagePreview=1">
+<meta property="og:image:height" content="188">
+<meta property="og:image:width" content="471">
+
+
+<link href="/portale/documents/34926/0/favicon/53f22c6f-dfa2-fe63-04b0-440016057472" rel="apple-touch-icon" />
+<link href="/portale/documents/34926/0/favicon/53f22c6f-dfa2-fe63-04b0-440016057472" rel="icon" />
+
+
+
+<link class="lfr-css-file" data-senna-track="temporary" href="https://gn.mase.gov.it/portale/o/geoportale-theme/css/clay.css?browserId=other&amp;themeId=geoportaletheme_WAR_geoportaletheme&amp;minifierType=css&amp;languageId=it_IT&amp;t=1797029684000" id="liferayAUICSS" rel="stylesheet" type="text/css" />
+
+
+
+
+
+
+
+
+
+	<link href="/portale/combo?browserId=other&amp;minifierType=css&amp;themeId=geoportaletheme_WAR_geoportaletheme&amp;languageId=it_IT&amp;com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_footerjc:%2Fportale%2Fo%2Fjournal-content-web%2Fcss%2Fmain.css&amp;com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet:%2Fportale%2Fo%2Fportal-search-web%2Fcss%2Fmain.css&amp;com_liferay_product_navigation_product_menu_web_portlet_ProductMenuPortlet:%2Fportale%2Fo%2Fproduct-navigation-product-menu-web%2Fcss%2Fmain.css&amp;com_liferay_product_navigation_user_personal_bar_web_portlet_ProductNavigationUserPersonalBarPortlet:%2Fportale%2Fo%2Fcom.liferay.product.navigation.user.personal.bar.web%2Fcss%2Fmain.css&amp;com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet:%2Fportale%2Fo%2Fsite-navigation-menu-web%2Fcss%2Fmain.css&amp;t=1797029684000" rel="stylesheet" type="text/css"
+ data-senna-track="temporary" id="c9cc0094" />
+
+
+
+
+
+
+
+
+<script data-senna-track="temporary" type="text/javascript">
+	// <![CDATA[
+		var Liferay = Liferay || {};
+
+		Liferay.Browser = {
+			acceptsGzip: function() {
+				return true;
+			},
+
+			
+
+			getMajorVersion: function() {
+				return 0;
+			},
+
+			getRevision: function() {
+				return '';
+			},
+			getVersion: function() {
+				return '';
+			},
+
+			
+
+			isAir: function() {
+				return false;
+			},
+			isChrome: function() {
+				return false;
+			},
+			isEdge: function() {
+				return false;
+			},
+			isFirefox: function() {
+				return false;
+			},
+			isGecko: function() {
+				return false;
+			},
+			isIe: function() {
+				return false;
+			},
+			isIphone: function() {
+				return false;
+			},
+			isLinux: function() {
+				return false;
+			},
+			isMac: function() {
+				return false;
+			},
+			isMobile: function() {
+				return false;
+			},
+			isMozilla: function() {
+				return false;
+			},
+			isOpera: function() {
+				return false;
+			},
+			isRtf: function() {
+				return false;
+			},
+			isSafari: function() {
+				return false;
+			},
+			isSun: function() {
+				return false;
+			},
+			isWebKit: function() {
+				return false;
+			},
+			isWindows: function() {
+				return false;
+			}
+		};
+
+		Liferay.Data = Liferay.Data || {};
+
+		Liferay.Data.ICONS_INLINE_SVG = true;
+
+		Liferay.Data.NAV_SELECTOR = '#navigation';
+
+		Liferay.Data.NAV_SELECTOR_MOBILE = '#navigationCollapse';
+
+		Liferay.Data.isCustomizationView = function() {
+			return false;
+		};
+
+		Liferay.Data.notices = [
+			
+		];
+
+		(function () {
+			var available = {};
+
+			var direction = {};
+
+			
+
+				available['it_IT'] = 'italiano\x20\x28Italia\x29';
+				direction['it_IT'] = 'ltr';
+
+			
+
+				available['en_US'] = 'inglese\x20\x28Stati\x20Uniti\x29';
+				direction['en_US'] = 'ltr';
+
+			
+
+			Liferay.Language = {
+				available,
+				direction,
+				get: function(key) {
+					return key;
+				}
+			};
+		})();
+
+		var featureFlags = {"LPS-170122":false,"LPS-190890":false,"COMMERCE-9410":false,"LPS-172903":false,"LPS-178642":false,"LPS-187284":false,"LRAC-10632":false,"LPS-187285":false,"LPS-189187":false,"LPS-114786":false,"COMMERCE-8087":false,"LRAC-10757":false,"LPS-180090":false,"LPS-170809":false,"LPS-178052":false,"LPS-189856":false,"LPS-188645":false,"LPS-182184":false,"LPS-157670":false,"COMMERCE-11026":false,"LPS-180328":false,"COMMERCE-11028":false,"LPS-169923":false,"LPS-171364":false,"LPS-192282":false,"COMMERCE-11181":false,"LPS-153714":false,"COMMERCE-10890":false,"LPS-170670":false,"LPS-169981":false,"LPS-177664":false,"LPS-177027":false,"LPS-177668":false,"LPS-172416":false,"LPS-172017":false,"LPS-163118":false,"LPS-135430":false,"LPS-134060":false,"LPS-164563":false,"LPS-122920":false,"LPS-148856":false,"LPS-173135":false,"LPS-182728":false,"LPS-167253":false,"LPS-169992":false,"LPS-187142":false,"LPS-183498":false,"LRAC-14055":false,"LPS-187854":false,"LPS-179483":false,"LPS-166479":false,"LPS-165346":false,"LPS-144527":false,"COMMERCE-8949":false,"LPS-188060":false,"LPS-149256":false,"LPS-165482":false,"COMMERCE-11287":false,"LPS-174939":false,"LPS-174816":false,"LPS-186360":false,"LPS-189430":false,"LPS-153332":false,"LPS-179669":false,"LPS-174417":false,"LPS-183882":false,"LPS-155284":false,"LPS-186558":false,"LPS-176083":false,"LPS-158675":false,"LPS-184413":false,"LPS-184016":false,"LPS-180292":false,"LPS-159643":false,"LPS-161033":false,"LPS-164948":false,"LPS-184255":false,"LPS-129412":false,"LPS-183727":false,"LPS-166126":false,"LPS-182512":false,"LPS-187846":false,"LPS-186757":false};
+
+		Liferay.FeatureFlags = Object.keys(featureFlags).reduce(
+			(acc, key) => ({
+				...acc, [key]: featureFlags[key] === 'true' || featureFlags[key] === true
+			}), {}
+		);
+
+		Liferay.PortletKeys = {
+			DOCUMENT_LIBRARY: 'com_liferay_document_library_web_portlet_DLPortlet',
+			DYNAMIC_DATA_MAPPING: 'com_liferay_dynamic_data_mapping_web_portlet_DDMPortlet',
+			ITEM_SELECTOR: 'com_liferay_item_selector_web_portlet_ItemSelectorPortlet'
+		};
+
+		Liferay.PropsValues = {
+			JAVASCRIPT_SINGLE_PAGE_APPLICATION_TIMEOUT: 0,
+			UPLOAD_SERVLET_REQUEST_IMPL_MAX_SIZE: 209715200000
+		};
+
+		Liferay.ThemeDisplay = {
+
+			
+
+			
+				getLayoutId: function() {
+					return '131';
+				},
+
+				
+
+				getLayoutRelativeControlPanelURL: function() {
+					return '/portale/group/geoportale-mase/~/control_panel/manage';
+				},
+
+				getLayoutRelativeURL: function() {
+					return '/portale/pst-dati-lidar';
+				},
+				getLayoutURL: function() {
+					return 'https://gn.mase.gov.it/portale/pst-dati-lidar';
+				},
+				getParentLayoutId: function() {
+					return '81';
+				},
+				isControlPanel: function() {
+					return false;
+				},
+				isPrivateLayout: function() {
+					return 'false';
+				},
+				isVirtualLayout: function() {
+					return false;
+				},
+			
+
+			getBCP47LanguageId: function() {
+				return 'it-IT';
+			},
+			getCanonicalURL: function() {
+
+				
+
+				return 'https\x3a\x2f\x2fgn\x2emase\x2egov\x2eit\x2fportale\x2fpst-dati-lidar';
+			},
+			getCDNBaseURL: function() {
+				return 'https://gn.mase.gov.it';
+			},
+			getCDNDynamicResourcesHost: function() {
+				return '';
+			},
+			getCDNHost: function() {
+				return '';
+			},
+			getCompanyGroupId: function() {
+				return '20121';
+			},
+			getCompanyId: function() {
+				return '20096';
+			},
+			getDefaultLanguageId: function() {
+				return 'it_IT';
+			},
+			getDoAsUserIdEncoded: function() {
+				return '';
+			},
+			getLanguageId: function() {
+				return 'it_IT';
+			},
+			getParentGroupId: function() {
+				return '34926';
+			},
+			getPathContext: function() {
+				return '/portale';
+			},
+			getPathImage: function() {
+				return '/portale/image';
+			},
+			getPathJavaScript: function() {
+				return '/portale/o/frontend-js-web';
+			},
+			getPathMain: function() {
+				return '/portale/c';
+			},
+			getPathThemeImages: function() {
+				return 'https://gn.mase.gov.it/portale/o/geoportale-theme/images';
+			},
+			getPathThemeRoot: function() {
+				return '/portale/o/geoportale-theme';
+			},
+			getPlid: function() {
+				return '191';
+			},
+			getPortalURL: function() {
+				return 'https://gn.mase.gov.it';
+			},
+			getRealUserId: function() {
+				return '20099';
+			},
+			getRemoteAddr: function() {
+				return '192.168.139.19';
+			},
+			getRemoteHost: function() {
+				return '192.168.139.19';
+			},
+			getScopeGroupId: function() {
+				return '34926';
+			},
+			getScopeGroupIdOrLiveGroupId: function() {
+				return '34926';
+			},
+			getSessionId: function() {
+				return '';
+			},
+			getSiteAdminURL: function() {
+				return 'https://gn.mase.gov.it/portale/group/geoportale-mase/~/control_panel/manage?p_p_lifecycle=0&p_p_state=maximized&p_p_mode=view';
+			},
+			getSiteGroupId: function() {
+				return '34926';
+			},
+			getURLControlPanel: function() {
+				return '/portale/group/control_panel?refererPlid=191';
+			},
+			getURLHome: function() {
+				return 'https\x3a\x2f\x2fgn\x2emase\x2egov\x2eit\x2fportale\x2fweb\x2fguest';
+			},
+			getUserEmailAddress: function() {
+				return '';
+			},
+			getUserId: function() {
+				return '20099';
+			},
+			getUserName: function() {
+				return '';
+			},
+			isAddSessionIdToURL: function() {
+				return false;
+			},
+			isImpersonated: function() {
+				return false;
+			},
+			isSignedIn: function() {
+				return false;
+			},
+
+			isStagedPortlet: function() {
+				
+					
+						return false;
+					
+				
+			},
+
+			isStateExclusive: function() {
+				return false;
+			},
+			isStateMaximized: function() {
+				return false;
+			},
+			isStatePopUp: function() {
+				return false;
+			}
+		};
+
+		var themeDisplay = Liferay.ThemeDisplay;
+
+		Liferay.AUI = {
+
+			
+
+			getCombine: function() {
+				return true;
+			},
+			getComboPath: function() {
+				return '/portale/combo/?browserId=other&minifierType=&languageId=it_IT&t=1797029492659&';
+			},
+			getDateFormat: function() {
+				return '%d/%m/%Y';
+			},
+			getEditorCKEditorPath: function() {
+				return '/portale/o/frontend-editor-ckeditor-web';
+			},
+			getFilter: function() {
+				var filter = 'raw';
+
+				
+					
+						filter = 'min';
+					
+					
+
+				return filter;
+			},
+			getFilterConfig: function() {
+				var instance = this;
+
+				var filterConfig = null;
+
+				if (!instance.getCombine()) {
+					filterConfig = {
+						replaceStr: '.js' + instance.getStaticResourceURLParams(),
+						searchExp: '\\.js$'
+					};
+				}
+
+				return filterConfig;
+			},
+			getJavaScriptRootPath: function() {
+				return '/portale/o/frontend-js-web';
+			},
+			getPortletRootPath: function() {
+				return '/portale/html/portlet';
+			},
+			getStaticResourceURLParams: function() {
+				return '?browserId=other&minifierType=&languageId=it_IT&t=1797029492659';
+			}
+		};
+
+		Liferay.authToken = 'ukn15Kmq';
+
+		
+
+		Liferay.currentURL = '\x2fportale\x2fpst-dati-lidar';
+		Liferay.currentURLEncoded = '\x252Fportale\x252Fpst-dati-lidar';
+	// ]]>
+</script>
+
+<script data-senna-track="temporary" type="text/javascript">window.__CONFIG__= {basePath: '',combine: true, defaultURLParams: null, explainResolutions: false, exposeGlobal: false, logLevel: 'warn', moduleType: 'module', namespace:'Liferay', reportMismatchedAnonymousModules: 'warn', resolvePath: '/portale/o/js_resolve_modules/317150c9-540b-4b85-aa04-c09c58202adc', url: '/portale/combo/?browserId=other&minifierType=js&languageId=it_IT&t=1797029492659&', waitTimeout: 60000};</script><script data-senna-track="permanent" src="/portale/o/frontend-js-loader-modules-extender/loader.js?&mac=kuyYLzgmJRuntKLenfFpZdHstco=&browserId=other&languageId=it_IT&minifierType=js" type="text/javascript"></script><script data-senna-track="permanent" src="/portale/combo?browserId=other&minifierType=js&languageId=it_IT&t=1797029492659&/portale/o/frontend-js-aui-web/aui/aui/aui-min.js&/portale/o/frontend-js-aui-web/liferay/modules.js&/portale/o/frontend-js-aui-web/liferay/aui_sandbox.js&/portale/o/frontend-js-aui-web/aui/attribute-base/attribute-base-min.js&/portale/o/frontend-js-aui-web/aui/attribute-complex/attribute-complex-min.js&/portale/o/frontend-js-aui-web/aui/attribute-core/attribute-core-min.js&/portale/o/frontend-js-aui-web/aui/attribute-observable/attribute-observable-min.js&/portale/o/frontend-js-aui-web/aui/attribute-extras/attribute-extras-min.js&/portale/o/frontend-js-aui-web/aui/event-custom-base/event-custom-base-min.js&/portale/o/frontend-js-aui-web/aui/event-custom-complex/event-custom-complex-min.js&/portale/o/frontend-js-aui-web/aui/oop/oop-min.js&/portale/o/frontend-js-aui-web/aui/aui-base-lang/aui-base-lang-min.js&/portale/o/frontend-js-aui-web/liferay/dependency.js&/portale/o/frontend-js-aui-web/liferay/util.js&/portale/o/oauth2-provider-web/js/liferay.js&/portale/o/frontend-js-web/liferay/dom_task_runner.js&/portale/o/frontend-js-web/liferay/events.js&/portale/o/frontend-js-web/liferay/lazy_load.js&/portale/o/frontend-js-web/liferay/liferay.js&/portale/o/frontend-js-web/liferay/global.bundle.js&/portale/o/frontend-js-web/liferay/portlet.js&/portale/o/frontend-js-web/liferay/workflow.js" type="text/javascript"></script>
+<script data-senna-track="temporary" type="text/javascript">window.Liferay = Liferay || {}; window.Liferay.OAuth2 = {getAuthorizeURL: function() {return 'https://gn.mase.gov.it/portale/o/oauth2/authorize';}, getBuiltInRedirectURL: function() {return 'https://gn.mase.gov.it/portale/o/oauth2/redirect';}, getIntrospectURL: function() { return 'https://gn.mase.gov.it/portale/o/oauth2/introspect';}, getTokenURL: function() {return 'https://gn.mase.gov.it/portale/o/oauth2/token';}, getUserAgentApplication: function(externalReferenceCode) {return Liferay.OAuth2._userAgentApplications[externalReferenceCode];}, _userAgentApplications: {}}</script><script data-senna-track="temporary" type="text/javascript">try {var MODULE_MAIN='staging-taglib@7.0.45/index';var MODULE_PATH='/portale/o/staging-taglib';AUI().applyConfig({groups:{stagingTaglib:{base:MODULE_PATH+"/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"liferay-export-import-management-bar-button":{path:"export_import_entity_management_bar_button/js/main.js",requires:["aui-component","liferay-search-container","liferay-search-container-select"]}},root:MODULE_PATH+"/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='product-navigation-taglib@6.0.53/index';var MODULE_PATH='/portale/o/product-navigation-taglib';AUI().applyConfig({groups:{controlmenu:{base:MODULE_PATH+"/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"liferay-product-navigation-control-menu":{path:"control_menu/js/product_navigation_control_menu.js",requires:["aui-node","event-touch"]}},root:MODULE_PATH+"/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='staging-processes-web@5.0.48/index';var MODULE_PATH='/portale/o/staging-processes-web';AUI().applyConfig({groups:{stagingprocessesweb:{base:MODULE_PATH+"/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"liferay-staging-processes-export-import":{path:"js/main.js",requires:["aui-datatype","aui-dialog-iframe-deprecated","aui-modal","aui-parse-content","aui-toggler","liferay-portlet-base","liferay-util-window"]}},root:MODULE_PATH+"/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='journal-web@5.0.150/index';var MODULE_PATH='/portale/o/journal-web';AUI().applyConfig({groups:{journal:{base:MODULE_PATH+"/js/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"liferay-journal-navigation":{path:"navigation.js",requires:["aui-component","liferay-portlet-base","liferay-search-container"]},"liferay-portlet-journal":{path:"main.js",requires:["aui-base","liferay-portlet-base","liferay-util-window"]}},root:MODULE_PATH+"/js/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='exportimport-web@5.0.75/index';var MODULE_PATH='/portale/o/exportimport-web';AUI().applyConfig({groups:{exportimportweb:{base:MODULE_PATH+"/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"liferay-export-import-export-import":{path:"js/main.js",requires:["aui-datatype","aui-dialog-iframe-deprecated","aui-modal","aui-parse-content","aui-toggler","liferay-portlet-base","liferay-util-window"]}},root:MODULE_PATH+"/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='portal-search-web@6.0.113/index';var MODULE_PATH='/portale/o/portal-search-web';AUI().applyConfig({groups:{search:{base:MODULE_PATH+"/js/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"liferay-search-bar":{path:"search_bar.js",requires:[]},"liferay-search-custom-filter":{path:"custom_filter.js",requires:[]},"liferay-search-facet-util":{path:"facet_util.js",requires:[]},"liferay-search-modified-facet":{path:"modified_facet.js",requires:["aui-form-validator","liferay-search-facet-util"]},"liferay-search-modified-facet-configuration":{path:"modified_facet_configuration.js",requires:["aui-node"]},"liferay-search-sort-configuration":{path:"sort_configuration.js",requires:["aui-node"]},"liferay-search-sort-util":{path:"sort_util.js",requires:[]}},root:MODULE_PATH+"/js/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='@liferay/frontend-taglib@12.3.4/index';var MODULE_PATH='/portale/o/frontend-taglib';AUI().applyConfig({groups:{"frontend-taglib":{base:MODULE_PATH+"/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"liferay-management-bar":{path:"management_bar/js/management_bar.js",requires:["aui-component","liferay-portlet-base"]},"liferay-sidebar-panel":{path:"sidebar_panel/js/sidebar_panel.js",requires:["aui-base","aui-debounce","aui-parse-content","liferay-portlet-base"]}},root:MODULE_PATH+"/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='@liferay/frontend-js-state-web@1.0.17/index';var MODULE_PATH='/portale/o/frontend-js-state-web';AUI().applyConfig({groups:{state:{mainModule:MODULE_MAIN}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='@liferay/frontend-js-react-web@5.0.30/index';var MODULE_PATH='/portale/o/frontend-js-react-web';AUI().applyConfig({groups:{react:{mainModule:MODULE_MAIN}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='frontend-js-components-web@2.0.52/index';var MODULE_PATH='/portale/o/frontend-js-components-web';AUI().applyConfig({groups:{components:{mainModule:MODULE_MAIN}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='frontend-editor-alloyeditor-web@5.0.41/index';var MODULE_PATH='/portale/o/frontend-editor-alloyeditor-web';AUI().applyConfig({groups:{alloyeditor:{base:MODULE_PATH+"/js/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"liferay-alloy-editor":{path:"alloyeditor.js",requires:["aui-component","liferay-portlet-base","timers"]},"liferay-alloy-editor-source":{path:"alloyeditor_source.js",requires:["aui-debounce","liferay-fullscreen-source-editor","liferay-source-editor","plugin"]}},root:MODULE_PATH+"/js/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='contacts-web@5.0.51/index';var MODULE_PATH='/portale/o/contacts-web';AUI().applyConfig({groups:{contactscenter:{base:MODULE_PATH+"/js/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"liferay-contacts-center":{path:"main.js",requires:["aui-io-plugin-deprecated","aui-toolbar","autocomplete-base","datasource-io","json-parse","liferay-portlet-base","liferay-util-window"]}},root:MODULE_PATH+"/js/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='portal-workflow-task-web@5.0.61/index';var MODULE_PATH='/portale/o/portal-workflow-task-web';AUI().applyConfig({groups:{workflowtasks:{base:MODULE_PATH+"/js/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"liferay-workflow-tasks":{path:"main.js",requires:["liferay-util-window"]}},root:MODULE_PATH+"/js/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='portal-workflow-kaleo-designer-web@5.0.114/index';var MODULE_PATH='/portale/o/portal-workflow-kaleo-designer-web';AUI().applyConfig({groups:{"kaleo-designer":{base:MODULE_PATH+"/designer/js/legacy/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"liferay-kaleo-designer-autocomplete-util":{path:"autocomplete_util.js",requires:["autocomplete","autocomplete-highlighters"]},"liferay-kaleo-designer-definition-diagram-controller":{path:"definition_diagram_controller.js",requires:["liferay-kaleo-designer-field-normalizer","liferay-kaleo-designer-utils"]},"liferay-kaleo-designer-dialogs":{path:"dialogs.js",requires:["liferay-util-window"]},"liferay-kaleo-designer-editors":{path:"editors.js",requires:["aui-ace-editor","aui-ace-editor-mode-xml","aui-base","aui-datatype","aui-node","liferay-kaleo-designer-autocomplete-util","liferay-kaleo-designer-utils"]},"liferay-kaleo-designer-field-normalizer":{path:"field_normalizer.js",requires:["liferay-kaleo-designer-remote-services"]},"liferay-kaleo-designer-nodes":{path:"nodes.js",requires:["aui-datatable","aui-datatype","aui-diagram-builder","liferay-kaleo-designer-editors","liferay-kaleo-designer-utils"]},"liferay-kaleo-designer-remote-services":{path:"remote_services.js",requires:["aui-io","liferay-portlet-url"]},"liferay-kaleo-designer-templates":{path:"templates.js",requires:["aui-tpl-snippets-deprecated"]},"liferay-kaleo-designer-utils":{path:"utils.js",requires:[]},"liferay-kaleo-designer-xml-definition":{path:"xml_definition.js",requires:["aui-base","aui-component","dataschema-xml","datatype-xml"]},"liferay-kaleo-designer-xml-definition-serializer":{path:"xml_definition_serializer.js",requires:["escape","liferay-kaleo-designer-xml-util"]},"liferay-kaleo-designer-xml-util":{path:"xml_util.js",requires:["aui-base"]},"liferay-portlet-kaleo-designer":{path:"main.js",requires:["aui-ace-editor","aui-ace-editor-mode-xml","aui-tpl-snippets-deprecated","dataschema-xml","datasource","datatype-xml","event-valuechange","io-form","liferay-kaleo-designer-autocomplete-util","liferay-kaleo-designer-editors","liferay-kaleo-designer-nodes","liferay-kaleo-designer-remote-services","liferay-kaleo-designer-utils","liferay-kaleo-designer-xml-util","liferay-util-window"]}},root:MODULE_PATH+"/designer/js/legacy/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='dynamic-data-mapping-web@5.0.92/index';var MODULE_PATH='/portale/o/dynamic-data-mapping-web';!function(){const a=Liferay.AUI;AUI().applyConfig({groups:{ddm:{base:MODULE_PATH+"/js/",combine:Liferay.AUI.getCombine(),filter:a.getFilterConfig(),modules:{"liferay-ddm-form":{path:"ddm_form.js",requires:["aui-base","aui-datatable","aui-datatype","aui-image-viewer","aui-parse-content","aui-set","aui-sortable-list","json","liferay-form","liferay-map-base","liferay-translation-manager","liferay-util-window"]},"liferay-portlet-dynamic-data-mapping":{condition:{trigger:"liferay-document-library"},path:"main.js",requires:["arraysort","aui-form-builder-deprecated","aui-form-validator","aui-map","aui-text-unicode","json","liferay-menu","liferay-translation-manager","liferay-util-window","text"]},"liferay-portlet-dynamic-data-mapping-custom-fields":{condition:{trigger:"liferay-document-library"},path:"custom_fields.js",requires:["liferay-portlet-dynamic-data-mapping"]}},root:MODULE_PATH+"/js/"}}})}();
+} catch(error) {console.error(error);}try {var MODULE_MAIN='calendar-web@5.0.77/index';var MODULE_PATH='/portale/o/calendar-web';AUI().applyConfig({groups:{calendar:{base:MODULE_PATH+"/js/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"liferay-calendar-a11y":{path:"calendar_a11y.js",requires:["calendar"]},"liferay-calendar-container":{path:"calendar_container.js",requires:["aui-alert","aui-base","aui-component","liferay-portlet-base"]},"liferay-calendar-date-picker-sanitizer":{path:"date_picker_sanitizer.js",requires:["aui-base"]},"liferay-calendar-interval-selector":{path:"interval_selector.js",requires:["aui-base","liferay-portlet-base"]},"liferay-calendar-interval-selector-scheduler-event-link":{path:"interval_selector_scheduler_event_link.js",requires:["aui-base","liferay-portlet-base"]},"liferay-calendar-list":{path:"calendar_list.js",requires:["aui-template-deprecated","liferay-scheduler"]},"liferay-calendar-message-util":{path:"message_util.js",requires:["liferay-util-window"]},"liferay-calendar-recurrence-converter":{path:"recurrence_converter.js",requires:[]},"liferay-calendar-recurrence-dialog":{path:"recurrence.js",requires:["aui-base","liferay-calendar-recurrence-util"]},"liferay-calendar-recurrence-util":{path:"recurrence_util.js",requires:["aui-base","liferay-util-window"]},"liferay-calendar-reminders":{path:"calendar_reminders.js",requires:["aui-base"]},"liferay-calendar-remote-services":{path:"remote_services.js",requires:["aui-base","aui-component","liferay-calendar-util","liferay-portlet-base"]},"liferay-calendar-session-listener":{path:"session_listener.js",requires:["aui-base","liferay-scheduler"]},"liferay-calendar-simple-color-picker":{path:"simple_color_picker.js",requires:["aui-base","aui-template-deprecated"]},"liferay-calendar-simple-menu":{path:"simple_menu.js",requires:["aui-base","aui-template-deprecated","event-outside","event-touch","widget-modality","widget-position","widget-position-align","widget-position-constrain","widget-stack","widget-stdmod"]},"liferay-calendar-util":{path:"calendar_util.js",requires:["aui-datatype","aui-io","aui-scheduler","aui-toolbar","autocomplete","autocomplete-highlighters"]},"liferay-scheduler":{path:"scheduler.js",requires:["async-queue","aui-datatype","aui-scheduler","dd-plugin","liferay-calendar-a11y","liferay-calendar-message-util","liferay-calendar-recurrence-converter","liferay-calendar-recurrence-util","liferay-calendar-util","liferay-scheduler-event-recorder","liferay-scheduler-models","promise","resize-plugin"]},"liferay-scheduler-event-recorder":{path:"scheduler_event_recorder.js",requires:["dd-plugin","liferay-calendar-util","resize-plugin"]},"liferay-scheduler-models":{path:"scheduler_models.js",requires:["aui-datatype","dd-plugin","liferay-calendar-util"]}},root:MODULE_PATH+"/js/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='commerce-product-content-web@4.0.101/index';var MODULE_PATH='/portale/o/commerce-product-content-web';AUI().applyConfig({groups:{productcontent:{base:MODULE_PATH+"/js/",combine:Liferay.AUI.getCombine(),modules:{"liferay-commerce-product-content":{path:"product_content.js",requires:["aui-base","aui-io-request","aui-parse-content","liferay-portlet-base","liferay-portlet-url"]}},root:MODULE_PATH+"/js/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='commerce-frontend-impl@4.0.48/index';var MODULE_PATH='/portale/o/commerce-frontend-impl';AUI().applyConfig({groups:{commercefrontend:{base:MODULE_PATH+"/js/",combine:Liferay.AUI.getCombine(),modules:{"liferay-commerce-frontend-management-bar-state":{condition:{trigger:"liferay-management-bar"},path:"management_bar_state.js",requires:["liferay-management-bar"]}},root:MODULE_PATH+"/js/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='item-selector-taglib@5.3.13/index.es';var MODULE_PATH='/portale/o/item-selector-taglib';AUI().applyConfig({groups:{"item-selector-taglib":{base:MODULE_PATH+"/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"liferay-image-selector":{path:"image_selector/js/image_selector.js",requires:["aui-base","liferay-item-selector-dialog","liferay-portlet-base","uploader"]}},root:MODULE_PATH+"/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='invitation-invite-members-web@5.0.28/index';var MODULE_PATH='/portale/o/invitation-invite-members-web';AUI().applyConfig({groups:{"invite-members":{base:MODULE_PATH+"/invite_members/js/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"liferay-portlet-invite-members":{path:"main.js",requires:["aui-base","autocomplete-base","datasource-io","datatype-number","liferay-portlet-base","liferay-util-window","node-core"]}},root:MODULE_PATH+"/invite_members/js/"}}});
+} catch(error) {console.error(error);}try {var MODULE_MAIN='@liferay/document-library-web@6.0.162/document_library/js/index';var MODULE_PATH='/portale/o/document-library-web';AUI().applyConfig({groups:{dl:{base:MODULE_PATH+"/document_library/js/legacy/",combine:Liferay.AUI.getCombine(),filter:Liferay.AUI.getFilterConfig(),modules:{"document-library-upload-component":{path:"DocumentLibraryUpload.js",requires:["aui-component","aui-data-set-deprecated","aui-overlay-manager-deprecated","aui-overlay-mask-deprecated","aui-parse-content","aui-progressbar","aui-template-deprecated","liferay-search-container","querystring-parse-simple","uploader"]}},root:MODULE_PATH+"/document_library/js/legacy/"}}});
+} catch(error) {console.error(error);}</script>
+
+
+<script data-senna-track="temporary" type="text/javascript">
+	// <![CDATA[
+		
+			
+				
+		
+
+		
+
+		
+	// ]]>
+</script>
+
+
+
+
+
+	
+		
+
+			
+
+			
+		
+		
+
+
+
+	
+		
+
+			
+
+			
+		
+		
+
+
+
+	
+		
+
+			
+
+			
+				<!-- Matomo -->
+<script data-senna-track="permanent" type="text/javascript" id="matomoAnalytics">
+  // Matomo original script
+  var _paq = window._paq || [];
+  /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+  _paq.push(["setCookieDomain", "*.gn.mase.gov.it"]);
+  _paq.push(["setDomains", ["*.gn.mase.gov.it"]]);
+  _paq.push(['trackPageView']);
+  _paq.push(['enableLinkTracking']);
+  (function() {
+    var u = 'https://aaws-aanalytics.sogei.it/piwik/';
+    _paq.push(['setTrackerUrl', u + 'matomo.php']);
+    _paq.push(['setSiteId', '74']);
+    var d = document,
+      g = d.createElement('script'),
+      s = d.getElementsByTagName('script')[0];
+    g.type = 'text/javascript';
+    g.async = true;
+    g.defer = true;
+    g.src = u + 'matomo.js';
+    s.parentNode.insertBefore(g, s);
+  })();
+
+  // Liferay SPA Matomo interaction
+  Liferay.on('beforeNavigate', function() {
+    var referrerURL = String(window.location);
+
+    var navigationErrorEvent = Liferay.once('navigationError', function(event) {
+      endNavigateEvent.detach();
+    });
+
+    var endNavigateEvent = Liferay.once('endNavigate', function(event) {
+      navigationErrorEvent.detach();
+    //console.log("customURL:" + event.path);
+      _paq.push(["setCookieDomain", "*.gn.mase.gov.it"]);
+      _paq.push(["setDomains", ["*.gn.mase.gov.it"]]);
+       _paq.push(['setCustomUrl', event.path]);
+     // _paq.push(['setDownloadExtensions', ".pdf/"]);
+    //  _paq.push(['setDownloadClasses', "download"]);
+     // _paq.push(['setDocumentTitle', document.title]);
+
+      _paq.push(['deleteCustomVariables', 'page']);
+      _paq.push(['setPagePerformanceTiming', 0]);
+
+      // Da attivare se si vuole che Matomo utilizzi il tracking per i media
+      // in pagina: https://matomo.org/docs/media-analytics/
+      /* _paq.push(['MediaAnalytics::scanForMedia']); */
+
+      // Da attivare se si vuole che Matomo utilizzi il tracking per i form
+      // in pagina: https://matomo.org/docs/form-analytics/
+      /* _paq.push(['FormAnalytics::scanForForms']); */
+
+      // Da attivare se si vuole che Matomo utilizzi il content tracking nella
+      // pagina: https://matomo.org/docs/content-tracking/
+       _paq.push(['trackContentImpressionsWithinNode']); 
+
+      // Da attivare per effettuare tracking dei link verso l'esterno e dei
+      // link di download
+      _paq.push(['enableLinkTracking']);
+
+      _paq.push(['trackPageView']);
+    });
+  });
+</script>
+<!-- End Matomo Code -->
+			
+		
+	
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<link class="lfr-css-file" data-senna-track="temporary" href="https://gn.mase.gov.it/portale/o/geoportale-theme/css/main.css?browserId=other&amp;themeId=geoportaletheme_WAR_geoportaletheme&amp;minifierType=css&amp;languageId=it_IT&amp;t=1797029684000" id="liferayThemeCSS" rel="stylesheet" type="text/css" />
+
+
+
+
+
+
+
+
+	<style data-senna-track="temporary" type="text/css">
+
+		
+
+			
+
+		
+
+			
+
+		
+
+			
+
+		
+
+			
+
+		
+
+			
+
+		
+
+			
+
+		
+
+			
+
+		
+
+			
+
+		
+
+			
+
+		
+
+			
+
+		
+
+			
+
+		
+
+			
+
+		
+
+			
+
+		
+
+			
+
+		
+
+			
+
+		
+
+	</style>
+
+
+<script data-senna-track="temporary">var Liferay = window.Liferay || {}; Liferay.CommerceContext = {"commerceAccountGroupIds":[],"accountEntryAllowedTypes":["person"],"commerceChannelId":"0","currency":{"currencyId":"30264","currencyCode":"USD"},"commerceSiteType":0};</script><link href="/portale/o/commerce-frontend-js/styles/main.css" rel="stylesheet" type="text/css" />
+<style data-senna-track="temporary" type="text/css">
+</style>
+<link data-senna-track="temporary" href="/portale/o/layout-common-styles/main.css?plid=191&segmentsExperienceId=71023&t=1706173674895" rel="stylesheet" type="text/css"><script>
+Liferay.Loader.require(
+'frontend-js-spa-web@5.0.40/init',
+function(frontendJsSpaWebInit) {
+try {
+(function() {
+frontendJsSpaWebInit.default({"navigationExceptionSelectors":":not([target=\"_blank\"]):not([data-senna-off]):not([data-resource-href]):not([data-cke-saved-href]):not([data-cke-saved-href])","cacheExpirationTime":-1,"clearScreensCache":false,"portletsBlacklist":["com_liferay_nested_portlets_web_portlet_NestedPortletsPortlet","com_liferay_site_navigation_directory_web_portlet_SitesDirectoryPortlet","com_liferay_questions_web_internal_portlet_QuestionsPortlet","com_liferay_account_admin_web_internal_portlet_AccountUsersRegistrationPortlet","com_liferay_portal_language_override_web_internal_portlet_PLOPortlet","com_liferay_login_web_portlet_LoginPortlet","com_liferay_login_web_portlet_FastLoginPortlet"],"excludedTargetPortlets":["com_liferay_users_admin_web_portlet_UsersAdminPortlet","com_liferay_server_admin_web_portlet_ServerAdminPortlet"],"validStatusCodes":[221,490,494,499,491,492,493,495,220],"debugEnabled":false,"loginRedirect":"","excludedPaths":["/portale/c/document_library","/portale/documents","/portale/image"],"userNotification":{"message":"Sembra che la richiesta stia impiegando più del previsto.","title":"Oops","timeout":30000},"requestTimeout":0})
+})();
+} catch (err) {
+	console.error(err);
+}
+});
+
+</script><script>
+Liferay.Loader.require(
+'@liferay/frontend-js-state-web@1.0.17',
+function(FrontendJsState) {
+try {
+} catch (err) {
+	console.error(err);
+}
+});
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script data-senna-track="temporary" type="text/javascript">
+	if (window.Analytics) {
+		window._com_liferay_document_library_analytics_isViewFileEntry = false;
+	}
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script type="text/javascript">
+Liferay.on(
+	'ddmFieldBlur', function(event) {
+		if (window.Analytics) {
+			Analytics.send(
+				'fieldBlurred',
+				'Form',
+				{
+					fieldName: event.fieldName,
+					focusDuration: event.focusDuration,
+					formId: event.formId,
+					formPageTitle: event.formPageTitle,
+					page: event.page,
+					title: event.title
+				}
+			);
+		}
+	}
+);
+
+Liferay.on(
+	'ddmFieldFocus', function(event) {
+		if (window.Analytics) {
+			Analytics.send(
+				'fieldFocused',
+				'Form',
+				{
+					fieldName: event.fieldName,
+					formId: event.formId,
+					formPageTitle: event.formPageTitle,
+					page: event.page,
+					title:event.title
+				}
+			);
+		}
+	}
+);
+
+Liferay.on(
+	'ddmFormPageShow', function(event) {
+		if (window.Analytics) {
+			Analytics.send(
+				'pageViewed',
+				'Form',
+				{
+					formId: event.formId,
+					formPageTitle: event.formPageTitle,
+					page: event.page,
+					title: event.title
+				}
+			);
+		}
+	}
+);
+
+Liferay.on(
+	'ddmFormSubmit', function(event) {
+		if (window.Analytics) {
+			Analytics.send(
+				'formSubmitted',
+				'Form',
+				{
+					formId: event.formId,
+					title: event.title
+				}
+			);
+		}
+	}
+);
+
+Liferay.on(
+	'ddmFormView', function(event) {
+		if (window.Analytics) {
+			Analytics.send(
+				'formViewed',
+				'Form',
+				{
+					formId: event.formId,
+					title: event.title
+				}
+			);
+		}
+	}
+);
+
+</script><script>
+
+</script>
+
+	
+
+	<script src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/vendor/bootstrap.bundle.min.js"></script>
+	<script defer="defer" src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/bundle.js"></script>
+	<script defer="defer" src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/splide.js"></script>
+	<script defer="defer" src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/md5.js"></script>
+
+	<link rel="stylesheet" href="https://gn.mase.gov.it/portale/o/geoportale-theme/css/map.css">
+	<link rel="stylesheet" href="https://gn.mase.gov.it/portale/o/geoportale-theme/css/mappaLeaflet/leaflet.css">
+    <link rel="stylesheet" href="https://gn.mase.gov.it/portale/o/geoportale-theme/css/mappaLeaflet/qgis2web.css">
+	
+	<!-- import mappa pgra -->
+	<link rel="stylesheet" href="https://gn.mase.gov.it/portale/o/geoportale-theme/css/mappaPgra/leaflet.css">
+    <link rel="stylesheet" href="https://gn.mase.gov.it/portale/o/geoportale-theme/css/mappaPgra/qgis2web.css">
+	<script src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/mappaPgra/qgis2web_expressions.js"></script>
+	<script src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/mappaPgra/leaflet.js"></script>
+	<script src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/mappaPgra/leaflet.rotatedMarker.js"></script>
+	<script src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/mappaPgra/leaflet.pattern.js"></script>
+	<script src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/mappaPgra/leaflet-hash.js"></script>
+	<script src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/mappaPgra/Autolinker.min.js"></script>
+	<script src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/mappaPgra/rbush.min.js"></script>
+	<script src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/mappaPgra/labelgun.min.js"></script>
+	<script src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/mappaPgra/labels.js"></script>
+	<script src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/mappaPgra/UOMUoM_RBD_2018_0.js"></script>
+	<script src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/mappaPgra/UOMCENTROIDI_OLD_1.js"></script>
+
+</head>
+	
+
+<body class="other controls-visible  yui3-skin-sam signed-out public-page site">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	<nav aria-label="Collegamenti Veloci" class="bg-dark cadmin quick-access-nav text-center text-white" id="lnpn_quickAccessNav">
+		
+			
+				<a class="d-block p-2 sr-only sr-only-focusable text-reset" href="#main">
+		Skip to Main Content
+	</a>
+			
+			
+	</nav>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="d-flex flex-column min-vh-100">
+	<div class="d-flex flex-column flex-fill position-relative" id="wrapper">
+	<header aria-label="Funzioni di servizio">
+      <div class="header-top-dark">
+        <div class="container-xxl py-2">
+          <div class="row gx-variable align-items-center">
+            <div class="col d-none d-md-block">
+            <a target="_blank" title="Vai a Ministero dell’Ambiente e della Sicurezza Energetica" aria-label="Vai a Ministero dell’Ambiente e della Sicurezza Energetica" class="link-white fw-semibold d-flex align-items-center" href="https://www.mase.gov.it/">
+			<img class="logo-top me-2" src="https://gn.mase.gov.it/portale/o/geoportale-theme/images/assets/mase.png" alt=""/>
+			Ministero dell’Ambiente e della Sicurezza Energetica
+			<i class="ml-2 bi bi-box-arrow-up-right"></i>
+			</a>
+			</div>
+            <div class="col col-md-auto text-end">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+	<div class="portlet-boundary portlet-boundary_com_liferay_site_navigation_language_web_portlet_SiteNavigationLanguagePortlet_  portlet-static portlet-static-end decorate portlet-language " id="p_p_id_com_liferay_site_navigation_language_web_portlet_SiteNavigationLanguagePortlet_">
+		<span id="p_com_liferay_site_navigation_language_web_portlet_SiteNavigationLanguagePortlet"></span>
+
+
+
+
+	
+
+	
+		
+			
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+		
+<section class="portlet" id="portlet_com_liferay_site_navigation_language_web_portlet_SiteNavigationLanguagePortlet">
+
+
+	<div class="portlet-content">
+
+		<div class="autofit-float autofit-row portlet-header">
+
+			<div class="autofit-col autofit-col-end">
+				<div class="autofit-section">
+				</div>
+			</div>
+		</div>
+
+		
+			<div class=" portlet-content-container">
+				
+
+
+	<div class="portlet-body">
+
+
+
+	
+		
+			
+				
+					
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+	
+
+
+
+
+
+
+
+
+	
+
+				
+
+				
+					
+						
+
+
+	
+
+		
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+		<ul class="list-unstyled ul-lang d-flex align-items-center mb-2 justify-content-end">
+			<li class="pe-3 me-3 lineaLingua"><a title="Italiano" aria-label="Italiano" class="font-weight-bold  text-white active" href="" lang="it">ITA<span class="visually-hidden">: italiano</span></a></li>
+	
+			<li><a title="English" aria-label="English" class="text-white" href="/portale/c/portal/update_language?p_l_id=191&redirect=%2Fportale%2Fpst-dati-lidar&languageId=en_US" lang="en">ENG<span class="visually-hidden">: english</span></a></li>
+	</ul>
+
+
+
+	
+	
+					
+				
+			
+		
+	
+	
+
+
+	</div>
+
+			</div>
+		
+	</div>
+</section>
+	
+
+		
+		
+
+
+
+
+
+
+
+	</div>
+
+
+
+
+
+
+            </div>
+            <div class="col col-md-auto text-end">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="header-dark">
+        <div class="container-xxl py-3 py-md-4">
+          <div class="row gx-variable align-items-center">
+            <div class="col-auto d-block d-md-none">
+              <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false"><span class="visually-hidden">Apri menu principale</span><i class="bi bi-list bi-2x"></i></button>
+            </div>
+			
+			<a title="Vai alla pagina Home" aria-label="Vai alla pagina Home"  class="text-white logo-link col-auto d-flex align-items-center col-lg-9 text-decoration-none" href="/portale">
+				<img class="logo" src="https://gn.mase.gov.it/portale/o/geoportale-theme/images/assets/repubblica-italiana.svg" alt="">
+				<h1 class="ms-3">Geoportale Nazionale</h1>
+			</a>
+			
+            <!--<div class="col-auto"><a href="/portale"><img class="logo" src="https://gn.mase.gov.it/portale/o/geoportale-theme/images/assets/repubblica-italiana.svg" alt="Repubblica Italiana"></a></div>
+            <div class="col">
+             <h1><a class="text-white text-decoration-none" href="/portale">Geoportale Nazionale</a></h1>
+            </div>-->
+			
+			
+            <div class="col-auto col-lg-3 d-none d-md-block text-end geo-pop-search-button">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+	<div class="portlet-boundary portlet-boundary_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_  portlet-static portlet-static-end decorate portlet-search-bar " id="p_p_id_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_">
+		<span id="p_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet"></span>
+
+
+
+
+	
+
+	
+		
+			
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+		
+<section class="portlet" id="portlet_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet">
+
+
+	<div class="portlet-content">
+
+		<div class="autofit-float autofit-row portlet-header">
+
+			<div class="autofit-col autofit-col-end">
+				<div class="autofit-section">
+				</div>
+			</div>
+		</div>
+
+		
+			<div class=" portlet-content-container">
+				
+
+
+	<div class="portlet-body">
+
+
+
+	
+		
+			
+				
+					
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+	
+
+
+
+
+
+
+
+
+	
+
+				
+
+				
+					
+						
+
+
+	
+
+		
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+	
+		
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<form action="https://gn.mase.gov.it/portale/ricerca" class="form  " data-fm-namespace="_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_" id="_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_fm" method="get" name="_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_fm" >
+	
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+		
+
+		
+			
+				<input  class="field form-control"  id="_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_formDate"    name="_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_formDate"     type="hidden" value="1797377332474"   />
+			
+		
+
+		
+	
+
+
+
+
+
+
+
+
+
+			
+
+			
+
+			
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+				
+					
+					
+						<div class="search-bar">
+							
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+		
+
+		
+			
+				<input  class="field search-bar-empty-search-input form-control"  id="_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_emptySearchEnabled"    name="_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_emptySearchEnabled"     type="hidden" value="false"   />
+			
+		
+
+		
+	
+
+
+
+
+
+
+
+
+
+
+							<div class="input-group search-bar-simple">
+								
+									
+									
+										<div class="input-group-item search-bar-keywords-input-wrapper">
+											<input aria-label="Ricerca" autocomplete="off" class="form-control input-group-inset input-group-inset-after search-bar-keywords-input" data-qa-id="searchInput" id="dkrk___r" name="r" placeholder="ricerca..." title="Ricerca" type="text" value="" />
+
+											
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+		
+
+		
+			
+				<input  class="field form-control"  id="_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_scope"    name="_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_scope"     type="hidden" value=""   />
+			
+		
+
+		
+	
+
+
+
+
+
+
+
+
+
+
+											<div class="input-group-inset-item input-group-inset-item-after">
+												<button class="btn btn-monospaced btn-unstyled" type="submit" aria-label="Ricerca" ><span class="inline-item"><svg class="lexicon-icon lexicon-icon-search" role="presentation" viewBox="0 0 512 512"><use xlink:href="https://gn.mase.gov.it/portale/o/geoportale-theme/images/clay/icons.svg#search" /></svg></span></button>
+											</div>
+										</div>
+									
+								
+							</div>
+						</div>
+					
+				
+			
+		
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+	
+</form>
+
+
+
+<script>
+AUI().use(
+  'liferay-form',
+function(A) {
+(function() {
+var $ = AUI.$;var _ = AUI._;
+	Liferay.Form.register(
+		{
+			id: '_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_fm'
+
+			
+				, fieldRules: [
+
+					
+
+				]
+			
+
+			
+
+			, validateOnBlur: true
+		}
+	);
+
+	var onDestroyPortlet = function(event) {
+		if (event.portletId === 'com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet') {
+			delete Liferay.Form._INSTANCES['_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_fm'];
+		}
+	};
+
+	Liferay.on('destroyPortlet', onDestroyPortlet);
+
+	
+
+	Liferay.fire(
+		'_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_formReady',
+		{
+			formName: '_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_fm'
+		}
+	);
+})();
+});
+
+</script>
+
+		<script>
+AUI().use(
+  'liferay-search-bar',
+  'aui-base',
+function(A) {
+(function() {
+var $ = AUI.$;var _ = AUI._;
+			if (!A.one('#_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_reactSearchBar')) {
+				new Liferay.Search.SearchBar(A.one('#_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_fm'));
+			}
+		
+})();
+});
+
+</script>
+	
+
+
+	
+	
+					
+				
+			
+		
+	
+	
+
+
+	</div>
+
+			</div>
+		
+	</div>
+</section>
+	
+
+		
+		
+
+
+
+
+
+
+
+	</div>
+
+
+
+
+
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <nav class="geo-menu navbar navbar-expand-md navbar-dark" aria-label="Menu principale">
+		<div class="container-xxl">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+	<div class="portlet-boundary portlet-boundary_com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_  portlet-static portlet-static-end decorate portlet-navigation " id="p_p_id_com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_menupublic_">
+		<span id="p_com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_menupublic"></span>
+
+
+
+
+	
+
+	
+		
+			
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+		
+<section class="portlet" id="portlet_com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_menupublic">
+
+
+	<div class="portlet-content">
+
+		<div class="autofit-float autofit-row portlet-header">
+
+			<div class="autofit-col autofit-col-end">
+				<div class="autofit-section">
+				</div>
+			</div>
+		</div>
+
+		
+			<div class=" portlet-content-container">
+				
+
+
+	<div class="portlet-body">
+
+
+
+	
+		
+			
+				
+					
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+	
+
+
+
+
+
+
+
+
+	
+
+				
+
+				
+					
+						
+
+
+	
+
+		
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+		
+
+		
+			
+				<!--Nuovo menu di navigazione Geoportale 2-->
+
+
+
+
+
+
+
+
+
+
+<div class="navbar-collapse collapse" id="navbar-menu">
+        <ul class="navbar-nav me-auto">
+		
+		
+						
+	
+				
+					
+				
+					
+						<li class="nav-item">
+								 <a aria-label="Vai alla pagina Home" title="Vai alla pagina Home" class="nav-link" href="https://gn.mase.gov.it/portale/home">Home</a>
+					
+			
+			
+			</li>			
+						
+	
+				
+					
+				
+					
+						  <li class="nav-item dropdown">
+							<a href="javascript:void(0)" aria-label="Sezione Inspire" title="Sezione Inspire" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" role="button">Inspire</a>
+							<ul class="dropdown-menu">
+											<li><a aria-label="Vai alla pagina Perché Inspire" title="Vai alla pagina Perché Inspire" class="dropdown-item" href="https://gn.mase.gov.it/portale/perche-inspire">Perché Inspire</a></li>
+											<li><a aria-label="Vai alla pagina Mantenimento e implementazione" title="Vai alla pagina Mantenimento e implementazione" class="dropdown-item" href="https://gn.mase.gov.it/portale/mantenimento-e-implementazione">Mantenimento e implementazione</a></li>
+											<li><a aria-label="Vai alla pagina Monitoraggio e reportistica" title="Vai alla pagina Monitoraggio e reportistica" class="dropdown-item" href="https://gn.mase.gov.it/portale/monitoraggio-e-reportistica">Monitoraggio e reportistica</a></li>
+											<li><a aria-label="Vai alla pagina Normativa" title="Vai alla pagina Normativa" class="dropdown-item" href="https://gn.mase.gov.it/portale/normativa">Normativa</a></li>
+							</ul>	
+					
+			
+			
+			</li>			
+						
+	
+				
+					
+				
+					
+						  <li class="nav-item dropdown">
+							<a href="javascript:void(0)" aria-label="Sezione Direttive" title="Sezione Direttive" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" role="button">Direttive</a>
+							<ul class="dropdown-menu">
+											<li><a aria-label="Vai alla pagina Direttiva alluvioni" title="Vai alla pagina Direttiva alluvioni" class="dropdown-item" href="https://gn.mase.gov.it/portale/direttive-alluvioni">Direttiva alluvioni</a></li>
+							</ul>	
+					
+			
+			
+			</li>			
+						
+	
+				
+					
+				
+					
+						  <li class="nav-item dropdown">
+							<a href="javascript:void(0)" aria-label="Sezione Servizi" title="Sezione Servizi" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" role="button">Servizi</a>
+							<ul class="dropdown-menu">
+											<li><a aria-label="Vai alla pagina Panoramica" title="Vai alla pagina Panoramica" class="dropdown-item" href="https://gn.mase.gov.it/portale/panoramica">Panoramica</a></li>
+											<li><a aria-label="Vai alla pagina Distribuzione dati PST" title="Vai alla pagina Distribuzione dati PST" class="dropdown-item" href="https://gn.mase.gov.it/portale/distribuzione-dati-pst">Distribuzione dati PST</a></li>
+											<li><a aria-label="Vai alla pagina Catalogo metadati" title="Vai alla pagina Catalogo metadati" class="dropdown-item" href="https://gn.mase.gov.it/portale/catalogo-metadati">Catalogo metadati</a></li>
+											<li><a aria-label="Vai alla pagina Visualizzatore" title="Vai alla pagina Visualizzatore" class="dropdown-item" href="https://gn.mase.gov.it/portale/visualizzatore">Visualizzatore</a></li>
+											<li><a aria-label="Vai alla pagina Conversione coordinate" title="Vai alla pagina Conversione coordinate" class="dropdown-item" href="https://gn.mase.gov.it/portale/conversione-coordinate">Conversione coordinate</a></li>
+											<li><a aria-label="Vai alla pagina Servizi di rete - OGC" title="Vai alla pagina Servizi di rete - OGC" class="dropdown-item" href="https://gn.mase.gov.it/portale/servizi-di-rete-ogc">Servizi di rete - OGC</a></li>
+											<li><a aria-label="Vai alla pagina Distribuzione software" title="Vai alla pagina Distribuzione software" class="dropdown-item" href="https://gn.mase.gov.it/portale/distribuzione-software">Distribuzione software</a></li>
+							</ul>	
+					
+			
+			
+			</li>			
+						
+	
+				
+					
+				
+					
+						  <li class="nav-item dropdown">
+							<a href="javascript:void(0)" aria-label="Sezione Progetti" title="Sezione Progetti" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" role="button">Progetti</a>
+							<ul class="dropdown-menu">
+											<li><a aria-label="Vai alla pagina Panoramica" title="Vai alla pagina Panoramica" class="dropdown-item" href="https://gn.mase.gov.it/portale/panoramica1">Panoramica</a></li>
+											<li><a aria-label="Vai alla pagina Coste" title="Vai alla pagina Coste" class="dropdown-item" href="https://gn.mase.gov.it/portale/coste">Coste</a></li>
+											<li><a aria-label="Vai alla pagina Geoportale in comune" title="Vai alla pagina Geoportale in comune" class="dropdown-item" href="https://gn.mase.gov.it/portale/geoportale-in-comune">Geoportale in comune</a></li>
+											<li><a aria-label="Vai alla pagina Hermon" title="Vai alla pagina Hermon" class="dropdown-item" href="https://gn.mase.gov.it/portale/hermon">Hermon</a></li>
+											<li><a aria-label="Vai alla pagina Incendi" title="Vai alla pagina Incendi" class="dropdown-item" href="https://gn.mase.gov.it/portale/incendi">Incendi</a></li>
+											<li><a aria-label="Vai alla pagina Natura" title="Vai alla pagina Natura" class="dropdown-item" href="https://gn.mase.gov.it/portale/natura">Natura</a></li>
+											<li><a aria-label="Vai alla pagina Piano Straordinario di Telerilevamento" title="Vai alla pagina Piano Straordinario di Telerilevamento" class="dropdown-item" href="https://gn.mase.gov.it/portale/piano-straordinario-di-telerilevamento">Piano Straordinario di Telerilevamento</a></li>
+											<li><a aria-label="Vai alla pagina Altri progetti" title="Vai alla pagina Altri progetti" class="dropdown-item" href="https://gn.mase.gov.it/portale/altri-progetti">Altri progetti</a></li>
+							</ul>	
+					
+			
+			
+			</li>			
+						
+	
+				
+					
+				
+					
+						  <li class="nav-item dropdown">
+							<a href="javascript:void(0)" aria-label="Sezione Agenda" title="Sezione Agenda" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" role="button">Agenda</a>
+							<ul class="dropdown-menu">
+											<li><a aria-label="Vai alla pagina Eventi" title="Vai alla pagina Eventi" class="dropdown-item" href="https://gn.mase.gov.it/portale/eventi">Eventi</a></li>
+											<li><a aria-label="Vai alla pagina Aggiornamenti" title="Vai alla pagina Aggiornamenti" class="dropdown-item" href="https://gn.mase.gov.it/portale/aggiornamenti-del-sito">Aggiornamenti</a></li>
+											<li><a aria-label="Vai alla pagina Notizie" title="Vai alla pagina Notizie" class="dropdown-item" href="https://gn.mase.gov.it/portale/notizie">Notizie</a></li>
+							</ul>	
+					
+			
+			
+			</li>			
+						
+	
+				
+					
+				
+					
+						<li class="nav-item">
+								 <a aria-label="Vai alla pagina Consulta Nazionale" title="Vai alla pagina Consulta Nazionale" class="nav-link" href="https://gn.mase.gov.it/portale/consulta-nazionale">Consulta Nazionale</a>
+					
+			
+			
+			</li>			
+		</ul>
+</div>
+
+			
+			
+		
+	
+	
+	
+	
+
+
+	
+	
+					
+				
+			
+		
+	
+	
+
+
+	</div>
+
+			</div>
+		
+	</div>
+</section>
+	
+
+		
+		
+
+
+
+
+
+
+
+	</div>
+
+
+
+
+
+
+			
+			
+		  
+      </div>
+	  
+    </nav>
+
+	<div class="navbar-colors d-none d-md-flex"><span class="blue"></span><span class="green"></span><span class="yellow"></span><span class="green-2"></span><span class="red"></span></div>
+		<div id="main">
+	
+		<section id="content">
+			<!--<h2 class="hide-accessible sr-only" role="heading" aria-level="1">PROGETTO PST - DATI LIDAR - Geoportale MASE</h2>-->
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+		
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+	
+	
+		<div class="layout-content portlet-layout" id="main-content" role="main">
+			
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style data-senna-track="temporary" type="text/css">
+.portlet-borderless .portlet-content {padding: 0;}</style>
+
+
+
+
+	
+
+	
+
+	<div class="lfr-layout-structure-item-intestazione lfr-layout-structure-item-02e15d4d-37f5-81b7-2b18-f3111e3c1c19 " style="">
+ <div id="fragment-f8beb859-b996-da07-8af9-a322d353bd9b">
+  <div class="fix-img">
+   <div class="hero">
+    <div><picture data-fileentryid="55690">
+      <source media="(max-width:300px)" srcset="/portale/o/adaptive-media/image/55690/Thumbnail-300x300/telerilevamento.jpg?t=1697621905458">
+      <source media="(max-width:800px) and (min-width:300px)" srcset="/portale/o/adaptive-media/image/55690/Preview-800x0/telerilevamento.jpg?t=1697621905458">
+      <img src="/portale/documents/d/geoportale-mase/telerilevamento?imagePreview=1" alt="Dati Lidar" data-fileentryid="55690">
+     </picture>
+    </div>
+    <div class="page-title page-title-sub text-center mb-4 mb-lg-5">
+     <h1><span class="d-inline-block px-3">PROGETTO PST - DATI LIDAR</span></h1>
+     <p><span class="d-none d-md-inline-block px-3 py-2" id="descrizione"></span></p>
+    </div>
+   </div>
+   <div class="container-xxl py-4 py-lg-4">
+    <div class="row">
+     <div class="col-12">
+      <nav aria-label="Ti trovi in PROGETTO PST - DATI LIDAR">
+       <div class="portlet">
+        <div class="portlet-boundary portlet-boundary_com_liferay_site_navigation_breadcrumb_web_portlet_SiteNavigationBreadcrumbPortlet_  portlet-static portlet-static-end decorate portlet-breadcrumb " id="p_p_id_com_liferay_site_navigation_breadcrumb_web_portlet_SiteNavigationBreadcrumbPortlet_INSTANCE_bobj_"><span id="p_com_liferay_site_navigation_breadcrumb_web_portlet_SiteNavigationBreadcrumbPortlet_INSTANCE_bobj"></span>
+         <section class="portlet" id="portlet_com_liferay_site_navigation_breadcrumb_web_portlet_SiteNavigationBreadcrumbPortlet_INSTANCE_bobj">
+          <div class="portlet-content">
+           <div class="autofit-float autofit-row portlet-header">
+            <div class="autofit-col autofit-col-end">
+             <div class="autofit-section">
+             </div>
+            </div>
+           </div>
+           <div class=" portlet-content-container">
+            <div class="portlet-body">
+             <nav aria-label="Briciole di pane" id="_com_liferay_site_navigation_breadcrumb_web_portlet_SiteNavigationBreadcrumbPortlet_INSTANCE_bobj_breadcrumbs-defaultScreen">
+              <ol class="breadcrumb">
+               <li class="breadcrumb-item"><a title="Vai alla pagina Home" aria-label="Vai alla pagina Home" href="https://gn.mase.gov.it/portale/home">Home</a></li>
+               <li class="breadcrumb-item"><a title="Vai alla pagina Progetti" aria-label="Vai alla pagina Progetti" href="https://gn.mase.gov.it/portale/progetti">Progetti</a></li>
+               <li class="breadcrumb-item"><a title="Vai alla pagina Piano Straordinario di Telerilevamento" aria-label="Vai alla pagina Piano Straordinario di Telerilevamento" href="https://gn.mase.gov.it/portale/piano-straordinario-di-telerilevamento">Piano Straordinario di Telerilevamento</a></li>
+               <li class="breadcrumb-item active">Dati Lidar</li>
+              </ol>
+             </nav>
+            </div>
+           </div>
+          </div>
+         </section>
+        </div>
+       </div>
+      </nav>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <script>(function() {const configuration = {}; const fragmentElement = document.querySelector('#fragment-f8beb859-b996-da07-8af9-a322d353bd9b'); const fragmentEntryLinkNamespace = 'bobj'; const fragmentNamespace = 'bobj'; const layoutMode = 'view';const descrizione = document.querySelector("#descrizione");
+if (!descrizione.textContent)
+	descrizione.classList.remove("d-md-inline-block");
+	
+const heroDiv = document.querySelector('.hero');
+if (heroDiv) {
+const imgTag = heroDiv.querySelector('img');
+if (imgTag) {
+imgTag.setAttribute('alt', '');
+}
+};}());</script>
+</div>
+<div class="lfr-layout-structure-item-fragment-coste lfr-layout-structure-item-80f7a69e-e808-7037-85f3-74468c6847c2 " style="">
+ <div id="fragment-93e085bc-5f17-2846-b614-c0b00a8b8955">
+  <div class="container-xxl">
+   <div class="row"><!----Menu di navigazione laterale-->
+    <div class="col-12 col-lg-3">
+     <div>
+      <div class="lfr-layout-structure-item-com-liferay-site-navigation-menu-web-portlet-sitenavigationmenuportlet lfr-layout-structure-item-782622e0-ddc4-1e7d-ba35-84ee491ef3a3 " style="">
+       <div id="fragment-f422305a-5801-94fd-f819-c43a866a5945">
+        <div class="portlet-boundary portlet-boundary_com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_  portlet-static portlet-static-end decorate portlet-navigation " id="p_p_id_com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_gmcb_"><span id="p_com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_gmcb"></span>
+         <section class="portlet" id="portlet_com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_gmcb">
+          <div class="portlet-content">
+           <div class="autofit-float autofit-row portlet-header">
+            <div class="autofit-col autofit-col-end">
+             <div class="autofit-section">
+             </div>
+            </div>
+           </div>
+           <div class=" portlet-content-container">
+            <div class="portlet-body">
+             <nav class="sidebar sidebar-expand-lg sidebar-light" aria-label="Menu della sezione Progetti">
+              <div class="sidebar-header border-top border-bottom mb-4 mb-lg-0 d-none d-lg-block">
+               <h2 class="h1 sidebar-title">Progetti<span class="visually-hidden"> della sezione Progetti</span></h2> <button class="navbar-toggler collapsed d-block d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-expanded="false"><span class="visually-hidden">Apri menu della sezione Progetti</span><i class="bi bi-list bi-lg"></i></button>
+              </div> <button class="toggler btn btn-outline-primary w-100 collapsed d-block d-lg-none mb-4" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-expanded="false"> <span class="text-uppercase">Progetti</span><i class="bi bi-chevron-down ms-2"></i> </button>
+              <div class="sidebar-collapse collapse mb-4 mb-lg-0" id="sidebar-menu">
+               <ul class="nav">
+                <li class="nav-item "><a title="Vai alla pagina Panoramica" aria-label="Vai alla pagina Panoramica" class="nav-link  " href="https://gn.mase.gov.it/portale/panoramica1">Panoramica</a></li>
+                <li class="nav-item "><a title="Vai alla pagina Coste" aria-label="Vai alla pagina Coste" class="nav-link  " href="https://gn.mase.gov.it/portale/coste">Coste</a></li>
+                <li class="nav-item "><a title="Vai alla pagina Geoportale in comune" aria-label="Vai alla pagina Geoportale in comune" class="nav-link  " href="https://gn.mase.gov.it/portale/geoportale-in-comune">Geoportale in comune</a></li>
+                <li class="nav-item "><a title="Vai alla pagina Hermon" aria-label="Vai alla pagina Hermon" class="nav-link  " href="https://gn.mase.gov.it/portale/hermon">Hermon</a></li>
+                <li class="nav-item "><a title="Vai alla pagina Incendi" aria-label="Vai alla pagina Incendi" class="nav-link  " href="https://gn.mase.gov.it/portale/incendi">Incendi</a></li>
+                <li class="nav-item "><a title="Vai alla pagina Natura" aria-label="Vai alla pagina Natura" class="nav-link  " href="https://gn.mase.gov.it/portale/natura">Natura</a></li>
+                <li class="nav-item dropdown"><a title="Apri le pagine figlie Piano Straordinario di Telerilevamento" id="pianostraordinarioditelerilevamento_href" aria-label="Apri le pagine figlie Piano Straordinario di Telerilevamento" class="nav-link dropdown-toggle  text-wrap-balance" onclick="showChildFunction('pianostraordinarioditelerilevamento');" data-bs-toggle="collapse" aria-expanded="false" href="javascript:void(0)"> <span class="pr-2 fixEdgeSpan">Piano Straordinario di Telerilevamento</span>
+                  <svg aria-hidden="true" class="lexicon-icon lexicon-icon-angle-down" focusable="false">
+                   <use href="/portale/o/geoportale-theme/images/clay/icons.svg#angle-down"></use>
+                  </svg> </a>
+                 <ul class="collapse show p-0" id="pianostraordinarioditelerilevamento_Collapse">
+                  <li class="nav-item"><a title="Vai alla pagina Dati Lidar" aria-label="Vai alla pagina Dati Lidar" class="nav-link active" href="https://gn.mase.gov.it/portale/pst-dati-lidar">
+                    <div class="pl-3">
+                     Dati Lidar
+                    </div></a></li>
+                  <li class="nav-item"><a title="Vai alla pagina Prodotti interferometrici" aria-label="Vai alla pagina Prodotti interferometrici" class="nav-link " href="https://gn.mase.gov.it/portale/prodotti-interferometrici">
+                    <div class="pl-3">
+                     Prodotti interferometrici
+                    </div></a></li>
+                 </ul></li>
+                <li class="nav-item dropdown"><a title="Apri le pagine figlie Altri progetti" id="altriprogetti_href" aria-label="Apri le pagine figlie Altri progetti" class="nav-link dropdown-toggle  text-wrap-balance" onclick="showChildFunction('altriprogetti');" data-bs-toggle="collapse" aria-expanded="false" href="javascript:void(0)"> <span class="pr-2 fixEdgeSpan">Altri progetti</span>
+                  <svg aria-hidden="true" class="lexicon-icon lexicon-icon-angle-down" focusable="false">
+                   <use href="/portale/o/geoportale-theme/images/clay/icons.svg#angle-down"></use>
+                  </svg> </a>
+                 <ul class="collapse  p-0" id="altriprogetti_Collapse">
+                  <li class="nav-item"><a title="Vai alla pagina Progetti PON" aria-label="Vai alla pagina Progetti PON" class="nav-link " href="https://gn.mase.gov.it/portale/progetti-pon">
+                    <div class="pl-3">
+                     Progetti PON
+                    </div></a></li>
+                  <li class="nav-item"><a title="Vai alla pagina GENESI-DEC" aria-label="Vai alla pagina GENESI-DEC" class="nav-link " href="https://gn.mase.gov.it/portale/genesi-dec">
+                    <div class="pl-3">
+                     GENESI-DEC
+                    </div></a></li>
+                 </ul></li>
+               </ul>
+              </div>
+             </nav>
+             <script>
+function showChildFunction(id) {
+    var elm = document.getElementById(id + "_Collapse");
+    var classNameElm = elm.className;
+    var href = document.getElementById(id + "_href");
+    var hrefLabelOpen = "";
+    var hrefLabelClose = "";
+    var language = "it_IT";
+
+    if (language == "it_IT") {
+        hrefLabelOpen = "Apri pagine figlie di ";
+        hrefLabelClose = "Chiudi pagine figlie di ";
+    } else {
+        hrefLabelOpen = "Open child pages of ";
+        hrefLabelClose = "Close child pages of ";
+    }
+
+    if (classNameElm == "collapse show p-0") {
+        elm.setAttribute('class', 'collapse p-0');
+        href.setAttribute('aria-label', '');
+        href.setAttribute('aria-label', hrefLabelOpen + href.textContent.replace(/\s+$/, ""));
+        href.setAttribute('title', '');
+        href.setAttribute('title', hrefLabelOpen + href.textContent.replace(/\s+$/, ""));
+    } else {
+        elm.setAttribute('class', 'collapse show p-0');
+        href.setAttribute('aria-label', '');
+        href.setAttribute('aria-label', hrefLabelClose + href.textContent.replace(/\s+$/, ""));
+        href.setAttribute('title', '');
+        href.setAttribute('title', hrefLabelClose + href.textContent.replace(/\s+$/, ""));
+    }
+	
+}
+</script>
+            </div>
+           </div>
+          </div>
+         </section>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div> <!--Fine menu di navigazione laterale-->
+    <div class="col-12 col-lg-6">
+     <div class="row">
+      <div class="col-12">
+       <div class="editorial-content">
+        <div>
+         <div class="lfr-layout-structure-item-com-liferay-journal-content-web-portlet-journalcontentportlet lfr-layout-structure-item-ee795430-69ba-33f4-8bf0-5a0c7aeeef80 " style="">
+          <div id="fragment-a1fd5c80-0c11-7f76-49dc-af5456cc01ec">
+           <div class="portlet-boundary portlet-boundary_com_liferay_journal_content_web_portlet_JournalContentPortlet_  portlet-static portlet-static-end decorate portlet-journal-content " id="p_p_id_com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_nuzw_"><span id="p_com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_nuzw"></span>
+            <section class="portlet" id="portlet_com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_nuzw">
+             <div class="portlet-content">
+              <div class="autofit-float autofit-row portlet-header">
+               <div class="autofit-col autofit-col-end">
+                <div class="autofit-section">
+                 <div class="visible-interaction">
+                 </div>
+                </div>
+               </div>
+              </div>
+              <div class=" portlet-content-container">
+               <div class="portlet-body">
+                <div class="" data-fragments-editor-item-id="31486-71093" data-fragments-editor-item-type="fragments-editor-mapped-item">
+                 <div class="journal-content-article " data-analytics-asset-id="71091" data-analytics-asset-title="Dati lidar dettaglio" data-analytics-asset-type="web-content">
+                  <h3>Cosa sono i dati LIDAR</h3>
+                  <div>
+                   <p style="text-align:center">
+                    <picture data-fileentryid="71943">
+                     <source media="(max-width:180px)" srcset="/portale/o/adaptive-media/image/71943/Preview-800x0/lidar_01-294x300.png?t=1699291312358">
+                     <source media="(max-width:180px) and (min-width:180px)" srcset="/portale/o/adaptive-media/image/71943/Thumbnail-300x300/lidar_01-294x300.png?t=1699291312358">
+                     <img alt="" class="w-50" src="/portale/documents/d/geoportale-mase/lidar_01-294x300-2" style="margin: 0px;">
+                    </picture><br></p>
+                   <p style="text-align:justify;">Il <strong>LIDAR</strong> è un sensore Laser, che rileva&nbsp;la&nbsp;distanza relativa tra il target e il&nbsp;sensore in&nbsp;abbinamento con una piattaforma&nbsp;IMU (GPS+INS) che&nbsp;permette la georeferenzazione 3D dei suddetti punti.</p>
+                   <p style="text-align:justify; position:right:100px">Scansionando la superficie, viene creata una nuvola di punti che discriminano i punti relativi al terreno (DTM) e quelli relativi&nbsp; agli “oggetti” presenti sul terreno (DSM).</p>
+                   <p style="text-align:justify;">Misurando la coltre vegetativa, penetrando fino al suolo, si ottengono informazioni sul terreno e sulle quote, con&nbsp; un’accuratezza centimetrica.</p>
+                   <p style="text-align:justify;">I prodotti ottenuti dai rilievi LIDAR forniscono le informazioni fondamentali per rappresentare puntualmente la morfologia delle aree di pericolosità idrogeologica.</p>
+                   <p style="text-align:justify;">Costituiscono quindi un supporto basilare per le attività di modellazione idraulica, per la perimetrazione delle aree di potenziale esondazione dei principali corsi d’acqua, e per la modellazione idrologica e di individuazione delle aree maggiormente esposte a pericolo in caso di eventi alluvionali.</p>
+                   <p style="text-align:justify;">Inoltre, i modelli possono essere utilizzati anche in campo forestale, viario e nella progettazione di massima di opere pubbliche, ecc..</p>
+                   <p style="text-align:justify;">La densità dei punti del rilievo è superiore a 1,5 punti per mq, se ne deduce che l’applicazione di detti rilievi per la difesa del suolo è molteplice. Il DTM presenta un’accuratezza altimetrica corrispondente a +/- 1s (scarto quadratico medio), corrispondendo ad un errore inferiore ± 15 cm. Mentre l’accuratezza planimetrica è di &nbsp;(̴2s) cioè l’errore deve essere contenuto entro ± 30 cm.</p>
+                   <p style="text-align:center">
+                    <picture data-fileentryid="71800">
+                     <source media="(max-width:244px)" srcset="/portale/o/adaptive-media/image/71800/Preview-800x0/lidar_02-244x300.png?t=1699279963686">
+                     <source media="(max-width:244px) and (min-width:244px)" srcset="/portale/o/adaptive-media/image/71800/Thumbnail-300x300/lidar_02-244x300.png?t=1699279963686">
+                     <img alt="" class="w-40" src="/portale/documents/d/geoportale-mase/lidar_02-244x300-1" style="margin: 0px;" width="40">
+                    </picture></p>
+                   <p style="text-align:justify;">Le applicazioni della scansione laser comprendono:</p>
+                   <ul style="text-align:justify;">
+                    <li>linee di trasmissione e distribuzione elettrica;</li>
+                    <li>modellazione accurata delle infrastrutture (strade, fiumi e ferrovie);</li>
+                    <li>ingegneria progettuale;</li>
+                    <li>modellazioni delle aree inondabili;</li>
+                    <li>inventari forestali e loro gestione;</li>
+                    <li>cartografia topografica;</li>
+                    <li>modellizzazione e pianificazione urbana;</li>
+                    <li>visualizzazione e simulazione.</li>
+                   </ul>
+                   <p>
+                    <picture data-fileentryid="71786">
+                     <source media="(max-width:180px)" srcset="/portale/o/adaptive-media/image/71786/Preview-800x0/lidar_05-180x180.png?t=1699279962999">
+                     <source media="(max-width:180px) and (min-width:180px)" srcset="/portale/o/adaptive-media/image/71786/Thumbnail-300x300/lidar_05-180x180.png?t=1699279962999">
+                     <img alt="" class="w-30" src="/portale/documents/d/geoportale-mase/lidar_05-180x180-1">
+                    </picture>&nbsp;&nbsp;<picture data-fileentryid="71772">
+                     <source media="(max-width:180px)" srcset="/portale/o/adaptive-media/image/71772/Preview-800x0/lidar_04-180x180.png?t=1699279962192">
+                     <source media="(max-width:180px) and (min-width:180px)" srcset="/portale/o/adaptive-media/image/71772/Thumbnail-300x300/lidar_04-180x180.png?t=1699279962192">
+                     <img alt="" class="w-30" src="/portale/documents/d/geoportale-mase/lidar_04-180x180-1">
+                    </picture>&nbsp;&nbsp;<picture data-fileentryid="71758">
+                     <source media="(max-width:300px)" srcset="/portale/o/adaptive-media/image/71758/Preview-800x0/lidar_03-300x177.png?t=1699279961332">
+                     <source media="(max-width:300px) and (min-width:300px)" srcset="/portale/o/adaptive-media/image/71758/Thumbnail-300x300/lidar_03-300x177.png?t=1699279961332">
+                     <img alt="" class="w-30" src="/portale/documents/d/geoportale-mase/lidar_03-300x177-1">
+                    </picture><br> &nbsp;</p>
+                  </div>
+                 </div>
+                </div>
+               </div>
+              </div>
+             </div>
+            </section>
+           </div>
+          </div>
+         </div>
+        </div>
+       </div>
+       <div class="editorial-content">
+        <div></div>
+       </div>
+      </div>
+     </div>
+    </div> <!--Fine contenuto web centrale e paginazione--> <!--Card laterali e aggregatore tag-->
+    <div class="col-12 col-lg-3">
+     <div>
+      <div class="lfr-layout-structure-item-com-liferay-journal-content-web-portlet-journalcontentportlet lfr-layout-structure-item-34f6f1a2-c155-f944-67c9-330c38dd8d5f " style="">
+       <div id="fragment-3f6e085a-a7a5-c355-c028-7ddc8152e5ca">
+        <div class="portlet-boundary portlet-boundary_com_liferay_journal_content_web_portlet_JournalContentPortlet_  portlet-static portlet-static-end decorate portlet-journal-content " id="p_p_id_com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_pxpv_"><span id="p_com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_pxpv"></span>
+         <section class="portlet" id="portlet_com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_pxpv">
+          <div class="portlet-content">
+           <div class="autofit-float autofit-row portlet-header">
+            <div class="autofit-col autofit-col-end">
+             <div class="autofit-section">
+              <div class="visible-interaction">
+              </div>
+             </div>
+            </div>
+           </div>
+           <div class=" portlet-content-container">
+            <div class="portlet-body">
+             <div class="" data-fragments-editor-item-id="31486-59232" data-fragments-editor-item-type="fragments-editor-mapped-item">
+              <div class="journal-content-article " data-analytics-asset-id="59230" data-analytics-asset-title="Per approfondire" data-analytics-asset-type="web-content">
+               <div class="links-right p-4 shadow d-lg-flex flex-lg-column justify-content-between mb-4">
+                <div class="text-top">
+                 <h2 class="text-primary">Per approfondire</h2>
+                 <ul class="nav d-block">
+                  <li class="mb-2 nav-item"><a href="/portale/pst-dati-lidar" target="_blank" aria-label="Apri una nuova finestra e approfondisci Dati Lidar">Dati Lidar</a></li>
+                  <li class="mb-2 nav-item"><a href="/portale/prodotti-interferometrici" target="_blank" aria-label="Apri una nuova finestra e approfondisci Prodotti interferometrici">Prodotti interferometrici</a></li>
+                 </ul>
+                </div>
+               </div>
+              </div>
+             </div>
+            </div>
+           </div>
+          </div>
+         </section>
+        </div>
+       </div>
+      </div>
+      <div class="lfr-layout-structure-item-com-liferay-asset-tags-navigation-web-portlet-assettagscloudportlet lfr-layout-structure-item-7a0f9549-e87c-6566-23f7-e1120b42d939 " style="">
+       <div id="fragment-94f89767-089a-2d63-5a6f-547d2ad31b53">
+        <div class="portlet-boundary portlet-boundary_com_liferay_asset_tags_navigation_web_portlet_AssetTagsCloudPortlet_  portlet-static portlet-static-end decorate portlet-asset-tags-navigation " id="p_p_id_com_liferay_asset_tags_navigation_web_portlet_AssetTagsCloudPortlet_INSTANCE_lqcc_"><span id="p_com_liferay_asset_tags_navigation_web_portlet_AssetTagsCloudPortlet_INSTANCE_lqcc"></span>
+         <section class="portlet" id="portlet_com_liferay_asset_tags_navigation_web_portlet_AssetTagsCloudPortlet_INSTANCE_lqcc">
+          <div class="portlet-content">
+           <div class="autofit-float autofit-row portlet-header">
+            <div class="autofit-col autofit-col-end">
+             <div class="autofit-section">
+             </div>
+            </div>
+           </div>
+           <div class=" portlet-content-container">
+            <div class="portlet-body">
+             <div class="links-right p-4 shadow d-lg-flex flex-lg-column justify-content-between mb-4 tags-link">
+              <div class="text-top">
+               <h2 class="text-primary">Tag Progetti</h2>
+               <ul class="nav d-block"><!-- LIFERAY --> <!--  --> <!-- CUSTOM --> <!-- LIFERAY --> <!--  --> <!-- CUSTOM --> <!-- LIFERAY --> <!--  --> <!-- CUSTOM --> <!-- LIFERAY --> <!--  --> <!-- CUSTOM --> <!-- LIFERAY --> <!--  --> <!-- CUSTOM --> <!-- LIFERAY --> <!--  --> <!-- CUSTOM --> <!-- LIFERAY --> <!--  --> <!-- CUSTOM --> <!-- LIFERAY --> <!--  --> <!-- CUSTOM --> <!-- LIFERAY --> <!--  --> <!-- CUSTOM -->
+                <li class="mb-2 nav-item d-inline-block"><a aria-label="Vai ai risultati di ricerca per il tag census" class="big" id="tag_130538" href="/portale/tag?tag=130538"> census</a></li> <!-- LIFERAY --> <!--  --> <!-- CUSTOM -->
+               </ul>
+              </div>
+             </div>
+            </div>
+           </div>
+          </div>
+         </section>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+
+
+
+
+		</div>
+	
+
+
+<form action="#" aria-hidden="true" class="hide" id="hrefFm" method="post" name="hrefFm"><span></span><button hidden type="submit">Nascosta</button></form>
+
+	
+		</section>
+	
+		
+		</div>
+		<footer id="footer" role="contentinfo">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+	<div class="portlet-boundary portlet-boundary_com_liferay_journal_content_web_portlet_JournalContentPortlet_  portlet-static portlet-static-end decorate portlet-journal-content " id="p_p_id_com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_footerjc_">
+		<span id="p_com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_footerjc"></span>
+
+
+
+
+	
+
+	
+		
+			
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+		
+<section class="portlet" id="portlet_com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_footerjc">
+
+
+	<div class="portlet-content">
+
+		<div class="autofit-float autofit-row portlet-header">
+
+			<div class="autofit-col autofit-col-end">
+				<div class="autofit-section">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="visible-interaction">
+
+	
+
+	
+</div>				</div>
+			</div>
+		</div>
+
+		
+			<div class=" portlet-content-container">
+				
+
+
+	<div class="portlet-body">
+
+
+
+	
+		
+			
+				
+					
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+	
+
+
+
+
+
+
+
+
+	
+
+				
+
+				
+					
+						
+
+
+	
+
+		
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+	
+		
+			
+			
+				
+					
+					
+					
+					
+
+						
+
+						<div class="" data-fragments-editor-item-id="31486-39972" data-fragments-editor-item-type="fragments-editor-mapped-item" >
+							
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+	
+	
+		<div class="journal-content-article " data-analytics-asset-id="39970" data-analytics-asset-title="Footer" data-analytics-asset-type="web-content">
+			
+
+			<!--Nuovo footer-->
+<div class="footer-dark">
+<div class="container-xxl py-3 py-md-5">
+<div class="row">
+<div class="col-12 col-md-6 mb-5 mb-lg-0 col-lg">
+<h2 class="text-uppercase">Contatti</h2>
+
+<p class="mb-0"><a aria-label="Invia un'email a gn@mase.gov.it" href="mailto:gn@mase.gov.it">gn@mase.gov.it</a></p>
+</div>
+
+<div class="col-12 col-md-6 mb-5 mb-lg-0 col-lg-4">
+<h2 class="text-uppercase">Seguici su</h2>
+
+<ul class="list-inline d-inline-block mb-4">
+	<li class="list-inline-item"><a class="link-white me-2" href="#" title="Facebook"><i class="bi bi-facebook bi-lg"></i><span class="visually-hidden">Facebook: apre una nuova finestra</span></a></li>
+	<li class="list-inline-item"><a class="link-white me-2" href="#" title="Twitter"><i class="bi bi-twitter bi-lg"></i><span class="visually-hidden">Twitter: apre una nuova finestra</span></a></li>
+	<li class="list-inline-item"><a class="link-white me-2" href="#" title="Instagram"><i class="bi bi-instagram bi-lg"></i><span class="visually-hidden">Instagram: apre una nuova finestra</span></a></li>
+	<li class="list-inline-item"><a class="link-white me-2" href="#" title="YouTube"><i class="bi bi-youtube bi-lg"></i><span class="visually-hidden">YouTube: apre una nuova finestra</span></a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+
+<div class="footer-bottom">
+<div class="container-xxl py-3 py-lg-4">
+<div class="row gx-variable">
+<div class="col-12">
+<h2 class="visually-hidden">Altre informazioni</h2>
+
+<ul class="list-inline d-lg-flex mb-0">
+	<li class="list-inline-item flex-grow-1"><a aria-label="Vai alla pagina Mappa del sito" class="link-white" href="/portale/mappa-del-sito">Mappa del sito</a></li>
+	<li class="list-inline-item flex-grow-1"><a aria-label="Vai alla pagina Contatti" class="link-white" href="/portale/contatti">Contatti</a></li>
+	<li class="list-inline-item flex-grow-1"><a aria-label="Vai alla pagina FAQ" class="link-white" href="/portale/faq">FAQ</a></li>
+	<li class="list-inline-item flex-grow-1"><a aria-label="Apri una nuova finestra e vai al sito www.agid.gov.it/it/design-servizi/accessibilita" class="link-white" href="https://form.agid.gov.it/view/f2d359d0-bc35-11ee-a689-2f8ff269fc01" target="_blank">Dichiarazione di accessibilità</a></li>
+	<li class="list-inline-item flex-grow-1"><a aria-label="Vai alla pagina Note legali" class="link-white" href="/portale/note-legali">Note legali</a></li>
+	<li class="list-inline-item flex-grow-1"><a aria-label="Vai alla pagina Cookie Policy" class="link-white" href="/portale/cookie-policy">Cookie Policy</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+
+			
+		</div>
+
+		
+
+	
+
+
+
+						</div>
+					
+				
+			
+		
+	
+
+
+
+
+	
+
+	
+
+	
+
+	
+
+	
+
+
+
+
+	
+	
+					
+				
+			
+		
+	
+	
+
+
+	</div>
+
+			</div>
+		
+	</div>
+</section>
+	
+
+		
+		
+
+
+
+
+
+
+
+	</div>
+
+
+
+
+
+
+		</footer>
+		<button class="backtotop animate" type="button" data-wd-offset="100">
+      <svg class="icon" aria-hidden="true">
+		
+      </svg><span class="visually-hidden">Torna su</span>
+    </button>
+	<button type="button" class="btn btn-danger btn-floating btn-lg" aria-label="Scorrere verso l'alto" id="btnbacktotopb">
+  <svg aria-hidden="true" class="lexicon-icon lexicon-icon-angle-up" focusable="false"><use href="https://gn.mase.gov.it/portale/o/geoportale-theme/images/clay/icons.svg#angle-up"></use></svg>
+</button>
+<script>
+
+var btnbacktotop = document.querySelector("#btnbacktotopb");
+if(btnbacktotop){
+	window.onscroll = function () {
+		scrollFunction();
+	};
+	
+	function scrollFunction() {
+	if (
+		document.body.scrollTop > 20 ||
+		document.documentElement.scrollTop > 20
+	) {
+		btnbacktotop.style.display = "block";
+	} else {
+		btnbacktotop.style.display = "none";
+	}
+	}
+	btnbacktotop.addEventListener("click", backToTop);
+	
+	function backToTop() {
+		document.body.scrollTop = 0;
+		document.documentElement.scrollTop = 0;
+	}
+}
+
+</script>
+</div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+
+<script type="text/javascript">
+
+	
+		
+
+			
+
+			
+		
+	
+
+
+</script><script>
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+<script type="text/javascript">
+	// <![CDATA[
+
+		
+
+		Liferay.currentURL = '\x2fportale\x2fpst-dati-lidar';
+		Liferay.currentURLEncoded = '\x252Fportale\x252Fpst-dati-lidar';
+
+	// ]]>
+</script>
+
+
+
+	
+
+	
+
+	<script type="text/javascript">
+		// <![CDATA[
+			
+				//codeclear.js
+ 
+
+window.onbeforeunload = function () {
+
+  window.scrollTo(0, 0);
+
+}
+
+
+ 
+Versione = "19/10/2023_mod_Liferay7.4";
+ 
+cc_clear = true;
+ 
+cc_label = true;
+ 
+cc_docs = {
+ 
+    "zip" : "zip",
+ 
+    "rar" : "rar",
+ 
+    "doc" : "doc",
+ 
+    "pdf" : "pdf",
+ 
+    "xls" : "xls",
+ 
+    "docx": "docx",
+ 
+    "xlsx": "xlsx",
+ 
+    "csv" : "csv",
+ 
+    "rtf" : "rtf",
+ 
+    "ppt" : "ppt",
+ 
+    "pptx" : "pptx",
+ 
+    "pps" : "pps",
+ 
+    "xsd" : "xsd",
+ 
+    "txt" : "txt"
+ 
+};
+ 
+$(document).ready(cc_init);
+ 
+function cc_init() {
+ 
+    cc_label_init();
+ 
+}
+ 
+function cc_label_init() {
+ 
+    if (cc_label) {
+ 
+        $("a[href]").each(
+ 
+                function() {
+ 
+					//gestione pdf
+ 
+					var pdfIcon = "<i class='bi bi-filetype-pdf'></i>";
+ 
+					var href = $(this).attr("href").toLowerCase();
+ 
+					var a = $(this);
+ 
+					var aText = a[0].innerHTML;
+ 
+					var xhr = new XMLHttpRequest();
+ 
+					if(href.includes("/documents/")){
+ 
+						xhr.open('HEAD', href, true);
+ 
+						var contentType;
+ 
+						xhr.onload = function() {
+ 
+							contentType = xhr.getResponseHeader('Content-Type');
+ 
+							if(contentType == 'application/pdf'){
+ 
+								aText = pdfIcon + " " + aText;
+ 
+								//console.log("A TEXT NEW: "+aText);
+ 
+								a[0].innerHTML = aText;
+ 
+							}
+ 
+						};
+ 
+						xhr.send();
+ 
+					}
+
+                    // aggiunta
+ 
+                    var html = $(this).parent().html();
+ 
+                    var hrefTrim = $(this).text().replace(/\s/g, "");
+ 
+                    var arrControllo = href.split("-");
+ 
+                    var ultimoEstenzione = arrControllo[arrControllo.length-1];
+ 
+					
+ 
+                    if(cc_docs.hasOwnProperty(ultimoEstenzione)){
+						//console.log("dentro l'if...");
+						//console.log(ultimoEstenzione);
+						$(this).text($(this).text());
+                        /*if(cc_docs.hasOwnProperty(ultimoEstenzione)=="pdf"){
+							console.log("Sono pdf...");
+							$(this).text(pdfIcon+" "+$(this).text());
+						}*/
+					}
+
+ 
+                    // originale
+ 
+                    for ( var index in cc_docs) {
+ 
+                        //var html = $(this).parent().html();
+ 
+                        //var href = $(this).attr("href").toLowerCase();
+ 
+                        //var hrefTrim = $(this).text().replace(/\s/g, "");
+ 
+                        if(hrefTrim.indexOf("-"+index)==-1){
+ 
+                            var indexWithSlash = href.toLowerCase().indexOf("." + index + "/");
+ 
+                            var indexWithoutSlash = href.toLowerCase().indexOf("." + index);
+ 
+                            if((indexWithSlash != -1)){
+ 
+                                $(this).html($(this).html().replace("."+cc_docs[index],""));                           
+ 
+                            }
+ 
+                            if((indexWithSlash == -1) && (indexWithoutSlash != -1)){
+ 
+                                var fileExtension = href.replace(/^.*\./, '');
+ 
+                                if (fileExtension === index){
+ 
+                                  //$(this).html($(this).html().replace("."+cc_docs[index],"")+ " - " + cc_docs[index]);
+									if(fileExtension=="pdf"){
+										$(this).html(pdfIcon+" "+$(this).html().replace("."+cc_docs[index],""));
+									}else{
+										$(this).html($(this).html().replace("."+cc_docs[index],"")+ " - " + cc_docs[index]);
+									}
+
+ 
+                                }
+ 
+                            }
+ 
+                        }
+ 
+                    }
+ 
+                });
+ 
+    }
+ 
+}
+ 
+ 
+
+ 
+ 
+ 
+ 
+
+//var links = document.getElementsByTagName('a');
+//var links = document.querySelectorAll("a:not(:has(img))");
+var links = Array.from(document.getElementsByTagName('a')).filter(link => !link.querySelector('img'))
+
+// Itera su tutti i tag <a>
+for (var i = 0; i < links.length; i++) {
+    // Verifica se il target è "_blank"    
+	if (links[i].target === "_blank") {
+        
+		var existingIcon = links[i].querySelector('.bi-box-arrow-up-right');
+
+		if (!existingIcon) {
+		
+		
+			// Crea un elemento <i> con la classe specificata       
+			var icon = document.createElement('i');
+            icon.className = 'bi bi-box-arrow-up-right';
+            var space = document.createTextNode('\u00A0');
+			// Aggiunge l'icona dopo il testo del tag <a>
+            links[i].appendChild(space);
+			links[i].appendChild(space);
+			links[i].appendChild(icon);
+         
+		 }
+
+    }
+}
+
+
+Liferay.on('allPortletsReady', function () {
+	
+
+//questa funzione permette di eliminare tutti gli style all'interno di tutti div del documento
+
+function removeStyleTagsFromDivs() {
+  const divs = document.querySelectorAll('div');
+
+  divs.forEach(div => {
+    const styleTags = div.querySelectorAll('style');
+
+    styleTags.forEach(style => {
+      //console.log(style.innerHTML);
+      style.parentNode.removeChild(style);
+    });
+  });
+}
+
+//questa funzione permette di eliminare i tabindex all'interno delle ancore
+
+function removeTabindexFromAnchors(){
+	const anchors = document.querySelectorAll("a[tabindex]");
+	const spans = document.querySelectorAll("span[tabindex]");
+	
+	anchors.forEach(anchor => {
+		anchor.removeAttribute('tabindex');
+	});
+	
+	console.log(spans);
+	
+	spans.forEach(span => {
+		console.log("rimuovo "+span);
+		span.removeAttribute('tabindex');
+	});
+
+}
+
+function removeTabPanelFromLi() {
+	var liElementsToRemove = document.querySelectorAll('li[role="tabpanel"]');
+liElementsToRemove.forEach(function(liElement) {
+    liElement.removeAttribute('role');
+});
+}
+
+function removeImportMap(){
+	const importmaps = document.querySelectorAll("script[type='importmap']")
+	importmaps.forEach(importmap => {
+		importmap.removeAttribute('type');
+	});
+}
+
+	//commenta removeStyleTagsFromDivs se pag privata
+	removeStyleTagsFromDivs();
+	removeTabPanelFromLi();
+	setTimeout(() => {removeTabindexFromAnchors()}, 2000);
+	removeImportMap();
+});
+
+				
+
+				
+			
+		// ]]>
+	</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+<script type="text/javascript">
+(function() {var $ = AUI.$;var _ = AUI._;
+	var onDestroyPortlet = function () {
+		Liferay.detach('messagePosted', onMessagePosted);
+		Liferay.detach('destroyPortlet', onDestroyPortlet);
+	};
+
+	Liferay.on('destroyPortlet', onDestroyPortlet);
+
+	var onMessagePosted = function (event) {
+		if (window.Analytics) {
+			const eventProperties = {
+				className: event.className,
+				classPK: event.classPK,
+				commentId: event.commentId,
+				text: event.text,
+			};
+
+			const blogNode = document.querySelector(
+				'[data-analytics-asset-id="' + event.classPK + '"]'
+			);
+
+			const dmNode = document.querySelector(
+				'[data-analytics-file-entry-id="' + event.classPK + '"]'
+			);
+
+			if (blogNode) {
+				eventProperties.title = blogNode.dataset.analyticsAssetTitle;
+			}
+			else if (dmNode) {
+				eventProperties.title = dmNode.dataset.analyticsFileEntryTitle;
+			}
+
+			Analytics.send('posted', 'Comment', eventProperties);
+		}
+	};
+
+	Liferay.on('messagePosted', onMessagePosted);
+})();
+
+	function getValueByAttribute(node, attr) {
+		return (
+			node.dataset[attr] ||
+			(node.parentElement && node.parentElement.dataset[attr])
+		);
+	}
+
+	function sendAnalyticsEvent(anchor) {
+		var fileEntryId = getValueByAttribute(anchor, 'analyticsFileEntryId');
+		var title = getValueByAttribute(anchor, 'analyticsFileEntryTitle');
+		var version = getValueByAttribute(anchor, 'analyticsFileEntryVersion');
+
+		if (fileEntryId) {
+			Analytics.send('documentDownloaded', 'Document', {
+				groupId: themeDisplay.getScopeGroupId(),
+				fileEntryId,
+				preview: !!window._com_liferay_document_library_analytics_isViewFileEntry,
+				title,
+				version,
+			});
+		}
+	}
+
+	function handleDownloadClick(event) {
+		if (window.Analytics) {
+			if (event.target.nodeName.toLowerCase() === 'a') {
+				sendAnalyticsEvent(event.target);
+			}
+			else if (
+				event.target.parentNode &&
+				event.target.parentNode.nodeName.toLowerCase() === 'a'
+			) {
+				sendAnalyticsEvent(event.target.parentNode);
+			}
+			else {
+				var target = event.target;
+				var matchTitle =
+					target.title && target.title.toLowerCase() === 'download';
+				var matchAction = target.action === 'download';
+				var matchLexiconIcon = !!target.querySelector(
+					'.lexicon-icon-download'
+				);
+				var matchLexiconClassName = target.classList.contains(
+					'lexicon-icon-download'
+				);
+				var matchParentTitle =
+					target.parentNode &&
+					target.parentNode.title &&
+					target.parentNode.title.toLowerCase() === 'download';
+				var matchParentLexiconClassName =
+					target.parentNode &&
+					target.parentNode.classList.contains('lexicon-icon-download');
+
+				if (
+					matchTitle ||
+					matchParentTitle ||
+					matchAction ||
+					matchLexiconIcon ||
+					matchLexiconClassName ||
+					matchParentLexiconClassName
+				) {
+					var selectedFiles = document.querySelectorAll(
+						'.form .custom-control-input:checked'
+					);
+
+					selectedFiles.forEach(({value}) => {
+						var selectedFile = document.querySelector(
+							'[data-analytics-file-entry-id="' + value + '"]'
+						);
+
+						sendAnalyticsEvent(selectedFile);
+					});
+				}
+			}
+		}
+	}
+
+	Liferay.once('destroyPortlet', () => {
+		document.body.removeEventListener('click', handleDownloadClick);
+	});
+
+	Liferay.once('portletReady', () => {
+		document.body.addEventListener('click', handleDownloadClick);
+	});
+
+(function() {var $ = AUI.$;var _ = AUI._;
+	var onVote = function (event) {
+		if (window.Analytics) {
+			let title = event.contentTitle;
+
+			if (!title) {
+				const dmNode = document.querySelector(
+					'[data-analytics-file-entry-id="' + event.classPK + '"]'
+				);
+
+				if (dmNode) {
+					title = dmNode.dataset.analyticsFileEntryTitle;
+				}
+			}
+
+			Analytics.send('VOTE', 'Ratings', {
+				className: event.className,
+				classPK: event.classPK,
+				ratingType: event.ratingType,
+				score: event.score,
+				title,
+			});
+		}
+	};
+
+	var onDestroyPortlet = function () {
+		Liferay.detach('ratings:vote', onVote);
+		Liferay.detach('destroyPortlet', onDestroyPortlet);
+	};
+
+	Liferay.on('ratings:vote', onVote);
+	Liferay.on('destroyPortlet', onDestroyPortlet);
+})();
+(function() {var $ = AUI.$;var _ = AUI._;
+	var onShare = function (data) {
+		if (window.Analytics) {
+			Analytics.send('shared', 'SocialBookmarks', {
+				className: data.className,
+				classPK: data.classPK,
+				type: data.type,
+				url: data.url,
+			});
+		}
+	};
+
+	var onDestroyPortlet = function () {
+		Liferay.detach('socialBookmarks:share', onShare);
+		Liferay.detach('destroyPortlet', onDestroyPortlet);
+	};
+
+	Liferay.on('socialBookmarks:share', onShare);
+	Liferay.on('destroyPortlet', onDestroyPortlet);
+})();
+
+	if (window.svg4everybody && Liferay.Data.ICONS_INLINE_SVG) {
+		svg4everybody(
+			{
+				polyfill: true,
+				validate: function (src, svg, use) {
+					return !src || !src.startsWith('#');
+				}
+			}
+		);
+	}
+
+
+	
+		Liferay.Portlet.register('com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_gmcb');
+	
+
+	Liferay.Portlet.onLoad(
+		{
+			canEditTitle: false,
+			columnPos: 0,
+			isStatic: 'end',
+			namespacedId: 'p_p_id_com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_gmcb_',
+			portletId: 'com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_gmcb',
+			refreshURL: '\x2fportale\x2fc\x2fportal\x2frender_portlet\x3fp_l_id\x3d191\x26p_p_id\x3dcom_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_gmcb\x26p_p_lifecycle\x3d0\x26p_t_lifecycle\x3d0\x26p_p_state\x3dnormal\x26p_p_mode\x3dview\x26p_p_col_id\x3dnull\x26p_p_col_pos\x3dnull\x26p_p_col_count\x3dnull\x26p_p_static\x3d1\x26p_p_isolated\x3d1\x26currentURL\x3d\x252Fportale\x252Fpst-dati-lidar',
+			refreshURLData: {}
+		}
+	);
+
+
+	
+		Liferay.Portlet.register('com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_pxpv');
+	
+
+	Liferay.Portlet.onLoad(
+		{
+			canEditTitle: false,
+			columnPos: 0,
+			isStatic: 'end',
+			namespacedId: 'p_p_id_com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_pxpv_',
+			portletId: 'com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_pxpv',
+			refreshURL: '\x2fportale\x2fc\x2fportal\x2frender_portlet\x3fp_l_id\x3d191\x26p_p_id\x3dcom_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_pxpv\x26p_p_lifecycle\x3d0\x26p_t_lifecycle\x3d0\x26p_p_state\x3dnormal\x26p_p_mode\x3dview\x26p_p_col_id\x3dnull\x26p_p_col_pos\x3dnull\x26p_p_col_count\x3dnull\x26p_p_static\x3d1\x26p_p_isolated\x3d1\x26currentURL\x3d\x252Fportale\x252Fpst-dati-lidar',
+			refreshURLData: {}
+		}
+	);
+
+
+	
+		Liferay.Portlet.register('com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_nuzw');
+	
+
+	Liferay.Portlet.onLoad(
+		{
+			canEditTitle: false,
+			columnPos: 0,
+			isStatic: 'end',
+			namespacedId: 'p_p_id_com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_nuzw_',
+			portletId: 'com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_nuzw',
+			refreshURL: '\x2fportale\x2fc\x2fportal\x2frender_portlet\x3fp_l_id\x3d191\x26p_p_id\x3dcom_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_nuzw\x26p_p_lifecycle\x3d0\x26p_t_lifecycle\x3d0\x26p_p_state\x3dnormal\x26p_p_mode\x3dview\x26p_p_col_id\x3dnull\x26p_p_col_pos\x3dnull\x26p_p_col_count\x3dnull\x26p_p_static\x3d1\x26p_p_isolated\x3d1\x26currentURL\x3d\x252Fportale\x252Fpst-dati-lidar',
+			refreshURLData: {}
+		}
+	);
+
+
+	
+		Liferay.Portlet.register('com_liferay_asset_tags_navigation_web_portlet_AssetTagsCloudPortlet_INSTANCE_lqcc');
+	
+
+	Liferay.Portlet.onLoad(
+		{
+			canEditTitle: false,
+			columnPos: 0,
+			isStatic: 'end',
+			namespacedId: 'p_p_id_com_liferay_asset_tags_navigation_web_portlet_AssetTagsCloudPortlet_INSTANCE_lqcc_',
+			portletId: 'com_liferay_asset_tags_navigation_web_portlet_AssetTagsCloudPortlet_INSTANCE_lqcc',
+			refreshURL: '\x2fportale\x2fc\x2fportal\x2frender_portlet\x3fp_l_id\x3d191\x26p_p_id\x3dcom_liferay_asset_tags_navigation_web_portlet_AssetTagsCloudPortlet_INSTANCE_lqcc\x26p_p_lifecycle\x3d0\x26p_t_lifecycle\x3d0\x26p_p_state\x3dnormal\x26p_p_mode\x3dview\x26p_p_col_id\x3dnull\x26p_p_col_pos\x3dnull\x26p_p_col_count\x3dnull\x26p_p_static\x3d1\x26p_p_isolated\x3d1\x26currentURL\x3d\x252Fportale\x252Fpst-dati-lidar',
+			refreshURLData: {}
+		}
+	);
+
+
+	
+		Liferay.Portlet.register('com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet');
+	
+
+	Liferay.Portlet.onLoad(
+		{
+			canEditTitle: false,
+			columnPos: 0,
+			isStatic: 'end',
+			namespacedId: 'p_p_id_com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet_',
+			portletId: 'com_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet',
+			refreshURL: '\x2fportale\x2fc\x2fportal\x2frender_portlet\x3fp_l_id\x3d191\x26p_p_id\x3dcom_liferay_portal_search_web_search_bar_portlet_SearchBarPortlet\x26p_p_lifecycle\x3d0\x26p_t_lifecycle\x3d0\x26p_p_state\x3dnormal\x26p_p_mode\x3dview\x26p_p_col_id\x3dnull\x26p_p_col_pos\x3dnull\x26p_p_col_count\x3dnull\x26p_p_static\x3d1\x26p_p_isolated\x3d1\x26currentURL\x3d\x252Fportale\x252Fpst-dati-lidar',
+			refreshURLData: {}
+		}
+	);
+
+
+	
+		Liferay.Portlet.register('com_liferay_site_navigation_breadcrumb_web_portlet_SiteNavigationBreadcrumbPortlet_INSTANCE_bobj');
+	
+
+	Liferay.Portlet.onLoad(
+		{
+			canEditTitle: false,
+			columnPos: 0,
+			isStatic: 'end',
+			namespacedId: 'p_p_id_com_liferay_site_navigation_breadcrumb_web_portlet_SiteNavigationBreadcrumbPortlet_INSTANCE_bobj_',
+			portletId: 'com_liferay_site_navigation_breadcrumb_web_portlet_SiteNavigationBreadcrumbPortlet_INSTANCE_bobj',
+			refreshURL: '\x2fportale\x2fc\x2fportal\x2frender_portlet\x3fp_l_id\x3d191\x26p_p_id\x3dcom_liferay_site_navigation_breadcrumb_web_portlet_SiteNavigationBreadcrumbPortlet_INSTANCE_bobj\x26p_p_lifecycle\x3d0\x26p_t_lifecycle\x3d0\x26p_p_state\x3dnormal\x26p_p_mode\x3dview\x26p_p_col_id\x3dnull\x26p_p_col_pos\x3dnull\x26p_p_col_count\x3dnull\x26p_p_static\x3d1\x26p_p_isolated\x3d1\x26currentURL\x3d\x252Fportale\x252Fpst-dati-lidar',
+			refreshURLData: {}
+		}
+	);
+
+
+	
+		Liferay.Portlet.register('com_liferay_site_navigation_language_web_portlet_SiteNavigationLanguagePortlet');
+	
+
+	Liferay.Portlet.onLoad(
+		{
+			canEditTitle: false,
+			columnPos: 0,
+			isStatic: 'end',
+			namespacedId: 'p_p_id_com_liferay_site_navigation_language_web_portlet_SiteNavigationLanguagePortlet_',
+			portletId: 'com_liferay_site_navigation_language_web_portlet_SiteNavigationLanguagePortlet',
+			refreshURL: '\x2fportale\x2fc\x2fportal\x2frender_portlet\x3fp_l_id\x3d191\x26p_p_id\x3dcom_liferay_site_navigation_language_web_portlet_SiteNavigationLanguagePortlet\x26p_p_lifecycle\x3d0\x26p_t_lifecycle\x3d0\x26p_p_state\x3dnormal\x26p_p_mode\x3dview\x26p_p_col_id\x3dnull\x26p_p_col_pos\x3dnull\x26p_p_col_count\x3dnull\x26p_p_static\x3d1\x26p_p_isolated\x3d1\x26currentURL\x3d\x252Fportale\x252Fpst-dati-lidar',
+			refreshURLData: {}
+		}
+	);
+
+
+	
+		Liferay.Portlet.register('com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_footerjc');
+	
+
+	Liferay.Portlet.onLoad(
+		{
+			canEditTitle: false,
+			columnPos: 0,
+			isStatic: 'end',
+			namespacedId: 'p_p_id_com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_footerjc_',
+			portletId: 'com_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_footerjc',
+			refreshURL: '\x2fportale\x2fc\x2fportal\x2frender_portlet\x3fp_l_id\x3d191\x26p_p_id\x3dcom_liferay_journal_content_web_portlet_JournalContentPortlet_INSTANCE_footerjc\x26p_p_lifecycle\x3d0\x26p_t_lifecycle\x3d0\x26p_p_state\x3dnormal\x26p_p_mode\x3dview\x26p_p_col_id\x3dnull\x26p_p_col_pos\x3dnull\x26p_p_col_count\x3dnull\x26p_p_static\x3d1\x26p_p_isolated\x3d1\x26currentURL\x3d\x252Fportale\x252Fpst-dati-lidar',
+			refreshURLData: {}
+		}
+	);
+
+
+	
+		Liferay.Portlet.register('com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_menupublic');
+	
+
+	Liferay.Portlet.onLoad(
+		{
+			canEditTitle: false,
+			columnPos: 0,
+			isStatic: 'end',
+			namespacedId: 'p_p_id_com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_menupublic_',
+			portletId: 'com_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_menupublic',
+			refreshURL: '\x2fportale\x2fc\x2fportal\x2frender_portlet\x3fp_l_id\x3d191\x26p_p_id\x3dcom_liferay_site_navigation_menu_web_portlet_SiteNavigationMenuPortlet_INSTANCE_menupublic\x26p_p_lifecycle\x3d0\x26p_t_lifecycle\x3d0\x26p_p_state\x3dnormal\x26p_p_mode\x3dview\x26p_p_col_id\x3dnull\x26p_p_col_pos\x3dnull\x26p_p_col_count\x3dnull\x26p_p_static\x3d1\x26p_p_isolated\x3d1\x26currentURL\x3d\x252Fportale\x252Fpst-dati-lidar',
+			refreshURLData: {}
+		}
+	);
+
+
+</script><script>
+Liferay.Loader.require(
+'frontend-js-web/index',
+'layout-taglib@16.0.0/render_layout_structure/js/InfoItemActionHandler',
+function(frontendJsWeb, InfoItemActionHandler) {
+try {
+AUI().use(
+  'liferay-menu',
+function(A) {
+(function() {
+Liferay.component('infoItemActionComponent', new InfoItemActionHandler.default({"executeInfoItemActionURL":"https:\/\/gn.mase.gov.it\/portale\/c\/portal\/execute_info_item_action?p_l_mode=view&plid=191","namespace":"","spritemap":"https:\/\/gn.mase.gov.it\/portale\/o\/geoportale-theme\/images\/clay\/icons.svg"}), { destroyOnNavigate: true, portletId: ''});
+})();
+(function() {
+var $ = AUI.$;var _ = AUI._;
+	var {delegate} = frontendJsWeb;
+
+	delegate(
+		document,
+		'focusin',
+		'.portlet',
+		function(event) {
+			event.delegateTarget.closest('.portlet').classList.add('open');
+		}
+	);
+
+	delegate(
+		document,
+		'focusout',
+		'.portlet',
+		function(event) {
+			event.delegateTarget.closest('.portlet').classList.remove('open');
+		}
+	);
+})();
+(function() {
+var $ = AUI.$;var _ = AUI._;
+	new Liferay.Menu();
+
+	var liferayNotices = Liferay.Data.notices;
+
+	for (var i = 0; i < liferayNotices.length; i++) {
+		Liferay.Util.openToast(liferayNotices[i]);
+	}
+
+})();
+(function() {
+var $ = AUI.$;var _ = AUI._;
+		var {openToast} = frontendJsWeb;
+
+		AUI().use(
+			'liferay-session',
+			function() {
+				Liferay.Session = new Liferay.SessionBase(
+					{
+						autoExtend: true,
+						redirectOnExpire: false,
+						redirectUrl: 'https\x3a\x2f\x2fgn\x2emase\x2egov\x2eit\x2fportale\x2fweb\x2fguest',
+						sessionLength: 900,
+						sessionTimeoutOffset: 70,
+						warningLength: 60
+					}
+				);
+
+				
+			}
+		);
+	
+})();
+});
+} catch (err) {
+	console.error(err);
+}
+});
+
+</script>
+
+
+
+
+
+
+
+
+
+<script src="https://gn.mase.gov.it/portale/o/geoportale-theme/js/main.js?browserId=other&amp;minifierType=js&amp;languageId=it_IT&amp;t=1797029684000" type="text/javascript"></script>
+
+
+
+
+<script>
+Liferay.Loader.require(
+'frontend-js-dropdown-support-web@2.0.13/index',
+function(DropdownProvider) {
+try {
+(function() {
+DropdownProvider.default()
+})();
+} catch (err) {
+	console.error(err);
+}
+});
+
+</script><script>
+Liferay.Loader.require(
+'frontend-js-collapse-support-web@2.0.16/index',
+function(CollapseProvider) {
+try {
+(function() {
+CollapseProvider.default()
+})();
+} catch (err) {
+	console.error(err);
+}
+});
+
+</script><script>
+Liferay.Loader.require(
+'frontend-js-alert-support-web@2.0.12/index',
+function(AlertProvider) {
+try {
+(function() {
+AlertProvider.default()
+})();
+} catch (err) {
+	console.error(err);
+}
+});
+
+</script><script>
+Liferay.Loader.require(
+'frontend-js-tabs-support-web@2.0.14/index',
+function(TabsProvider) {
+try {
+(function() {
+TabsProvider.default()
+})();
+} catch (err) {
+	console.error(err);
+}
+});
+
+</script><script type="text/javascript">
+Liferay.CustomDialogs = {enabled: false};
+
+</script><script>
+
+</script><script>
+Liferay.Loader.require(
+'frontend-js-tooltip-support-web@4.0.21/index',
+function(TooltipSupport) {
+try {
+(function() {
+TooltipSupport.default()
+})();
+} catch (err) {
+	console.error(err);
+}
+});
+
+</script>
+
+</body>
+
+</html>
+		
+	
+

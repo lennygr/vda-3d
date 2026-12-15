@@ -1,0 +1,8 @@
+GetFeatureInfo results:
+
+Layer 'scBD3comune'
+  Feature 2279: 
+    identificativo = '003112'
+    ambito = 'Orta San Giulio'
+    taglio = 'comunale'
+    url = 'https://www.datigeo-piem-download.it/static/regp01/BDTRE2025_VECTOR/BDTRE_DATABASE_GEOTOPOGRAFICO_2025-LIMI_COMUNI_10_GAIMSDWL-003112-EPSG32632-GPKG.zip'
