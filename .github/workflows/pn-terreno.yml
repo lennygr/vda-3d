@@ -1,0 +1,73 @@
+name: pn-terreno
+# Piemonte Nord 3D: area polygon (OSM provinces), DTM 5 m from the regional WCS, terrain pyramid t/ + manifest.json.
+# Result on branch piemonte-sito (t/, manifest.json, area.json); grid kept in the Actions cache for pn-mondo.
+on:
+  push:
+    branches: [piemonte]
+    paths: ['.github/workflows/pn-terreno.yml', 'tools/pn_dtm.py', 'tools/tiles_h.py']
+permissions:
+  contents: write
+concurrency: { group: pn-terreno, cancel-in-progress: true }
+jobs:
+  terreno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti
+        run: |
+          sudo apt-get -qq update >/dev/null
+          sudo apt-get -qq install -y gdal-bin python3-gdal python3-numpy python3-scipy python3-pil python3-pyproj python3-shapely osmium-tool >/dev/null
+          /usr/bin/python3 -c "import numpy, scipy, PIL, pyproj, shapely; from osgeo import gdal; print(numpy.__version__, gdal.__version__)"
+          df -h / | tail -1; nproc; free -g | head -2
+      - uses: actions/cache@v4
+        with: { path: work/blk, key: pn-dtm-blk-v1, restore-keys: pn-dtm-blk- }
+      - name: Confini delle province (OpenStreetMap, Geofabrik)
+        run: |
+          mkdir -p work log
+          curl -sfL --retry 5 -o /tmp/no.pbf https://download.geofabrik.de/europe/italy/nord-ovest-latest.osm.pbf
+          osmium tags-filter /tmp/no.pbf r/boundary=administrative -o /tmp/adm.pbf --overwrite
+          osmium export /tmp/adm.pbf -f geojsonseq --geometry-types=polygon -o /tmp/adm.geojsonseq --overwrite
+          /usr/bin/python3 tools/pn_area.py /tmp/adm.geojsonseq work/province.geojson | tee log/area.txt
+      - name: DTM 5 m dal WCS della Regione
+        run: |
+          /usr/bin/python3 -W ignore tools/pn_dtm.py work/province.geojson work 2>&1 | tee log/dtm.txt | grep -v '^\[.*\] [0-9]* / ' | tail -40
+          ls -la work; du -sh work/blk
+      - uses: actions/cache/save@v4
+        if: always()
+        with: { path: work/blk, key: 'pn-dtm-blk-v1-${{ github.run_id }}' }
+      - name: Tasselli del terreno (livelli 0-9)
+        run: |
+          mkdir -p site
+          /usr/bin/python3 -W ignore tools/tiles_h.py work/g9.npy site 0.1 2>&1 | tee log/tiles.txt | tail -12
+          cp work/area32632.json site/area.json
+          du -sh site/t; ls site
+      - name: Griglia per pn-mondo (cache)
+        run: |
+          mkdir -p grid && mv work/g9.npy work/g9.npy.json work/province.geojson work/area32632.json grid/
+          zstd -q -T0 -3 grid/g9.npy -o grid/g9.npy.zst && rm grid/g9.npy && ls -la grid
+      - uses: actions/cache/save@v4
+        with: { path: grid, key: 'pn-grid-v1-${{ github.run_id }}' }
+      - name: Pubblica sul ramo piemonte-sito
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          mv site /tmp/site; mv log /tmp/log; cp grid/g9.npy.json /tmp/log/
+          if git fetch -q --depth 1 origin piemonte-sito; then
+            git checkout -q -f -B piemonte-sito FETCH_HEAD && git clean -fdxq && git rm -rq --ignore-unmatch t manifest.json area.json
+          else
+            git checkout -q --orphan piemonte-sito && git rm -rq --cached . && git clean -fdxq
+          fi
+          cp -r /tmp/site/* . && git add t manifest.json area.json
+          git commit -qm "Terreno DTM 5 m (Regione Piemonte, ICE 2009-2011) – ${GITHUB_SHA::7}" && git push -q -f origin HEAD:piemonte-sito
+          echo "MB: $(du -sm t | cut -f1)"
+      - name: Log sul ramo piemonte-log
+        if: always()
+        run: |
+          [ -d /tmp/log ] || mv log /tmp/log 2>/dev/null || mkdir -p /tmp/log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git fetch -q --depth 1 origin piemonte-log && git checkout -q -f -B piemonte-log FETCH_HEAD
+          git clean -fdxq
+          rm -rf terreno && cp -r /tmp/log terreno && git add terreno
+          git commit -qm "log terreno ${GITHUB_SHA::7}" && git push -q origin HEAD:piemonte-log || true
