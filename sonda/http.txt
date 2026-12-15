@@ -1,0 +1,15 @@
+dtm_wcs_caps100.xml 200 2914 text/xml; charset=UTF-8
+dtm_wcs_caps110.xml 200 8873 text/xml; charset=UTF-8
+dtm_wcs_caps201.xml 200 7166 text/xml; charset=UTF-8
+dsm_try_taimsdsmwcs_wcs_ice_2009_2011_dsm.xml 200 672 text/html; charset=UTF-8
+dsm_try_taimsdtmwcs_wcs_ice_2009_2011_dsm.xml 200 672 text/html; charset=UTF-8
+dsm_try_taimsdsmwcs_wcs_dsm_ice_2009_2011.xml 200 672 text/html; charset=UTF-8
+scarico_caps.xml 200 51680 text/xml; charset=UTF-8
+dtm_wms_caps.xml 200 11104 text/xml; charset=UTF-8
+meta_224de2ac-023e-441c-9ae0-ea493b217a8e.xml 200 33913 application/xml
+meta_12a0bdd2-166a-4825-8645-1a4605b70f48.xml 200 27867 application/xml
+meta_ad786e89-4c44-4de7-8ea7-5c96aab65af2.xml 200 24606 application/xml
+meta_ec27a3da-2bd8-4f7d-8905-3ac28f488943.xml 200 24534 application/xml
+geoportale_dsm_search.json 200 25642 application/json;charset=UTF-8
+coverage: MapServer WCS
+getcov 000 0  0.000008s

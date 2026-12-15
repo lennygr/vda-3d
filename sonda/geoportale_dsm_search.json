@@ -1,0 +1,617 @@
+{
+  "@from": "1",
+  "@to": "3",
+  "@selected": "0",
+  "@maxPageSize": "100",
+  "summary":   {
+    "@count": "3",
+    "@type": "local",
+    "types": [    {
+      "@count": "3",
+      "@name": "dataset",
+      "@label": "Dataset"
+    }],
+    "topicCats":     [
+            {
+        "@count": "3",
+        "@name": "imageryBaseMapsEarthCover",
+        "@label": "Mappe di base"
+      },
+            {
+        "@count": "1",
+        "@name": "structure",
+        "@label": "Strutture"
+      }
+    ],
+    "inspireThemes":     [
+            {
+        "@count": "1",
+        "@name": "Edifici",
+        "@label": "Edifici"
+      },
+            {
+        "@count": "1",
+        "@name": "Elevazione",
+        "@label": "Elevazione"
+      },
+            {
+        "@count": "1",
+        "@name": "Utilizzo del territorio",
+        "@label": "Utilizzo del territorio"
+      }
+    ],
+    "inspireThemesWithAc":     [
+            {
+        "@count": "1",
+        "@name": "bu|Edifici",
+        "@label": "bu|Edifici"
+      },
+            {
+        "@count": "1",
+        "@name": "el|Elevazione",
+        "@label": "el|Elevazione"
+      },
+            {
+        "@count": "1",
+        "@name": "lu|Utilizzo del territorio",
+        "@label": "lu|Utilizzo del territorio"
+      }
+    ],
+    "inspireThemesURI":     [
+            {
+        "@count": "1",
+        "@name": "http://inspire.ec.europa.eu/theme/bu",
+        "@label": "http://inspire.ec.europa.eu/theme/bu"
+      },
+            {
+        "@count": "1",
+        "@name": "http://inspire.ec.europa.eu/theme/el",
+        "@label": "http://inspire.ec.europa.eu/theme/el"
+      },
+            {
+        "@count": "1",
+        "@name": "http://inspire.ec.europa.eu/theme/lu",
+        "@label": "http://inspire.ec.europa.eu/theme/lu"
+      }
+    ],
+    "keywords":     [
+            {
+        "@count": "3",
+        "@name": "Mappe di base",
+        "@label": "Mappe di base"
+      },
+            {
+        "@count": "3",
+        "@name": "RNDT",
+        "@label": "RNDT"
+      },
+            {
+        "@count": "3",
+        "@name": "EU",
+        "@label": "EU"
+      },
+            {
+        "@count": "3",
+        "@name": "Regionale",
+        "@label": "Regionale"
+      },
+            {
+        "@count": "1",
+        "@name": "classe BDTRE",
+        "@label": "classe BDTRE"
+      },
+            {
+        "@count": "1",
+        "@name": "Strutture",
+        "@label": "Strutture"
+      },
+            {
+        "@count": "1",
+        "@name": "opendata",
+        "@label": "opendata"
+      },
+            {
+        "@count": "1",
+        "@name": "Edifici",
+        "@label": "Edifici"
+      },
+            {
+        "@count": "1",
+        "@name": "Elevazione",
+        "@label": "Elevazione"
+      },
+            {
+        "@count": "1",
+        "@name": "Piemonte",
+        "@label": "Piemonte"
+      },
+            {
+        "@count": "1",
+        "@name": "edifici",
+        "@label": "edifici"
+      },
+            {
+        "@count": "1",
+        "@name": "Italia",
+        "@label": "Italia"
+      },
+            {
+        "@count": "1",
+        "@name": "Carta Tecnica Regionale",
+        "@label": "Carta Tecnica Regionale"
+      },
+            {
+        "@count": "1",
+        "@name": "3d",
+        "@label": "3d"
+      },
+            {
+        "@count": "1",
+        "@name": "Data Base topografici a grande e grandissima scala",
+        "@label": "Data Base topografici a grande e grandissima scala"
+      }
+    ],
+    "orgNames":     [
+            {
+        "@count": "2",
+        "@name": "Regione Piemonte - A1613B - Sistema informativo territoriale e ambientale",
+        "@label": "Regione Piemonte - A1613B - Sistema informativo territoriale e ambientale"
+      },
+            {
+        "@count": "1",
+        "@name": "CSI Piemonte",
+        "@label": "CSI Piemonte"
+      },
+            {
+        "@count": "1",
+        "@name": "Agenzia Regionale per la Protezione dell'Ambiente del Piemonte",
+        "@label": "Agenzia Regionale per la Protezione dell'Ambiente del Piemonte"
+      }
+    ],
+    "createDateYears":     [
+            {
+        "@count": "1",
+        "@name": "2019",
+        "@label": "2019"
+      },
+            {
+        "@count": "1",
+        "@name": "2017",
+        "@label": "2017"
+      },
+            {
+        "@count": "1",
+        "@name": "2011",
+        "@label": "2011"
+      },
+            {
+        "@count": "1",
+        "@name": "2007",
+        "@label": "2007"
+      }
+    ],
+    "formats":     [
+            {
+        "@count": "1",
+        "@name": "ESRI Ascii Grid",
+        "@label": "ESRI Ascii Grid"
+      },
+            {
+        "@count": "1",
+        "@name": "OGC:WFS",
+        "@label": "OGC:WFS"
+      }
+    ],
+    "spatialRepresentationTypes":     [
+            {
+        "@count": "2",
+        "@name": "vector",
+        "@label": "Dati vettoriali"
+      },
+            {
+        "@count": "1",
+        "@name": "grid",
+        "@label": "Dati raster"
+      }
+    ],
+    "maintenanceAndUpdateFrequencies":     [
+            {
+        "@count": "1",
+        "@name": "asNeeded",
+        "@label": "Secondo necessità"
+      },
+            {
+        "@count": "1",
+        "@name": "notPlanned",
+        "@label": "Non pianificato"
+      }
+    ],
+    "status": [],
+    "serviceTypes": [],
+    "denominators":     [
+            {
+        "@count": "2",
+        "@name": "10000",
+        "@label": "10000"
+      },
+            {
+        "@count": "1",
+        "@name": "5000",
+        "@label": "5000"
+      }
+    ],
+    "resolutions": []
+  },
+  "metadata":   [
+        {
+      "title": "Ripresa aerea ICE 2009-2011 DSM",
+      "abstract": "Il DSM (Modello Digitale di Superficie) copre tutto il territorio regionale ed è stato acquisito con metodologia uniforme (LIDAR) in standard di livello 4. La risoluzione della griglia (passo) è di 5 m, ottenuta con una precisione in quota di ±0.30 m con un errore massimo di ±0.50 m nelle aree di minor precisione (corrispondenti alle aree boscate).",
+      "lineage": "- volo aereofotogrammetico con rilievo LiDAR\n\n- quota di volo relativa  4500 m\n\n- ricoprimento long. tra il 55% e il 70%\n\n- processamento dei dati GPSINS\n\n- filtraggio e classificazione dei dati LiDAR \n\n- editing manuale dei dati LiDAR classificati\n\n- ottenimento della nube di punti XYZ\n\n- trasformazione al sistema di riferimento ETRS89UTM-zone32N\n\n- interpolazione su griglia regolare (5m)",
+      "responsibleParty":       [
+        "Punto di contatto|resource|Regione Piemonte - A1613B - Sistema informativo territoriale e ambientale||cartografico@regione.piemonte.it||||+390114321376||1|https://www.regione.piemonte.it/web/temi/ambiente-territorio/territorio/infrastruttura-geografica-cartografia",
+        "Punto di contatto|metadata|Regione Piemonte - A1613B - Sistema informativo territoriale e ambientale||cartografico@regione.piemonte.it||||+390114321376||1|https://www.regione.piemonte.it/web/temi/ambiente-territorio/territorio/infrastruttura-geografica-cartografia"
+      ],
+      "validInspire": "-1",
+      "type": "dataset",
+      "legalConstraints":       [
+        "link|http://inspire.ec.europa.eu/metadata-codelist/LimitationsOnPublicAccess/noLimitations|no limitations to public access",
+        "https://creativecommons.org/licenses/by/4.0/deed.it"
+      ],
+      "isHarvested": "n",
+      "displayOrder": "0",
+      "docLocale": "ita",
+      "popularity": "10539",
+      "keyword":       [
+        "RNDT",
+        "EU",
+        "Elevazione",
+        "Regionale",
+        "Mappe di base"
+      ],
+      "publishedForGroup":       [
+        "3",
+        "1"
+      ],
+      "valid_xsd": "1",
+      "identifier": "r_piemon:12a0bdd2-166a-4825-8645-1a4605b70f48",
+      "tempExtentBegin": "2011-12-22t23:00:00.000z",
+      "mdLanguage": "ita",
+      "valid_schematron-rules-iso": "1",
+      "crsDetails":       {
+        "code": "ETRS89-UTM32N",
+        "codeSpace": "",
+        "name": "",
+        "url": "http://www.opengis.net/def/crs/EPSG/0/25832"
+      },
+      "maintenanceAndUpdateFrequency_text": "Non pianificato",
+      "valid_schematron-rules-geonetwork": "1",
+      "format": "ESRI Ascii Grid",
+      "spatialRepresentationType_text": "Dati raster",
+      "inspirethemewithac": "el|Elevazione",
+      "denominator": "5000",
+      "root": "gmd:MD_Metadata",
+      "isTemplate": "n",
+      "valid_schematron-rules-inspire": "1",
+      "valid": "0",
+      "tempExtentEnd": "2012-02-26t23:00:00.000z",
+      "rating": "3",
+      "source": "66786979-6346-41c7-83b6-b42849949e71",
+      "category": "Datasetgeografici",
+      "updateFrequency": "notPlanned",
+      "geoBox": "6.62|44.06|9.21|46.459999084472656",
+      "owner": "6",
+      "recordOwner": "ANNAMARIA BORGARELLO",
+      "defaultTitle": "Ripresa aerea ICE 2009-2011 DSM",
+      "datasetLang": "ita",
+      "topicCat": "imageryBaseMapsEarthCover",
+      "tempExtentPeriod": "2011-12-22t23:00:00.000z|2012-02-26t23:00:00.000z",
+      "creationDate": "2011-12-23",
+      "standardName": "Linee Guida RNDT",
+      "crs": "ETRS89-UTM32N",
+      "logo": "/images/harvesting/RegPiemonte.png",
+      "draft": "n",
+      "keywordGroup":       {
+        "GEMET - INSPIRE themes, version 1.0": [        {
+          "value": "Elevazione",
+          "link": "http://inspire.ec.europa.eu/theme/el"
+        }],
+        "Spatial scope": [        {
+          "value": "Regionale",
+          "link": ""
+        }],
+        "otherKeywords":         [
+                    {
+            "value": "RNDT",
+            "link": ""
+          },
+                    {
+            "value": "EU",
+            "link": ""
+          }
+        ]
+      },
+      "groupOwner": "3",
+      "_locale": "ita",
+      "geonet:info":       {
+        "@xmlns:geonet": "http://www.fao.org/geonetwork",
+        "id": "17935",
+        "uuid": "r_piemon:12a0bdd2-166a-4825-8645-1a4605b70f48",
+        "schema": "iso19139.rndt",
+        "createDate": "2013-08-07T16:26:40",
+        "changeDate": "2021-12-12T21:38:35",
+        "source": "66786979-6346-41c7-83b6-b42849949e71",
+        "isPublishedToAll": "true",
+        "view": "true",
+        "notify": "false",
+        "download": "true",
+        "dynamic": "true",
+        "featured": "false",
+        "selected": "false"
+      }
+    },
+        {
+      "title": "BDTRE - Unita' volumetrica (UN_VOL)",
+      "abstract": "E' il volume elementare riferito ad un edificio. Il termine unità volumetrica indica quindi un corpo costruito la cui sommità è costituita da una superficie piana reale, ad esempio un tetto piano, oppure da una superficie piana ideale che definisce quello che può essere considerato il volume del corpo edificato ai fini di un calcolo, ancorché approssimato, della sua volumetria.\nAppartiene al tema \"Edificato\" della BDTRE (Base Dati Territoriale di Riferimento degli Enti) che raggruppa la definizione degli edifici, intesi come costruzioni stabili, in muratura, legno, pannelli prefabbricati o altro materiale, coperti con un tetto, destinati per la maggioranza dei casi all'abitazione permanente dell'uomo od allo svolgimento delle attività lavorative o ricreativo sportive.",
+      "lineage": "Dati derivanti da un processo di integrazione delle fonti dati disponibili sul territorio regionale (catasto, progetti tematici regionali, procedimenti amministrativi, segnalazioni puntuali, ...), controllati e completati mediante fotointerpretazione.\n\nIl calcolo della quota è stato realizzato da ARPA Piemonte attraverso l'elaborazione dei dati originari e di dati altimetrici derivanti dal volo Regione ICE 2010. In particolare le quote sono state calcolate attraverso analisi delle differenze di medie di valori di DTM, DSM e LAS all'interno di ogni singola unità volumetrica perimetrata o dove non possibile attraverso attribuzione puntuale di valori simbolici. \n\nIl dato attualmente disponibile è dunque derivato dall'unione delle produzioni dei DB Topografici, ove presenti, e dagli edifici, BDTRE  aggiornati al maggio 2015. \n\nAttualmente l'elaborazione non è ancora disponibile su tutto il territorio regionale.",
+      "responsibleParty":       [
+        "Punto di contatto|resource|Regione Piemonte - A1613B - Sistema informativo territoriale e ambientale||cartografico@regione.piemonte.it||||||1|https://www.regione.piemonte.it/web/temi/ambiente-territorio/territorio/infrastruttura-geografica-cartografia",
+        "Punto di contatto|metadata|CSI Piemonte||info-geoportale@regione.piemonte.it||||||1|http://www.csipiemonte.it"
+      ],
+      "validInspire": "-1",
+      "type": "dataset",
+      "legalConstraints":       [
+        "link|http://inspire.ec.europa.eu/metadata-codelist/LimitationsOnPublicAccess/noLimitations|no limitations to public access",
+        "link|http://inspire.ec.europa.eu/metadata-codelist/ConditionsApplyingToAccessAndUse/conditionsUnknown|Condizioni sconosciute"
+      ],
+      "isHarvested": "n",
+      "displayOrder": "0",
+      "docLocale": "ita",
+      "popularity": "4322",
+      "keyword":       [
+        "BDTRE",
+        "Utilizzo del territorio",
+        "classe BDTRE",
+        "RNDT",
+        "EU",
+        "Regionale",
+        "Data Base topografici a grande e grandissima scala",
+        "opendata",
+        "Mappe di base",
+        "Strutture"
+      ],
+      "publishedForGroup":       [
+        "3",
+        "1"
+      ],
+      "valid_xsd": "1",
+      "identifier": "r_piemon:6dacd512-8862-491a-a37b-c032cd54d081",
+      "mdLanguage": "ita",
+      "valid_schematron-rules-iso": "1",
+      "crsDetails":       {
+        "code": "WGS84/UTM 32N",
+        "codeSpace": "",
+        "name": "",
+        "url": "http://www.opengis.net/def/crs/EPSG/0/32632"
+      },
+      "maintenanceAndUpdateFrequency_text": "Secondo necessità",
+      "valid_schematron-rules-geonetwork": "1",
+      "format": "OGC:WFS",
+      "spatialRepresentationType_text": "Dati vettoriali",
+      "inspirethemewithac": "lu|Utilizzo del territorio",
+      "denominator": "10000",
+      "root": "gmd:MD_Metadata",
+      "isTemplate": "n",
+      "valid_schematron-rules-inspire": "1",
+      "valid": "1",
+      "rating": "0",
+      "source": "66786979-6346-41c7-83b6-b42849949e71",
+      "category": "Datasetgeografici",
+      "updateFrequency": "asNeeded",
+      "geoBox": "6.62|44.06|9.21|46.46",
+      "owner": "15",
+      "recordOwner": "ANTONELLA GAMERRO",
+      "revisionDate": "2019-06-15",
+      "link":       [
+        "un_vol - Unita' volumetrica||https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimswms/bdtre_imm?service=WMS&version=1.3.0&request=getCapabilities|Web Map Service (WMS)|Web Map Service (WMS)|1",
+        "un_vol||https://geoservices.csi.it/ms/wfs/taims/rp-01/taimswfs/bdtre_imm?service=WFS&version=1.0.0&request=getCapabilities|Web Feature Service (WFS)|Web Feature Service (WFS)|2"
+      ],
+      "defaultTitle": "BDTRE - Unita' volumetrica (UN_VOL)",
+      "datasetLang": "ita",
+      "topicCat":       [
+        "imageryBaseMapsEarthCover",
+        "structure"
+      ],
+      "creationDate": "2007-01-01",
+      "standardName": "Linee Guida RNDT",
+      "crs": "WGS84/UTM 32N",
+      "logo": "/images/harvesting/RegPiemonte.png",
+      "draft": "n",
+      "keywordGroup":       {
+        "GEMET - INSPIRE themes, version 1.0": [        {
+          "value": "Utilizzo del territorio",
+          "link": "http://inspire.ec.europa.eu/theme/lu"
+        }],
+        "Spatial scope": [        {
+          "value": "Regionale",
+          "link": "http://inspire.ec.europa.eu/metadata-codelist/SpatialScope/regional"
+        }],
+        "Registro dei dati di interesse generale per il RNDT": [        {
+          "value": "Data Base topografici a grande e grandissima scala",
+          "link": "http://registry.geodati.gov.it/rndt-all1/rndt-all1-37"
+        }],
+        "otherKeywords":         [
+                    {
+            "value": "BDTRE",
+            "link": ""
+          },
+                    {
+            "value": "classe BDTRE",
+            "link": ""
+          },
+                    {
+            "value": "RNDT",
+            "link": ""
+          },
+                    {
+            "value": "EU",
+            "link": ""
+          },
+                    {
+            "value": "opendata",
+            "link": ""
+          }
+        ]
+      },
+      "groupOwner": "3",
+      "_locale": "ita",
+      "geonet:info":       {
+        "@xmlns:geonet": "http://www.fao.org/geonetwork",
+        "id": "17840",
+        "uuid": "r_piemon:6dacd512-8862-491a-a37b-c032cd54d081",
+        "schema": "iso19139.rndt",
+        "createDate": "2014-01-23T12:15:02",
+        "changeDate": "2024-12-05T13:51:29",
+        "source": "66786979-6346-41c7-83b6-b42849949e71",
+        "isPublishedToAll": "true",
+        "view": "true",
+        "notify": "false",
+        "download": "true",
+        "dynamic": "true",
+        "featured": "false",
+        "selected": "false"
+      }
+    },
+        {
+      "title": "Arpa Piemonte - Edifici 3D 2017",
+      "abstract": "Il dataset contiene le perimetrazioni delle singole unità volumetriche degli edifici regionali, comprensive  di  quota media.Descrizione dei CAMPI:UUIDcodice univoco unità volumetrica da Bdtre (gli edifici derivati dalla Carta Tecnica non hanno UUID perchè non derivano dalla BDtre).DEScontiene un codice che individua la procedura seguita per l'assegnazione dell'altezza dell'edificio: A0: Quota media valida (fonte dati altimetrici Min Ambiente); A8,B8,C0,C8: Quota media valida (fonte dati altimetrici Regione Piemonte); A1,C1: Verifica puntuale; A5,A6,A7,B5,B7,C4,C5,C7: Correzione automatica dato; A2,A3,C3,B3: Quota non valutabile; To: quota derivata dalla carta tecnica del comune di Torino;ELEValtezza dell'edificio espressa in metri (per la metodologia seguita vedere la PROCEDURA)USOCodice semplificato della destinazione d'uso, attribuito tramite aggregazione dei diversi valori di USO_DESC. Individua tre categorie di edifici:R: ResidenzialeP: ProduttivoS: ServiziUSO_DESC: descrizione per esteso del campo USO:  'agricolturale', 'commerciale', 'allevamento', 'centrale elettrica',... (fonte Bdtre, per quanto riguarda le unità abitative del comune di Torino fonte Carta Tecnica).",
+      "lineage": "Procedura:Le altezze degli edifici sono state calcolate attraverso l'analisi delle differenze dei valori medi di DTM e DSM ricadenti all'interno di ogni singola unità volumetrica perimetrata.Nel caso in cui la quota ottenuta non risultasse valida è stata attribuita, dove possibile, una quota simbolica sulla base delle caratteristiche dell'edificio e della localizzazione dell'edificio stesso.Gli edifici ai quali non è stato possibile attribuire una quota,  è stato assegnato il valore di quota '-999'.Per quanto riguarda gli edifici ricadenti all'interno del comune di Torino la quota assegnata è la quota in gronda reale,  presente nel Database topografico della Città di Torino.                                 Dati utilizzati:Il dato è stato realizzato attraverso elaborazioni delle seguenti fonti:                        Componente vettoriale:- Base Dati Territoriale di Riferimento degli Enti Piemontesi (BDTRE) aggiornamento fine 2016 (rispetto alla precedente versione le Unità volumetriche utilizzate comprendono anche gli aggiornamenti catastali  delle prov. di Torino, Alessandria e Novara).- Data Base Topografico della Carta Tecnica della Città di Torino,  aggiornamento fine 2015                       Componente altimetrica:- Modello digitale del terreno (DTM) 2009-2011 Piemonte ICE(con risoluzione a terra 5 m) acquisito da Regione Piemonte. Per i dettagli consultare:http://www.geoportale.piemonte.it/geonetworkrp/srv/ita/csw?id=r_piemon%3A224de2ac-023e-441c-9ae0-ea493b217a8e&request=GetRecordById&service=CSW&version=2.0.2&namespace=xmlns%28csw=http://www.opengis.net/cat/csw%29&resultType=results&outputSchema=http://www.isotc211.org/2005/gmd&outputFormat=application/xml&typeNames=csw:Record&elementSetName=full&constraintLanguage=CQL_TEXT&constraint_language_version=1.1.0- Modello digitale del terreno (DTM) con risoluzione a terra 1 metro derivante da scansione LiDAR su piattaforma aerea acquisito dal Ministero dell'Ambiente e della Tutela del Territorio e del Mare nell'ambito del Piano Straordinario di Telerilevamento Ambientale. Il rilievo ha interessato le aste fluviali di I e II ordine (ordine gerarchico riportato nel catalogo dei fiumi IGM) dell'intero territorio italiano. Per i dettagli consultare:http://wms.pcn.minambiente.it/ogc?map=/ms_ogc/WMS_v1.3/servizi-LiDAR/LIDAR_PIEMONTE.map&service=wms&request=getCapabilities&version=1.3.0",
+      "resourceConstraints": "Ogni iniziativa di divulgazione delle informazioni contenute nel dataset o da esso derivate (cartogrammi, relazioni, servizi informativi), dovrà sempre citare la fonte del dato originale (autori, proprietario). Per eventuali aggregazioni o rielaborazioni dei dati forniti finalizzate alla realizzazione di prodotti diversi dall'originale, pur permanendo l'obbligo di citazione della fonte, si declina ogni responsabilità.",
+      "responsibleParty":       [
+        "Punto di contatto|resource|Agenzia Regionale per la Protezione dell'Ambiente del Piemonte||webgis@arpa.piemonte.it||||011 19680111||1|http://www.arpa.piemonte.it",
+        "Punto di contatto|metadata|Agenzia Regionale per la Protezione dell'Ambiente del Piemonte||webgis@arpa.piemonte.it||||011 19680111||1|http://www.arpa.piemonte.it"
+      ],
+      "type": "dataset",
+      "legalConstraints":       [
+        "link|http://inspire.ec.europa.eu/metadata-codelist/LimitationsOnPublicAccess/noLimitations|Nessuna Limitazione al Pubblico Accesso",
+        "Vincoli per il mapservice: http://webgis.arpa.piemonte.it/w-metadoc/_Licenze/Licenza_map_service.pdfVincoli per il dataset in scarico dal portale ISPRA: http://www.sinanet.isprambiente.it/it/italian-open-data-license-v2.0"
+      ],
+      "isHarvested": "y",
+      "displayOrder": "0",
+      "docLocale": "ita",
+      "popularity": "4747",
+      "keyword":       [
+        "Edifici",
+        "edifici",
+        "3d",
+        "Regionale",
+        "EU",
+        "RNDT",
+        "Italia",
+        "Piemonte",
+        "edifici",
+        "Carta Tecnica Regionale",
+        "Mappe di base"
+      ],
+      "publishedForGroup": "1",
+      "identifier": "arlpa_to:EDIF_2017",
+      "image": "thumbnail|https://webgis.arpa.piemonte.it/w-metadoc/thumbnail/Edifici_3d_2015.jpg|",
+      "tempExtentBegin": "2011-01-01t00:00:00.000z",
+      "mdLanguage": "ita",
+      "crsDetails":       {
+        "code": "WGS84/UTM 32N",
+        "codeSpace": "",
+        "name": "",
+        "url": "http://www.opengis.net/def/crs/EPSG/0/32632"
+      },
+      "spatialRepresentationType_text": "Dati vettoriali",
+      "inspirethemewithac": "bu|Edifici",
+      "denominator": "10000",
+      "root": "gmd:MD_Metadata",
+      "isTemplate": "n",
+      "valid": "-1",
+      "tempExtentEnd": "2016-01-01t00:00:00.000z",
+      "rating": "0",
+      "source": "c1dc16c5-44f4-4060-b576-bda4caeca439",
+      "geoBox": "6.626637|44.060094|9.214257|46.464440",
+      "owner": "1",
+      "recordOwner": "admin admin",
+      "link":       [
+        "||https://webgis.arpa.piemonte.it/ags/rest/services/topografia_dati_di_base/Edifici_3D_2017/MapServer|WWW:LINK-1.0-http--link|text/html|1",
+        "||https://webgis.arpa.piemonte.it/ags/services/topografia_dati_di_base/Edifici_3D_2017/MapServer/WMSServer?request=GetCapabilities&service=WMS|WMS|WMS|2"
+      ],
+      "defaultTitle": "Arpa Piemonte - Edifici 3D 2017",
+      "datasetLang": "ita",
+      "topicCat": "imageryBaseMapsEarthCover",
+      "tempExtentPeriod": "2011-01-01t00:00:00.000z|2016-01-01t00:00:00.000z",
+      "publicationDate": "2017-12-15",
+      "creationDate": "2017",
+      "crs": "WGS84/UTM 32N",
+      "logo": "/images/harvesting/ArpaPiemonte.png",
+      "draft": "n",
+      "keywordGroup":       {
+        "GEMET - INSPIRE themes, version 1.0": [        {
+          "value": "Edifici",
+          "link": "http://inspire.ec.europa.eu/theme/bu"
+        }],
+        "GEMET - Concepts, version 2.4":         [
+                    {
+            "value": "edifici",
+            "link": ""
+          },
+                    {
+            "value": "3d",
+            "link": ""
+          }
+        ],
+        "Spatial scope": [        {
+          "value": "Regionale",
+          "link": "http://inspire.ec.europa.eu/metadata-codelist/SpatialScope/regional"
+        }],
+        "otherKeywords":         [
+                    {
+            "value": "EU",
+            "link": ""
+          },
+                    {
+            "value": "RNDT",
+            "link": ""
+          },
+                    {
+            "value": "Italia",
+            "link": ""
+          },
+                    {
+            "value": "Piemonte",
+            "link": ""
+          },
+                    {
+            "value": "edifici",
+            "link": ""
+          },
+                    {
+            "value": "Carta Tecnica Regionale",
+            "link": ""
+          }
+        ]
+      },
+      "groupOwner": "3994914",
+      "_locale": "ita",
+      "geonet:info":       {
+        "@xmlns:geonet": "http://www.fao.org/geonetwork",
+        "id": "4888886",
+        "uuid": "arlpa_to:EDIF_2017-12-21-11:00",
+        "schema": "iso19139.rndt",
+        "createDate": "2015-12-21",
+        "changeDate": "2015-12-21",
+        "source": "c1dc16c5-44f4-4060-b576-bda4caeca439",
+        "isPublishedToAll": "true",
+        "view": "true",
+        "notify": "false",
+        "download": "true",
+        "dynamic": "true",
+        "featured": "false",
+        "selected": "false"
+      }
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+ERROR 4: dtm_test.tif: No such file or directory
+gdalinfo failed - unable to open 'dtm_test.tif'.

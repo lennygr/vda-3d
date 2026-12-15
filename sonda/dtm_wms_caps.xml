@@ -1,0 +1,213 @@
+<?xml version='1.0' encoding="UTF-8" standalone="no" ?>
+<WMS_Capabilities version="1.3.0"  xmlns="http://www.opengis.net/wms"   xmlns:sld="http://www.opengis.net/sld"   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"   xmlns:ms="http://mapserver.gis.umn.edu/mapserver"   xmlns:inspire_common="http://inspire.ec.europa.eu/schemas/common/1.0"   xmlns:inspire_vs="http://inspire.ec.europa.eu/schemas/inspire_vs/1.0"   xsi:schemaLocation="http://www.opengis.net/wms http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd  http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/sld_capabilities.xsd  http://inspire.ec.europa.eu/schemas/inspire_vs/1.0  http://inspire.ec.europa.eu/schemas/inspire_vs/1.0/inspire_vs.xsd http://mapserver.gis.umn.edu/mapserver https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;service=WMS&amp;version=1.3.0&amp;request=GetSchemaExtension">
+
+<!-- MapServer version 6.2.0 OUTPUT=GIF OUTPUT=PNG OUTPUT=JPEG OUTPUT=KML SUPPORTS=PROJ SUPPORTS=GD SUPPORTS=AGG SUPPORTS=FREETYPE SUPPORTS=CAIRO SUPPORTS=OPENGL SUPPORTS=ICONV SUPPORTS=WMS_SERVER SUPPORTS=WMS_CLIENT SUPPORTS=WFS_SERVER SUPPORTS=WFS_CLIENT SUPPORTS=WCS_SERVER SUPPORTS=SOS_SERVER SUPPORTS=FASTCGI SUPPORTS=THREADS SUPPORTS=GEOS SUPPORTS=POINT_Z_M INPUT=JPEG INPUT=POSTGIS INPUT=ORACLESPATIAL INPUT=OGR INPUT=GDAL INPUT=SHAPEFILE -->
+
+<Service>
+  <Name>WMS</Name>
+  <Title>RIPRESA AEREA ICE 2009-2011 - DTM 5</Title>
+  <Abstract>Ripresa aerea ICE 2009-2011 DTM 5 - Geoservizio wms</Abstract>
+  <KeywordList>
+      <Keyword>DTM</Keyword>
+      <Keyword>Geoportale</Keyword>
+      <Keyword>utilizzo del territorio</Keyword>
+      <Keyword>cartografia</Keyword>
+      <Keyword vocabulary="ISO">infoMapAccessService</Keyword>
+  </KeywordList>
+  <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;"/>
+  <ContactInformation>
+    <ContactPersonPrimary>
+      <ContactPerson>none</ContactPerson>
+      <ContactOrganization>Regione Piemonte - A16110 - Infrastruttura geografica, strumenti e tecnologie per il governo del territorio</ContactOrganization>
+    </ContactPersonPrimary>
+      <ContactPosition>owner</ContactPosition>
+  <ContactElectronicMailAddress>cartografico@regione.piemonte.it</ContactElectronicMailAddress>
+  </ContactInformation>
+  <Fees>no conditions apply</Fees>
+  <AccessConstraints>None</AccessConstraints>
+  <MaxWidth>2048</MaxWidth>
+  <MaxHeight>2048</MaxHeight>
+</Service>
+
+<Capability>
+  <Request>
+    <GetCapabilities>
+      <Format>text/xml</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </GetCapabilities>
+    <GetMap>
+      <Format>image/png</Format>
+      <Format>image/png; mode=8bit</Format>
+      <Format>image/gif</Format>
+      <Format>image/jpeg</Format>
+      <Format>image/tiff</Format>
+      <Format>application/x-pdf</Format>
+      <Format>image/svg+xml</Format>
+      <Format>application/vnd.google-earth.kml+xml</Format>
+      <Format>application/vnd.google-earth.kmz</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </GetMap>
+    <GetFeatureInfo>
+      <Format>text/plain</Format>
+      <Format>application/vnd.ogc.gml</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </GetFeatureInfo>
+    <sld:DescribeLayer>
+      <Format>text/xml</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </sld:DescribeLayer>
+    <sld:GetLegendGraphic>
+      <Format>image/png</Format>
+      <Format>image/png; mode=8bit</Format>
+      <Format>image/gif</Format>
+      <Format>image/jpeg</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </sld:GetLegendGraphic>
+    <ms:GetStyles>
+      <Format>text/xml</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </ms:GetStyles>
+  </Request>
+  <Exception>
+    <Format>XML</Format>
+    <Format>INIMAGE</Format>
+    <Format>BLANK</Format>
+  </Exception>
+  <sld:UserDefinedSymbolization SupportSLD="1" UserLayer="0" UserStyle="1" RemoteWFS="0" InlineFeature="0" RemoteWCS="0"/>
+  <inspire_vs:ExtendedCapabilities>
+<!-- WARNING: Mandatory metadata '..._inspire_metadataurl_href' was missing in this context. -->
+    <inspire_common:SupportedLanguages>
+      <inspire_common:DefaultLanguage><inspire_common:Language>ita</inspire_common:Language></inspire_common:DefaultLanguage>
+    </inspire_common:SupportedLanguages>
+    <inspire_common:ResponseLanguage><inspire_common:Language>ita</inspire_common:Language></inspire_common:ResponseLanguage>
+  </inspire_vs:ExtendedCapabilities>
+  <Layer>
+    <Name>wms_ICE_DTM_Piemonte</Name>
+    <Title>RIPRESA AEREA ICE 2009-2011 - DTM 5</Title>
+    <Abstract>Ripresa aerea ICE 2009-2011 DTM 5 - Geoservizio wms</Abstract>
+    <KeywordList>
+        <Keyword>DTM</Keyword>
+        <Keyword>Geoportale</Keyword>
+        <Keyword>utilizzo del territorio</Keyword>
+        <Keyword>cartografia</Keyword>
+        <Keyword vocabulary="ISO">infoMapAccessService</Keyword>
+    </KeywordList>
+    <CRS>EPSG:32632</CRS>
+    <CRS>EPSG:32633</CRS>
+    <CRS>EPSG:23032</CRS>
+    <CRS>EPSG:3064</CRS>
+    <CRS>EPSG:4326</CRS>
+    <CRS>EPSG:4258</CRS>
+    <CRS>EPSG:3035</CRS>
+    <CRS>EPSG:3034</CRS>
+    <CRS>EPSG:3044</CRS>
+    <CRS>EPSG:3045</CRS>
+    <CRS>EPSG:3004</CRS>
+    <CRS>EPSG:3003</CRS>
+    <CRS>EPSG:23033</CRS>
+    <CRS>EPSG:3065</CRS>
+    <CRS>EPSG:32634</CRS>
+    <CRS>EPSG:4806</CRS>
+    <CRS>EPSG:4265</CRS>
+    <CRS>EPSG:4230</CRS>
+    <CRS>EPSG:4670</CRS>
+    <CRS>EPSG:4267</CRS>
+    <CRS>EPSG:4269</CRS>
+    <CRS>EPSG:900913</CRS>
+    <CRS>EPSG:25832</CRS>
+    <CRS>EPSG:3857</CRS>
+    <EX_GeographicBoundingBox>
+        <westBoundLongitude>6.2675</westBoundLongitude>
+        <eastBoundLongitude>9.47885</eastBoundLongitude>
+        <southBoundLatitude>43.8758</southBoundLatitude>
+        <northBoundLatitude>46.6401</northBoundLatitude>
+    </EX_GeographicBoundingBox>
+    <BoundingBox CRS="EPSG:32632"
+                minx="290748" miny="4.86138e+06" maxx="536649" maxy="5.16517e+06" />
+    <Style>
+       <Name>default</Name>
+       <Title>default</Title>
+       <LegendURL width="100" height="170">
+          <Format>image/png</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=wms_ICE_DTM_Piemonte&amp;format=image/png&amp;STYLE=default"/>
+       </LegendURL>
+    </Style>
+    <Layer queryable="1" opaque="0" cascaded="0">
+        <Name>DTM</Name>
+        <Title>DTM</Title>
+        <Abstract>RIPRESA AEREA ICE 2009-2011 - DTM 5</Abstract>
+        <CRS>EPSG:32632</CRS>
+        <CRS>EPSG:32633</CRS>
+        <CRS>EPSG:23032</CRS>
+        <CRS>EPSG:3064</CRS>
+        <CRS>EPSG:4326</CRS>
+        <CRS>EPSG:4258</CRS>
+        <CRS>EPSG:3035</CRS>
+        <CRS>EPSG:3034</CRS>
+        <CRS>EPSG:3044</CRS>
+        <CRS>EPSG:3045</CRS>
+        <CRS>EPSG:3004</CRS>
+        <CRS>EPSG:3003</CRS>
+        <CRS>EPSG:23033</CRS>
+        <CRS>EPSG:3065</CRS>
+        <CRS>EPSG:32634</CRS>
+        <CRS>EPSG:4806</CRS>
+        <CRS>EPSG:4265</CRS>
+        <CRS>EPSG:4230</CRS>
+        <CRS>EPSG:4670</CRS>
+        <CRS>EPSG:4267</CRS>
+        <CRS>EPSG:4269</CRS>
+        <CRS>EPSG:900913</CRS>
+        <CRS>EPSG:25832</CRS>
+        <CRS>EPSG:3857</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>6.2675</westBoundLongitude>
+            <eastBoundLongitude>9.47885</eastBoundLongitude>
+            <southBoundLatitude>43.8758</southBoundLatitude>
+            <northBoundLatitude>46.6401</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:32632"
+                    minx="290748" miny="4.86138e+06" maxx="536649" maxy="5.16517e+06" />
+        <Style>
+          <Name>default</Name>
+          <Title>default</Title>
+          <LegendURL width="100" height="170">
+             <Format>image/png</Format>
+             <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://geomap.reteunitaria.piemonte.it/ws/taims/rp-01/taimsdtmwms/wms_ice_2009_2011_dtm?language=ita&amp;version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=DTM&amp;format=image/png&amp;STYLE=default"/>
+          </LegendURL>
+        </Style>
+        <MaxScaleDenominator>4e+06</MaxScaleDenominator>
+    </Layer>
+  </Layer>
+</Capability>
+</WMS_Capabilities>
