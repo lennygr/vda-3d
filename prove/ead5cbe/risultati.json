@@ -1,0 +1,936 @@
+{
+ "url": "http://127.0.0.1:8000/",
+ "quando": "2026-12-16T01:23:35.490Z",
+ "viste": [
+  {
+   "dev": "pc",
+   "view": "orta",
+   "finito_s": 5,
+   "fine": {
+    "s": 9,
+    "richieste": 23,
+    "MB": 13.5,
+    "in_corso": 0,
+    "s404": 5,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 70,
+      "tris": 2365440
+     },
+     "max": {
+      "calls": 70,
+      "tris": 2365440
+     },
+     "frames": 21
+    },
+    "net": "13 MB caricati · 43 tasselli",
+    "q": " ",
+    "heapMB": 102,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 10,
+     "MB": 0.74,
+     "s404": 5
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 0.85,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.61,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 2,
+     "MB": 3.54,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 2,
+     "MB": 3.4,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 2,
+     "MB": 2.78,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "pc",
+   "view": "stresa",
+   "finito_s": 5,
+   "fine": {
+    "s": 9,
+    "richieste": 22,
+    "MB": 9.6,
+    "in_corso": 0,
+    "s404": 5,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 107,
+      "tris": 3364906
+     },
+     "max": {
+      "calls": 107,
+      "tris": 3364906
+     },
+     "frames": 20
+    },
+    "net": "9 MB caricati · 63 tasselli",
+    "q": " ",
+    "heapMB": 85,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 10,
+     "MB": 0.75,
+     "s404": 5
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 0.85,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.61,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 1.06,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 2,
+     "MB": 3.19,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 2,
+     "MB": 1.73,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "pc",
+   "view": "macugnaga",
+   "finito_s": 7,
+   "fine": {
+    "s": 11,
+    "richieste": 20,
+    "MB": 9.1,
+    "in_corso": 0,
+    "s404": 5,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 55,
+      "tris": 1669658
+     },
+     "max": {
+      "calls": 55,
+      "tris": 1669658
+     },
+     "frames": 18
+    },
+    "net": "9 MB caricati · 47 tasselli",
+    "q": " ",
+    "heapMB": 66,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 10,
+     "MB": 0.75,
+     "s404": 5
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 0.85,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.61,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 2.48,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 1,
+     "MB": 1.51,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 1,
+     "MB": 1.46,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "pc",
+   "view": "biella",
+   "finito_s": 4,
+   "fine": {
+    "s": 8,
+    "richieste": 21,
+    "MB": 8.9,
+    "in_corso": 0,
+    "s404": 5,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 73,
+      "tris": 2466517
+     },
+     "max": {
+      "calls": 73,
+      "tris": 2466517
+     },
+     "frames": 20
+    },
+    "net": "9 MB caricati · 44 tasselli",
+    "q": " ",
+    "heapMB": 74,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 10,
+     "MB": 0.75,
+     "s404": 5
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 0.85,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.15,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 2,
+     "MB": 2.66,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 2,
+     "MB": 2.32,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "pc",
+   "view": "domodossola",
+   "finito_s": 5,
+   "fine": {
+    "s": 9,
+    "richieste": 24,
+    "MB": 15.6,
+    "in_corso": 0,
+    "s404": 5,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 73,
+      "tris": 2452146
+     },
+     "max": {
+      "calls": 73,
+      "tris": 2452146
+     },
+     "frames": 20
+    },
+    "net": "15 MB caricati · 47 tasselli",
+    "q": " ",
+    "heapMB": 106,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 10,
+     "MB": 0.75,
+     "s404": 5
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 0.85,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.61,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 3,
+     "MB": 4.12,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 2,
+     "MB": 4.35,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 2,
+     "MB": 3.17,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "pc",
+   "view": "novara",
+   "finito_s": 8,
+   "fine": {
+    "s": 12,
+    "richieste": 23,
+    "MB": 7.6,
+    "in_corso": 0,
+    "s404": 5,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 108,
+      "tris": 3649536
+     },
+     "max": {
+      "calls": 108,
+      "tris": 3649536
+     },
+     "frames": 23
+    },
+    "net": "7 MB caricati · 61 tasselli",
+    "q": " ",
+    "heapMB": 99,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 10,
+     "MB": 0.74,
+     "s404": 5
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 0.85,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.15,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 1.06,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 2,
+     "MB": 1.57,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 3,
+     "MB": 1.86,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "tel",
+   "view": "orta",
+   "finito_s": 3,
+   "fine": {
+    "s": 7,
+    "richieste": 20,
+    "MB": 7,
+    "in_corso": 0,
+    "s404": 5,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 45,
+      "tris": 1520640
+     },
+     "max": {
+      "calls": 45,
+      "tris": 1520640
+     },
+     "frames": 20
+    },
+    "net": "7 MB caricati · 25 tasselli",
+    "q": " ",
+    "heapMB": 68,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 10,
+     "MB": 0.75,
+     "s404": 5
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 0.85,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.61,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 1.06,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 1,
+     "MB": 1.19,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 1,
+     "MB": 1.19,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "tel",
+   "view": "stresa",
+   "finito_s": 3,
+   "fine": {
+    "s": 7,
+    "richieste": 22,
+    "MB": 9.6,
+    "in_corso": 0,
+    "s404": 5,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 54,
+      "tris": 1554372
+     },
+     "max": {
+      "calls": 54,
+      "tris": 1554372
+     },
+     "frames": 22
+    },
+    "net": "9 MB caricati · 31 tasselli",
+    "q": " ",
+    "heapMB": 85,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 10,
+     "MB": 0.75,
+     "s404": 5
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 0.85,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.61,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 1.06,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 2,
+     "MB": 3.19,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 2,
+     "MB": 1.73,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "tel",
+   "view": "macugnaga",
+   "finito_s": 4,
+   "fine": {
+    "s": 8,
+    "richieste": 20,
+    "MB": 9.1,
+    "in_corso": 0,
+    "s404": 5,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 84,
+      "tris": 2756228
+     },
+     "max": {
+      "calls": 84,
+      "tris": 2756228
+     },
+     "frames": 23
+    },
+    "net": "9 MB caricati · 59 tasselli",
+    "q": " ",
+    "heapMB": 72,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 10,
+     "MB": 0.75,
+     "s404": 5
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 0.85,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.61,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 2.48,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 1,
+     "MB": 1.51,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 1,
+     "MB": 1.46,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "tel",
+   "view": "biella",
+   "finito_s": 3,
+   "fine": {
+    "s": 7,
+    "richieste": 21,
+    "MB": 8.9,
+    "in_corso": 0,
+    "s404": 5,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 41,
+      "tris": 1385472
+     },
+     "max": {
+      "calls": 41,
+      "tris": 1385472
+     },
+     "frames": 19
+    },
+    "net": "9 MB caricati · 21 tasselli",
+    "q": " ",
+    "heapMB": 70,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 10,
+     "MB": 0.74,
+     "s404": 5
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 0.85,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.15,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 1.81,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 2,
+     "MB": 2.66,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 1,
+     "MB": 1.32,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "tel",
+   "view": "domodossola",
+   "finito_s": 4,
+   "fine": {
+    "s": 8,
+    "richieste": 23,
+    "MB": 14.9,
+    "in_corso": 0,
+    "s404": 5,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 57,
+      "tris": 1926144
+     },
+     "max": {
+      "calls": 57,
+      "tris": 1926144
+     },
+     "frames": 20
+    },
+    "net": "14 MB caricati · 34 tasselli",
+    "q": " ",
+    "heapMB": 93,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 10,
+     "MB": 0.75,
+     "s404": 5
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 0.85,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.61,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 2,
+     "MB": 3.45,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 2,
+     "MB": 4.35,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 2,
+     "MB": 3.17,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "tel",
+   "view": "novara",
+   "finito_s": 3,
+   "fine": {
+    "s": 7,
+    "richieste": 21,
+    "MB": 6.4,
+    "in_corso": 0,
+    "s404": 5,
+    "falliti": 0,
+    "annullati": 0,
+    "gl": {
+     "last": {
+      "calls": 40,
+      "tris": 1351680
+     },
+     "max": {
+      "calls": 40,
+      "tris": 1351680
+     },
+     "frames": 19
+    },
+    "net": "6 MB caricati · 20 tasselli",
+    "q": " ",
+    "heapMB": 73,
+    "qual": "Auto"
+   },
+   "serie": [],
+   "perTipo": {
+    "altro": {
+     "n": 10,
+     "MB": 0.75,
+     "s404": 5
+    },
+    "terreno5": {
+     "n": 1,
+     "MB": 0.85,
+     "s404": 0
+    },
+    "terreno6": {
+     "n": 1,
+     "MB": 1.15,
+     "s404": 0
+    },
+    "terreno7": {
+     "n": 1,
+     "MB": 1.06,
+     "s404": 0
+    },
+    "terreno8": {
+     "n": 1,
+     "MB": 1.04,
+     "s404": 0
+    },
+    "terreno9": {
+     "n": 2,
+     "MB": 1.28,
+     "s404": 0
+    }
+   },
+   "errori": [],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  }
+ ],
+ "volo": [
+  {
+   "dev": "pc",
+   "view": "orta",
+   "letture": [
+    {
+     "l": "planata 2 s",
+     "q": "92 km/h · quota 889 m · 601 m dal suolo",
+     "modo": "fly",
+     "toast": "Muovi il mouse per guidare (clic per agganciarlo) · spazio: razzo"
+    },
+    {
+     "l": "dopo il razzo",
+     "q": "124 km/h · quota 886 m · 598 m dal suolo · razzo",
+     "modo": "fly",
+     "toast": "Muovi il mouse per guidare (clic per agganciarlo) · spazio: razzo"
+    },
+    {
+     "l": "cabrata 1,5 s",
+     "q": "135 km/h · quota 871 m · 583 m dal suolo",
+     "modo": "fly",
+     "toast": "Muovi il mouse per guidare (clic per agganciarlo) · spazio: razzo"
+    },
+    {
+     "l": "picchiata 3 s",
+     "q": "137 km/h · quota 869 m · 581 m dal suolo",
+     "modo": "fly",
+     "toast": "Muovi il mouse per guidare (clic per agganciarlo) · spazio: razzo"
+    },
+    {
+     "l": "a terra dopo 16 s",
+     "q": " ",
+     "modo": "walk",
+     "toast": "Schianto a 277 km/h"
+    },
+    {
+     "l": "decollo con razzo da terra",
+     "q": "118 km/h · quota 293 m · 5 m dal suolo · razzo",
+     "modo": "fly",
+     "toast": "Schianto a 277 km/h"
+    }
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  },
+  {
+   "dev": "tel",
+   "view": "macugnaga",
+   "letture": [
+    {
+     "l": "planata 2 s",
+     "q": "97 km/h · quota 4272 m · 1078 m dal suolo",
+     "modo": "fly",
+     "toast": "Trascina per guidare · Razzo per accelerare"
+    },
+    {
+     "l": "dopo il razzo",
+     "q": "125 km/h · quota 4261 m · 1110 m dal suolo · razzo",
+     "modo": "fly",
+     "toast": "Trascina per guidare · Razzo per accelerare"
+    }
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "error: Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  }
+ ]
+}
