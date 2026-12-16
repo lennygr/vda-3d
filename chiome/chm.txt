@@ -1,74 +1,14 @@
 [     0s] tiles ['120221213', '120221231', '120221233', '120221302', '120221320', '120221322']
-[    13s] 120221213 size 65536 65536 Byte nodata None 391 MB
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: for band 1, destination nodata value has been clamped to 0, the original value being out of range.
-[    88s] 120221213 warped
-[   100s] 120221231 size 65536 65536 Byte nodata None 621 MB
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: for band 1, destination nodata value has been clamped to 0, the original value being out of range.
-[   165s] 120221231 warped
-[   173s] 120221233 size 65536 65536 Byte nodata None 410 MB
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: for band 1, destination nodata value has been clamped to 0, the original value being out of range.
-[   241s] 120221233 warped
-[   250s] 120221302 size 65536 65536 Byte nodata None 600 MB
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: for band 1, destination nodata value has been clamped to 0, the original value being out of range.
-[   320s] 120221302 warped
-[   330s] 120221320 size 65536 65536 Byte nodata None 657 MB
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: for band 1, destination nodata value has been clamped to 0, the original value being out of range.
-[   387s] 120221320 warped
-[   392s] 120221322 size 65536 65536 Byte nodata None 248 MB
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: Value 0 in the source dataset has been changed to 1 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-Warning 1: for band 1, destination nodata value has been clamped to 0, the original value being out of range.
-[   445s] 120221322 warped
-Traceback (most recent call last):
-  File "/home/runner/work/vda-3d/vda-3d/tools/pn_chm.py", line 65, in <module>
-    g = np.lib.format.open_memmap(out, mode='w+', dtype=np.uint16, shape=(H, W))
-  File "/usr/lib/python3/dist-packages/numpy/lib/_format_impl.py", line 966, in open_memmap
-    with open(os.fspath(filename), mode + 'b') as fp:
-         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'chm/chm.npy'
+[    10s] 120221213 size 65536 65536 Byte nodata None srs PROJCS["WGS 84 / Pseudo-Mercator",GEOGCS 391 MB
+[    26s] 120221213 done 9119 x 8741
+[    39s] 120221231 size 65536 65536 Byte nodata None srs PROJCS["WGS 84 / Pseudo-Mercator",GEOGCS 621 MB
+[    59s] 120221231 done 9043 x 11013
+[    71s] 120221233 size 65536 65536 Byte nodata None srs PROJCS["WGS 84 / Pseudo-Mercator",GEOGCS 410 MB
+[    87s] 120221233 done 8966 x 9556
+[   102s] 120221302 size 65536 65536 Byte nodata None srs PROJCS["WGS 84 / Pseudo-Mercator",GEOGCS 600 MB
+[   115s] 120221302 done 6291 x 8770
+[   130s] 120221320 size 65536 65536 Byte nodata None srs PROJCS["WGS 84 / Pseudo-Mercator",GEOGCS 657 MB
+[   147s] 120221320 done 6368 x 10917
+[   153s] 120221322 size 65536 65536 Byte nodata None srs PROJCS["WGS 84 / Pseudo-Mercator",GEOGCS 248 MB
+[   168s] 120221322 done 6444 x 9431
+[   170s] done, cells with canopy data 445546314 of 445546314
