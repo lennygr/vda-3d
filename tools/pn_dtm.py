@@ -125,7 +125,7 @@ for pg in ([zone] if zone.geom_type == 'Polygon' else list(zone.geoms)):
         dr.polygon([((x - x0) / CS - 0.5, (y1 - y) / CS - 0.5) for x, y in hole.coords], fill=0)
 m = np.asarray(img, dtype=bool); del img, dr
 g = np.lib.format.open_memmap(os.path.join(A.out, 'g9.npy'), mode='w+', dtype=np.uint16, shape=(H, W))
-band = gdal.Open(mos).GetRasterBand(1)
+mds = gdal.Open(mos); band = mds.GetRasterBand(1)
 valid = 0
 for r in range(0, H, 2048):
     h = min(2048, H - r)
