@@ -42,3 +42,15 @@ Al massimo 3 richieste in parallelo verso i server della Regione.
 ## Visualizzatore
 `web/build.py` genera `web/index.html` dal visualizzatore della Valle (src/base.html = prova-elytra) con sostituzioni
 verificate e le parti portate da claude/vda-edifici (src/port_*.js). Sfondo nero, interfaccia in italiano, un solo file.
+
+## Stato al 16/12/2026 (notte)
+- Fatto su Actions: terreno 5 m (24 fogli, 6.735 km² validi, t/ 128 MB), mondo (460.798 edifici, ~13,9 milioni di alberi
+  dalle chiome Meta, 5.146 nomi, 1.759 laghi con il Lago Maggiore completato dall'API OSM, 10.505 ponti; c/+f/ ~80 MB),
+  foto aeree ICE 2009-2011 (piemonte-orto, 1.084 MB: L9 814 MB) — sito senza foto 208 MB.
+- Prove headless (ramo piemonte-log, prove/bb52439): 12 viste pc/telefono senza errori JS e senza 404.
+- Anteprima pubblicata come artifact privato su claude.ai (senza foto, per i limiti di caricamento):
+  https://claude.ai/artifact/RN8HQ31VW6tv98Do8PwvM6 (slug c54e6f65-4378-4509-99cb-0ab27b6d48b1).
+- Manca: i repository per GitHub Pages (l'utente li crea: piemonte-nord-3d, piemonte-nord-3d-orto, piemonte-nord-3d-orto2),
+  poi `tools/pn_pages.sh` da una sessione che può fare push su di essi, e Pages (main, /root) su tutti e tre.
+- Migliorie possibili: altezze edifici dal BDTRE (unità volumetriche), DTM 1 m MASE PST (fiumi e laghi), terreno oltre
+  confine (Lombardia/Svizzera) intorno al Lago Maggiore, foto AGEA 2024 se un giorno raggiungibile.
