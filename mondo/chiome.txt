@@ -1,1 +1,1 @@
-chiome: no (alberi sintetici nei boschi OSM)
+chiome: si
