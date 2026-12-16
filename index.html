@@ -1151,7 +1151,7 @@ function buildLakes(J) {
     for (const t of THREE.ShapeUtils.triangulateShape(outer, holes)) {
       const [a, b, c] = t.map(k => all[k]);
       for (const p of (b.y - a.y) * (c.x - a.x) - (b.x - a.x) * (c.y - a.y) > 0 ? [a, b, c] : [a, c, b]) {   // front face up
-        g.P.push(p.x, z, p.y); g.UV.push((p.x + g.ox) * WATER_UV, (p.y + g.oz) * WATER_UV);
+        g.P.push(p.x, z + 0.35, p.y); g.UV.push((p.x + g.ox) * WATER_UV, (p.y + g.oz) * WATER_UV);
       }
     }
     for (const p of outer) g.r = Math.max(g.r, Math.hypot(p.x - AR / 2, p.y - AR / 2));
