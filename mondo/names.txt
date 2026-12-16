@@ -1,2 +1,2 @@
 region area km2 6596 comuni 1204
-names 5146 {'citta': 19, 'comune': 287, 'paese': 224, 'frazione': 2340, 'cima': 1291, 'colle': 562, 'rifugio': 92, 'bivacco': 90, 'lago': 189, 'ghiacciaio': 52}
+names 5147 {'citta': 19, 'comune': 287, 'paese': 224, 'frazione': 2340, 'cima': 1291, 'colle': 562, 'rifugio': 92, 'bivacco': 90, 'lago': 190, 'ghiacciaio': 52}

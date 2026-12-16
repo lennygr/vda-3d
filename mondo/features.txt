@@ -1,11 +1,11 @@
 [     0s] window [0, 29058, 0, 15333] projection pyproj
-[     7s] osm {'copertura': 117976, 'acque': 63413, 'strade': 217997, 'edifici': 531423}
-[    15s] landcover drawn
-[    19s] roads drawn 160006 cables 101
-[    30s] buildings drawn 531423
-[    73s] canopy cells 95437708 trees 5168537 of which without DSM 0
-[   122s] buildings 460802
-[   193s] class tiles MB {5: 0.2, 6: 0.6, 7: 1.8, 8: 5.4, 9: 14.2}
-[   227s] lines 46506
-[   233s] feature areas 88 49.0 MB buildings 460798
-193	total
+[     9s] osm {'copertura': 117978, 'acque': 63413, 'strade': 217997, 'edifici': 531423}
+[    19s] landcover drawn
+[    24s] roads drawn 160006 cables 101
+[    39s] buildings drawn 531423
+[    95s] canopy cells 95433069 trees 13861057 of which without DSM 0
+[   159s] buildings 460802
+[   251s] class tiles MB {5: 0.2, 6: 0.6, 7: 1.8, 8: 5.4, 9: 14.2}
+[   295s] lines 46474
+[   311s] feature areas 88 64.4 MB buildings 460798
+208	total

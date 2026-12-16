@@ -1,2 +1,4 @@
 Lago Maggiore -> relation 11758
--rw-r--r-- 1 runner runner 241081191 Dec 16 01:52 /tmp/pm.pbf
+api 200 1920363
+-rw-r--r-- 1 runner runner 1920363 Dec 16 02:04 /tmp/fix_11758.osm
+-rw-r--r-- 1 runner runner 241127208 Dec 16 02:04 /tmp/pm.pbf
