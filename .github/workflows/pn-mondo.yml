@@ -42,7 +42,8 @@ jobs:
           fi
       - name: OpenStreetMap
         run: |
-          tools/pn_pbf.sh /tmp/pm.pbf
+          tools/pn_pbf.sh /tmp/pm0.pbf
+          tools/pn_osmfix.sh /tmp/pm0.pbf /tmp/pm.pbf "Lago Maggiore" | tee log/osmfix.txt
           B=$(/usr/bin/python3 -c "import json;from shapely.geometry import shape;from shapely.ops import unary_union;g=unary_union([shape(f['geometry']) for f in json.load(open('grid/province.geojson'))['features']]).bounds;print('%.4f,%.4f,%.4f,%.4f'%(g[0]-0.03,g[1]-0.03,g[2]+0.03,g[3]+0.03))")
           echo "bbox $B" | tee log/osm.txt
           osmium extract -b $B -s smart /tmp/pm.pbf -o /tmp/area.pbf --overwrite

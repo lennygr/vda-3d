@@ -425,7 +425,7 @@ def main():
         P = reduce2(P, back)
         o = o - s_k / 2 if back else o + s_k / 2
         levels[k - 1] = (P, o)
-    del cls
+    WATER_CLS = cls; del cls                                         # kept for the water lines (see below)
 
     def cls_tile(k, tx_, ty_):
         P, o = levels[k]
@@ -541,12 +541,21 @@ def main():
         if ln is None or len(ln) < 2:
             continue
         d = densify(ln, 4.0 / CELL)                                         # a point every 4 m
-        d = d[(d[:, 0] >= c0) & (d[:, 0] < c1 - 1) & (d[:, 1] >= r0) & (d[:, 1] < r1 - 1)]
-        if len(d) < 2:
+        ok = (d[:, 0] >= c0) & (d[:, 0] < c1 - 1) & (d[:, 1] >= r0) & (d[:, 1] < r1 - 1)
+        if ok.sum() < 2:
             continue
-        z = dtm_at(d); ok = z > 0; d, z = d[ok], z[ok]
-        if len(d) >= 2:
-            emit(LT.get(typ, 3), wd, d, z + 3); nl += 1
+        z = np.zeros(len(d)); z[ok] = dtm_at(d[ok]); ok &= z > 0
+        if WATER_CLS is not None and CELL >= 4:                             # no line over lakes and wide rivers (blue already)
+            ci = np.clip(np.rint(d[:, 0]).astype(np.int64) - c0, 0, WATER_CLS.shape[1] - 1)
+            ri = np.clip(np.rint(d[:, 1]).astype(np.int64) - r0, 0, WATER_CLS.shape[0] - 1)
+            ok &= WATER_CLS[ri, ci] != CL['water']
+        # split at the gaps instead of joining across them with a straight segment
+        idx = np.flatnonzero(ok)
+        if len(idx) < 2:
+            continue
+        for run in np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1):
+            if len(run) >= 2:
+                emit(LT.get(typ, 3), wd, d[run], z[run] + 3); nl += 1
     for typ, ln in cables:
         d = ln[(ln[:, 0] >= c0) & (ln[:, 0] < c1 - 1) & (ln[:, 1] >= r0) & (ln[:, 1] < r1 - 1)]
         if len(d) < 2:
