@@ -1,0 +1,9 @@
+bbox 7.8314,45.1295,8.8729,46.4943
+  Timestamps:
+  Number of nodes: 8498451
+  Number of ways: 984500
+  Number of relations: 12591
+copertura 117976
+acque 63413
+strade 217997
+edifici 531423

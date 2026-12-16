@@ -1,0 +1,10 @@
+lake polygons 2281 -> 2261
+400 31 files decoded
+600 49 files decoded
+800 57 files decoded
+1200 83 files decoded
+1400 101 files decoded
+1600 101 files decoded
+1800 107 files decoded
+2000 117 files decoded
+written 1762 skipped 499

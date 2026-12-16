@@ -1,0 +1,25 @@
+bridge ways 12622
+bridges 12455
+0 6 files decoded
+500 91 files decoded
+1000 110 files decoded
+1500 119 files decoded
+2000 123 files decoded
+2500 123 files decoded
+3000 125 files decoded
+3500 125 files decoded
+4500 125 files decoded
+5000 127 files decoded
+5500 127 files decoded
+6000 127 files decoded
+6500 127 files decoded
+7000 127 files decoded
+7500 127 files decoded
+8000 127 files decoded
+8500 130 files decoded
+9000 130 files decoded
+10000 130 files decoded
+11000 130 files decoded
+11500 130 files decoded
+12000 130 files decoded
+written 10505 skipped 1950
