@@ -404,7 +404,8 @@ function oApply(t) {                           // pick the finest loaded photo f
 }
 async function oLoad(e) {
   const ctl = e.ctl = new AbortController();
-  const r = await fetch(`${ORTO}${e.k}/${e.x >> 4}_${e.y >> 4}/${e.x}_${e.y}.${OM.fmt || 'avif'}`, { signal: ctl.signal });
+  const ob = OM.base && OM.base[e.k] ? new URL(OM.base[e.k], new URL(ORTO, location.href)).href : ORTO;   // levels split over several sites
+  const r = await fetch(`${ob}${e.k}/${e.x >> 4}_${e.y >> 4}/${e.x}_${e.y}.${OM.fmt || 'avif'}`, { signal: ctl.signal });
   if (!r.ok) throw new Error('orto ' + r.status);
   const blob = await r.blob(); bytesTotal += blob.size;
   const bmp = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });   // decoded off the main thread
