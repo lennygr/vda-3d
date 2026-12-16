@@ -1,6 +1,6 @@
 name: pn-prove
 # Piemonte Nord 3D: headless Chrome tests of the site on branch piemonte-sito (+ photos of piemonte-orto in orto/),
-# served locally (run 2). Screenshots and counts on branch piemonte-log, folder prove/<sha>.
+# served locally (run 3, con foto). Screenshots and counts on branch piemonte-log, folder prove/<sha>.
 on:
   push:
     branches: [piemonte]
