@@ -44,32 +44,46 @@ for x in np.linspace(x0, x1, 60):
         lo, la = inv.transform(x, y)
         keys.add(qk(lo, la))
 log('tiles', sorted(keys))
-grid = '/tmp/chm_grid.tif'
-drv = gdal.GetDriverByName('GTiff')
-ds = drv.Create(grid, W, H, 1, gdal.GDT_Float32, ['TILED=YES', 'COMPRESS=LZW', 'BIGTIFF=YES'])
-ds.SetGeoTransform((x0, CS, 0, y1, 0, -CS)); ds.SetProjection('EPSG:32632')
-b = ds.GetRasterBand(1); b.SetNoDataValue(-1); b.Fill(-1); ds = None
+os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+g = np.lib.format.open_memmap(out, mode='w+', dtype=np.uint16, shape=(H, W))
+for r in range(0, H, 4096):
+    g[r:r + 4096] = 65535
+from pyproj import CRS
+cov = 0
 for k in sorted(keys):
     p = f'/tmp/{k}.tif'
     r = subprocess.run(['curl', '-sfL', '--retry', '4', '-m', '1800', '-o', p, URL.format(k)])
     if r.returncode != 0 or not os.path.exists(p):
         log('missing', k); continue
-    src = gdal.Open(p); sb = src.GetRasterBand(1)
-    log(k, 'size', src.RasterXSize, src.RasterYSize, gdal.GetDataTypeName(sb.DataType), 'nodata', sb.GetNoDataValue(), round(os.path.getsize(p) / 1e6), 'MB')
-    gdal.Warp(grid, p, resampleAlg='max', srcNodata=sb.GetNoDataValue(), dstNodata=-1, multithread=True,
-              warpOptions=['NUM_THREADS=ALL_CPUS'], warpMemoryLimit=2048)
-    src = None
-    if '--keep' not in sys.argv:
-        os.remove(p)
-    log(k, 'warped')
-g = np.lib.format.open_memmap(out, mode='w+', dtype=np.uint16, shape=(H, W))
-band = gdal.Open(grid).GetRasterBand(1)
-cov = 0
-for r in range(0, H, 2048):
-    h = min(2048, H - r)
-    a = band.ReadAsArray(0, r, W, h)
-    bad = ~np.isfinite(a) | (a < 0) | (a > 90)
-    q = np.clip(np.rint(a * 10), 0, 900).astype(np.uint16); q[bad] = 65535
-    g[r:r + h] = q; cov += int((~bad).sum())
+    src = gdal.Open(p); sb = src.GetRasterBand(1); gt = src.GetGeoTransform()
+    nd = sb.GetNoDataValue()
+    log(k, 'size', src.RasterXSize, src.RasterYSize, gdal.GetDataTypeName(sb.DataType), 'nodata', nd, 'srs', src.GetProjection()[:40], round(os.path.getsize(p) / 1e6), 'MB')
+    cx = [gt[0], gt[0] + gt[1] * src.RasterXSize]; cy = [gt[3], gt[3] + gt[5] * src.RasterYSize]
+    fwd = Transformer.from_crs(CRS.from_wkt(src.GetProjection()), 32632, always_xy=True)
+    pts = [fwd.transform(a, b) for a in (cx[0], (cx[0] + cx[1]) / 2, cx[1]) for b in (cy[0], (cy[0] + cy[1]) / 2, cy[1])]
+    bx0 = max(x0, min(q[0] for q in pts)); bx1 = min(x1, max(q[0] for q in pts))
+    by0 = max(y0, min(q[1] for q in pts)); by1 = min(y1, max(q[1] for q in pts))
+    if bx1 <= bx0 or by1 <= by0:
+        log(k, 'outside'); os.remove(p); continue
+    c0 = int((bx0 - x0) // CS); c1 = int(-(-(bx1 - x0) // CS)); r0 = int((y1 - by1) // CS); r1 = int(-(-(y1 - by0) // CS))
+    tmp = '/tmp/w.tif'
+    gdal.Warp(tmp, src, outputBounds=(x0 + c0 * CS, y1 - r1 * CS, x0 + c1 * CS, y1 - r0 * CS), xRes=CS, yRes=CS,
+              dstSRS='EPSG:32632', resampleAlg='max', srcNodata=nd, dstNodata=-1, outputType=gdal.GDT_Float32,
+              multithread=True, warpOptions=['NUM_THREADS=ALL_CPUS'], warpMemoryLimit=2048, creationOptions=['TILED=YES'])
+    src = None; os.remove(p)
+    wd = gdal.Open(tmp); wb = wd.GetRasterBand(1)
+    for rr in range(0, r1 - r0, 2048):
+        h = min(2048, r1 - r0 - rr)
+        a = wb.ReadAsArray(0, rr, c1 - c0, h)
+        ok = np.isfinite(a) & (a >= 0) & (a <= 90)
+        cur = np.asarray(g[r0 + rr:r0 + rr + h, c0:c1])
+        q = np.clip(np.rint(a * 10), 0, 900).astype(np.uint16)
+        upd = ok & ((cur == 65535) | (q > cur))
+        cur = np.where(upd, q, cur)
+        g[r0 + rr:r0 + rr + h, c0:c1] = cur
+    wd = None; os.remove(tmp)
+    log(k, 'done', c1 - c0, 'x', r1 - r0)
 g.flush()
+for r in range(0, H, 4096):
+    cov += int((np.asarray(g[r:r + 4096]) != 65535).sum())
 log('done, cells with canopy data', cov, 'of', W * H)
