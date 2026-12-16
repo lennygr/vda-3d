@@ -1,9 +1,9 @@
 [     0s] area km2 6596
-[   135s] query points 550 sheets 25 ['19', '20', '35', '36', '51', '52', '53', '71', '72', '73', '74', '92', '93', '94', '95', '114', '115', '116', '117', '135', '136', '137', '138', '157', '158']
-[   238s] sheet not available 74 https://www.datigeo-piem-download.it/static/regp01/DTM5_ICE/RIPRESA_AEREA_ICE_2009_2011_DTM-SDO_CTR_FOGLI50-74-EPSG32632-TIF.zip: <HTTPError 404: 'Not Found'>
-[   238s] downloaded 24 948 MB
-[   242s] tifs 24 first DTM5_114.tif gt (394830.0, 5.0, 0.0, 5049720.0, 0.0, -5.0) type Float32 nodata -99.0 srs PROJCS["WGS 84 / UTM zone 32N",GEOGCS["WGS 84",DATUM["WGS_19
-[   242s] grid 15333 x 29058 xll 411290.0 yll 5000750.0
+[   170s] query points 550 sheets 25 ['19', '20', '35', '36', '51', '52', '53', '71', '72', '73', '74', '92', '93', '94', '95', '114', '115', '116', '117', '135', '136', '137', '138', '157', '158']
+[   275s] sheet not available 74 https://www.datigeo-piem-download.it/static/regp01/DTM5_ICE/RIPRESA_AEREA_ICE_2009_2011_DTM-SDO_CTR_FOGLI50-74-EPSG32632-TIF.zip: <HTTPError 404: 'Not Found'>
+[   275s] downloaded 24 948 MB
+[   280s] tifs 24 first DTM5_114.tif gt (394830.0, 5.0, 0.0, 5049720.0, 0.0, -5.0) type Float32 nodata -99.0 srs PROJCS["WGS 84 / UTM zone 32N",GEOGCS["WGS 84",DATUM["WGS_19
+[   280s] grid 15333 x 29058 xll 411290.0 yll 5000750.0
 Warning 1: Value -9999 in the source dataset has been changed to -9999 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
 Warning 1: Value -9999 in the source dataset has been changed to -9999 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
 Warning 1: Value -9999 in the source dataset has been changed to -9999 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
@@ -53,22 +53,5 @@ Warning 1: Value -9999 in the source dataset has been changed to -9999 in the de
 Warning 1: Value -9999 in the source dataset has been changed to -9999 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
 Warning 1: Value -9999 in the source dataset has been changed to -9999 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
 Warning 1: Value -9999 in the source dataset has been changed to -9999 in the destination dataset to avoid being treated as NoData. To avoid this, select a different NoData value for the destination dataset.
-[   266s] mosaic written
-Traceback (most recent call last):
-  File "/home/runner/work/vda-3d/vda-3d/tools/pn_dtm.py", line 132, in <module>
-    a = band.ReadAsArray(0, r, W, h).astype(np.float64)
-        ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
-  File "/usr/lib/python3/dist-packages/osgeo/gdal.py", line 10549, in ReadAsArray
-    return gdal_array.BandReadAsArray(self, xoff, yoff,
-           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
-                                       win_xsize, win_ysize,
-                                       ^^^^^^^^^^^^^^^^^^^^^
-    ...<2 lines>...
-                                       callback=callback,
-                                       ^^^^^^^^^^^^^^^^^^
-                                       callback_data=callback_data)
-                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3/dist-packages/osgeo/gdal_array.py", line 617, in BandReadAsArray
-    buf_type = band.DataType
-               ^^^^^^^^^^^^^
-TypeError: in method 'Band_DataType_get', argument 1 of type 'GDALRasterBandShadow *'
+[   304s] mosaic written
+[   320s] done, valid km2 6735.4
