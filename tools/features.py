@@ -199,6 +199,7 @@ def main():
     ap.add_argument('--max-cls-level', type=int, default=9)
     ap.add_argument('--tree-p', type=float, default=0.15, help='trees per forest cell without DSM (cells >= 4 m)')
     ap.add_argument('--dsm-trees-only', action='store_true', help='the DSM is a canopy model: do not use it for buildings')
+    ap.add_argument('--canopy-p', type=float, default=0.10, help='extra trees per canopy cell (cells >= 4 m)')
     A = ap.parse_args()
     r0, r1, c0, c1 = A.win
     h, w = r1 - r0, c1 - c0
@@ -328,6 +329,9 @@ def main():
         score = np.where(canopy, ndsm.astype(np.int32) * 8 + jit, -1)
         mx = ndimage.maximum_filter(score, size=5 if CELL <= 2 else 3, mode='constant', cval=-1)
         tops = (score == mx) & canopy & (ndsm >= 30)
+        if CELL >= 4:                                                   # coarse grid: one crown per cell is too sparse
+            hx = ((yy * 2654435761 ^ xx * 40503 ^ (yy * xx) * 97) & 0xffffffff).astype(np.int64)
+            tops |= canopy & (ndsm >= 40) & (((hx >> 4) & 1023) < int(A.canopy_p * 1024))
         tops[:ia] = False; tops[ib:] = False
         ty, tx = np.nonzero(tops)
         TX.append(tx.astype(np.int32)); TY.append((ty + aa).astype(np.int32))

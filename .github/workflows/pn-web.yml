@@ -13,13 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          cp web/index.html /tmp/index.html
+          cp web/index.html /tmp/index.html; cp web/README.md /tmp/README.md
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           for i in 1 2 3 4 5; do
             git fetch -q --depth 1 origin piemonte-sito || exit 0
             git checkout -q -f -B piemonte-sito FETCH_HEAD && git clean -fdxq
-            cp /tmp/index.html index.html; touch .nojekyll; git add index.html .nojekyll
+            cp /tmp/index.html index.html; cp /tmp/README.md README.md; touch .nojekyll; git add index.html README.md .nojekyll
             git diff --cached --quiet && exit 0
             git commit -qm "Visualizzatore ${GITHUB_SHA::7}" && git push -q origin HEAD:piemonte-sito && exit 0
             sleep 15

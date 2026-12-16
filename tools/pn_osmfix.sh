@@ -9,9 +9,9 @@ for q in "$@"; do
        python3 -c "import json,sys;r=[x for x in json.load(sys.stdin) if x.get('osm_type')=='relation'];r.sort(key=lambda x: x.get('class')!='natural');print(r[0]['osm_id'] if r else '')")
   echo "$q -> relation $id"; [ -n "$id" ] || continue
   f=/tmp/fix_$id.osm
-  curl -s -m 300 -A "$UA" -o "$f" "https://api.openstreetmap.org/api/0.6/relation/$id/full" && [ -s "$f" ] && \
-    osmium sort -q "$f" -o "$f.pbf" --overwrite && files+=("$f.pbf") && ls -la "$f"
+  curl -s -m 300 -A "$UA" -w "api %{http_code} %{size_download}\n" -o "$f" "https://api.openstreetmap.org/api/0.6/relation/$id/full" && [ -s "$f" ] && \
+    osmium sort "$f" -o "$f.pbf" --overwrite && files+=("$f.pbf") && ls -la "$f"
   sleep 2
 done
-if [ ${#files[@]} -gt 0 ]; then osmium merge -q "$in" "${files[@]}" -o "$out" --overwrite; else cp "$in" "$out"; fi
+if [ ${#files[@]} -gt 0 ]; then osmium merge "$in" "${files[@]}" -o "$out" --overwrite; else cp "$in" "$out"; fi
 ls -la "$out"

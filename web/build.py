@@ -30,9 +30,9 @@ s = s[:i] + ('<p>Verbano-Cusio-Ossola, Novara, Biella e Vercelli · terreno LiDA
              '  <div id="srch" role="search"><input id="sq" type="search" placeholder="Cerca un luogo" aria-label="Cerca un luogo" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sl" aria-autocomplete="list"><ul id="sl" role="listbox" aria-label="Suggerimenti"></ul></div>') + s[j:]
 i = s.index('<span>DTM e DSM: Regione Autonoma'); j = s.index('</span>', i) + 7
 s = s[:i] + ('<span>DTM: Regione Piemonte, Ripresa aerea ICE 2009-2011, <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>'
-             ' · Mappa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributori OpenStreetMap</a> (ODbL)</span>') + s[j:]
+             ' · Chiome: Meta e WRI, CC BY 4.0 · Mappa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributori OpenStreetMap</a> (ODbL)</span>') + s[j:]
 i = s.index('<span id="oattr" hidden>'); j = s.index('</span>', i) + 7
-s = s[:i] + ('<span id="oattr" hidden>Ortofoto: Regione Piemonte – <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>'
+s = s[:i] + ('<span id="oattr" hidden>Foto aeree: Ripresa aerea ICE 2009-2011, Regione Piemonte – <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>'
              ' – modificata (ricampionata, ritagliata e compressa per la visualizzazione 3D)</span>') + s[j:]
 rep("""<button data-lay="water" aria-pressed="true">Acque</button><button data-lay="cover" aria-pressed="true">Colori suolo</button>""",
     """<button data-lay="brg" aria-pressed="true">Ponti</button><button data-lay="water" aria-pressed="true">Acque</button><button data-lay="cover" aria-pressed="true">Colori suolo</button><button data-lay="names" aria-pressed="true">Nomi</button>""")
