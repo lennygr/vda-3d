@@ -91,7 +91,7 @@ rep("""  if (drawn) { dirty = false; updateSunLight(); select(); selectShadow();
     """  if (drawn) { dirty = false; updateSunLight(); select(); selectShadow(); shadowCheck(); renderer.render(scene, camera); }
   updateLabels(drawn);""")
 rep("""    if (OM) { $('#surf').hidden = false; $('#oattr').hidden = false; }""",
-    """    if (OM) { $('#surf').hidden = false; $('#oattr').hidden = false; }
+    """    if (OM) { $('#surf').hidden = false; $('#oattr').hidden = false; if (OM.px > 256) DEV.otex = Math.round(DEV.otex * (MOBILE ? 0.6 : 0.8)); }
     const lakesP = fetch('lakes.json').then(r => r.ok ? r.json() : null).catch(() => null);
     const bridgesP = fetch('bridges.json').then(r => r.ok ? r.json() : null).catch(() => null);
     const namesP = fetch('names.json').then(r => r.ok ? r.json() : null).catch(() => null);""")
@@ -100,6 +100,12 @@ rep("""    $('#load').classList.add('gone'); canvas.focus(); loop();""",
     lakesP.then(J => { if (J) { buildLakes(J); dirty = true; } });
     bridgesP.then(J => { if (J) { buildBridges(J); dirty = true; } });
     namesP.then(J => { if (J) { initNames(J); labDirty = true; } });""")
+
+# ---- photo tiles: format and size from orto.json (Valle d'Aosta: avif, 256 px)
+rep("const r = await fetch(`${ORTO}${e.k}/${e.x >> 4}_${e.y >> 4}/${e.x}_${e.y}.avif`, { signal: ctl.signal });",
+    "const r = await fetch(`${ORTO}${e.k}/${e.x >> 4}_${e.y >> 4}/${e.x}_${e.y}.${OM.fmt || 'avif'}`, { signal: ctl.signal });")
+rep("u.oLod.value = Math.max(0, Math.log2(6 / (tu.oSpan.value / tu.oRect.value.z / 256)));",
+    "u.oLod.value = Math.max(0, Math.log2(6 / (tu.oSpan.value / tu.oRect.value.z / (OM.px || 256))));")
 
 for bad in ('Valle', 'Aosta', 'vda-3d', 'ED50'):
     left = [ln.strip()[:100] for ln in s.split('\n') if bad in ln]

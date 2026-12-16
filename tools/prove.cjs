@@ -5,14 +5,15 @@ const { chromium } = require('playwright-core');
 const fs = require('fs'), path = require('path');
 const [, , BASE, OUT] = process.argv;
 fs.mkdirSync(OUT, { recursive: true });
-const VIEWS = { aosta: '368750,5066450,700,150,38', courmayeur: '342600,5074000,5000,195,20', fine: '369400,5065300,260,250,35' };
+const VIEWS = JSON.parse(process.env.VIEWS || '{}');
+if (!Object.keys(VIEWS).length) Object.assign(VIEWS, { orta: '453807,5071732,3000,200,35', stresa: '463534,5081822,4000,250,30', macugnaga: '419890,5091123,7000,270,25', biella: '425944,5046267,2500,0,40', domodossola: '445369,5107068,5000,180,30', novara: '470440,5032567,3000,0,45' });
 const DEVICES = {
   pc: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
   tel: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
 };
 const SETTLE_MAX = 150e3;
 // qualità fissa «Media» per confronti ripetibili (con il rendering software la qualità Auto dipende dal caso)
-const QHOOK = `try { localStorage.setItem('vda-q', '1'); } catch (e) {}`;
+const QHOOK = `try { localStorage.setItem('vda-q', '1'); localStorage.setItem('pn-q', '1'); } catch (e) {}`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // draw call e triangoli per fotogramma (pass delle ombre compreso)
@@ -36,7 +37,7 @@ function netLog(page) {
   const L = { req: 0, done: 0, failed: 0, aborted: 0, s404: 0, bytes: 0, pending: new Set(), lastChange: Date.now(), byKind: {}, errors: [] };
   const kind = u => {
     let m;
-    if ((m = u.match(/vda-3d-orto\/(\d+)\//))) return 'foto' + m[1];
+    if ((m = u.match(/(?:vda-3d-orto|orto)\/(\d+)\//))) return 'foto' + m[1];
     if ((m = u.match(/\/t\/(\d+)\//))) return 'terreno' + m[1];
     if ((m = u.match(/\/c\/(\d+)\//))) return 'colori' + m[1];
     if (/\/f\/\d+_\d+\.png/.test(u)) return 'oggetti';
@@ -137,7 +138,7 @@ async function fresh(fn) { const b = await launch(); try { return await fn(b); }
     fs.writeFileSync(path.join(OUT, 'risultati.json'), JSON.stringify(res, null, 1));
     console.log(dev, view, JSON.stringify(res.viste.at(-1).fine || res.viste.at(-1)));
   }
-  for (const [dev, view] of [['pc', 'aosta'], ['tel', 'courmayeur']]) {
+  for (const [dev, view] of [['pc', Object.keys(VIEWS)[0]], ['tel', Object.keys(VIEWS)[2] || Object.keys(VIEWS)[0]]]) {
     try { res.volo.push(await fresh(b => flight(b, dev, view))); } catch (e) { res.volo.push({ dev, view, errore: String(e) }); }
     console.log('volo', JSON.stringify(res.volo.at(-1)));
   }

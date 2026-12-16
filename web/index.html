@@ -404,7 +404,7 @@ function oApply(t) {                           // pick the finest loaded photo f
 }
 async function oLoad(e) {
   const ctl = e.ctl = new AbortController();
-  const r = await fetch(`${ORTO}${e.k}/${e.x >> 4}_${e.y >> 4}/${e.x}_${e.y}.avif`, { signal: ctl.signal });
+  const r = await fetch(`${ORTO}${e.k}/${e.x >> 4}_${e.y >> 4}/${e.x}_${e.y}.${OM.fmt || 'avif'}`, { signal: ctl.signal });
   if (!r.ok) throw new Error('orto ' + r.status);
   const blob = await r.blob(); bytesTotal += blob.size;
   const bmp = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });   // decoded off the main thread
@@ -1074,7 +1074,7 @@ function bldRange(a, t, d) {
     const u = mats[mi].userData.u, tu = t.pmat.userData.u;
     u.oMap.value = tu.oMap.value; u.oRect.value.copy(tu.oRect.value); u.oSpan.value = tu.oSpan.value;
     u.oOrg.value.set(t.ox - a.ox, t.oz - a.oz);
-    u.oLod.value = Math.max(0, Math.log2(6 / (tu.oSpan.value / tu.oRect.value.z / 256)));
+    u.oLod.value = Math.max(0, Math.log2(6 / (tu.oSpan.value / tu.oRect.value.z / (OM.px || 256))));
   }
   const gr = g.groups, last = gr[gr.length - 1];
   if (mi === 0 && last && last.materialIndex === 0 && last.start + last.count === s0) last.count += s1 - s0;
@@ -1160,7 +1160,9 @@ function buildLakes(J) {
     geo.setAttribute('position', new THREE.Float32BufferAttribute(g.P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(g.UV, 2));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(n * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); geo.computeBoundingSphere();
     const m = new THREE.Mesh(geo, matWL); m.position.set(g.ox, 0, g.oz); m.receiveShadow = true; m.visible = false;
-    m.userData.box = new THREE.Box3(new THREE.Vector3(g.ox, -100, g.oz), new THREE.Vector3(g.ox + AR, 5000, g.oz + AR));
+    geo.computeBoundingBox();                      // a big lake reaches far beyond the area of its first vertex
+    const bb = geo.boundingBox;
+    m.userData.box = new THREE.Box3(new THREE.Vector3(g.ox + Math.min(0, bb.min.x), -100, g.oz + Math.min(0, bb.min.z)), new THREE.Vector3(g.ox + Math.max(AR, bb.max.x), 5000, g.oz + Math.max(AR, bb.max.z)));
     terrain.add(m); lakeGroups.push(m);
   }
 }
@@ -1821,7 +1823,7 @@ function loop() {
     const om = fetch(ORTO + 'orto.json').then(r => r.ok ? r.json() : null).catch(() => null);
     FX = await fetch('features.json').then(r => r.ok ? r.json() : null).catch(() => null);
     OM = await om;
-    if (OM) { $('#surf').hidden = false; $('#oattr').hidden = false; }
+    if (OM) { $('#surf').hidden = false; $('#oattr').hidden = false; if (OM.px > 256) DEV.otex = Math.round(DEV.otex * (MOBILE ? 0.6 : 0.8)); }
     const lakesP = fetch('lakes.json').then(r => r.ok ? r.json() : null).catch(() => null);
     const bridgesP = fetch('bridges.json').then(r => r.ok ? r.json() : null).catch(() => null);
     const namesP = fetch('names.json').then(r => r.ok ? r.json() : null).catch(() => null);

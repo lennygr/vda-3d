@@ -1,0 +1,34 @@
+name: pn-chiome
+# Piemonte Nord 3D: canopy height (Meta/WRI 1 m, CC BY 4.0) on the 5 m grid, kept in the Actions cache for pn-mondo.
+on:
+  push:
+    branches: [piemonte]
+    paths: ['.github/workflows/pn-chiome.yml', 'tools/pn_chm.py']
+permissions:
+  contents: write
+concurrency: { group: pn-chiome, cancel-in-progress: true }
+jobs:
+  chiome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti
+        run: |
+          sudo apt-get -qq update >/dev/null
+          sudo apt-get -qq install -y gdal-bin python3-gdal python3-numpy python3-pyproj python3-shapely >/dev/null
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+          mkdir -p log; cp tools/pn_log.sh /tmp/pn_log.sh
+      - uses: actions/cache/restore@v4
+        with: { path: grid, key: pn-grid-v1-none, restore-keys: pn-grid-v1- }
+      - name: Altezza delle chiome sulla griglia 5 m
+        run: |
+          ls -la grid
+          /usr/bin/python3 -W ignore tools/pn_chm.py grid/g9.npy.json grid/area32632.json chm/chm.npy 2>&1 | tee log/chm.txt
+          zstd -q -T0 -3 chm/chm.npy -o chm/chm.npy.zst && rm chm/chm.npy && ls -la chm
+        env: { PYTHONUNBUFFERED: '1' }
+      - uses: actions/cache/save@v4
+        with: { path: chm, key: 'pn-chm-v1-${{ github.run_id }}' }
+      - name: Log
+        if: always()
+        run: bash /tmp/pn_log.sh log chiome

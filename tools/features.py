@@ -198,6 +198,7 @@ def main():
     ap.add_argument('--dsm-off', nargs=2, type=int, default=[0, 0])
     ap.add_argument('--max-cls-level', type=int, default=9)
     ap.add_argument('--tree-p', type=float, default=0.15, help='trees per forest cell without DSM (cells >= 4 m)')
+    ap.add_argument('--dsm-trees-only', action='store_true', help='the DSM is a canopy model: do not use it for buildings')
     A = ap.parse_args()
     r0, r1, c0, c1 = A.win
     h, w = r1 - r0, c1 - c0
@@ -325,7 +326,7 @@ def main():
         yy = np.arange(aa, bb, dtype=np.int64)[:, None] + r0; xx = np.arange(w, dtype=np.int64)[None, :] + c0
         jit = ((yy * 73856093 ^ xx * 19349663) & 7).astype(np.int32)
         score = np.where(canopy, ndsm.astype(np.int32) * 8 + jit, -1)
-        mx = ndimage.maximum_filter(score, size=5, mode='constant', cval=-1)
+        mx = ndimage.maximum_filter(score, size=5 if CELL <= 2 else 3, mode='constant', cval=-1)
         tops = (score == mx) & canopy & (ndsm >= 30)
         tops[:ia] = False; tops[ib:] = False
         ty, tx = np.nonzero(tops)
@@ -374,7 +375,7 @@ def main():
         d_s = np.zeros_like(d_t)
         ra, ca = r0 + by0c - dR, c0 + bx0c - dC
         sa, sb, ta, tb = max(0, ra), min(dsm_m.shape[0], ra + d_t.shape[0]), max(0, ca), min(dsm_m.shape[1], ca + d_t.shape[1])
-        if sb > sa and tb > ta:
+        if sb > sa and tb > ta and not A.dsm_trees_only:
             d_s[sa - ra:sb - ra, ta - ca:tb - ca] = dsm_m[sa:sb, ta:tb]
         ring_dil = ndimage.binary_dilation(m, iterations=1)
         tv = d_t[ring_dil & (d_t > 0)]

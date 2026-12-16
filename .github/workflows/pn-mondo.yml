@@ -1,0 +1,94 @@
+name: pn-mondo
+# Piemonte Nord 3D: land cover, trees, buildings, water and cable lines (features.py), place names, lakes, bridges.
+# Needs the grid cached by pn-terreno and the terrain on branch piemonte-sito; commits the layers there.
+on:
+  push:
+    branches: [piemonte]
+    paths: ['.github/workflows/pn-mondo.yml', 'tools/features.py', 'tools/names.py', 'tools/lakes.py', 'tools/bridges.py', 'tools/osm_geofabrik.py']
+permissions:
+  contents: write
+concurrency: { group: pn-mondo, cancel-in-progress: true }
+jobs:
+  mondo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: piemonte }
+      - name: Strumenti
+        run: |
+          sudo apt-get -qq update >/dev/null
+          sudo apt-get -qq install -y gdal-bin python3-gdal python3-numpy python3-scipy python3-pil python3-pyproj python3-shapely osmium-tool >/dev/null
+          mkdir -p log; cp tools/pn_log.sh /tmp/pn_log.sh
+      - uses: actions/cache/restore@v4
+        with: { path: grid, key: pn-grid-v1-none, restore-keys: pn-grid-v1- }
+      - name: Griglia e terreno pubblicato
+        run: |
+          ls -la grid
+          zstd -q -d grid/g9.npy.zst -o grid/g9.npy && rm grid/g9.npy.zst
+          git fetch -q --depth 1 origin piemonte-sito && mkdir -p site && git --work-tree=site checkout FETCH_HEAD -- . && git reset -q
+          ls site; du -sh site/t
+          /usr/bin/python3 tools/pn_quicklook.py grid/g9.npy log/quicklook.png 12 | tee log/quicklook.txt
+      - uses: actions/cache/restore@v4
+        id: chm
+        with: { path: chm, key: pn-chm-v1-none, restore-keys: pn-chm-v1- }
+      - name: Chiome (se disponibili) -> pseudo-DSM
+        run: |
+          if [ -s chm/chm.npy.zst ]; then
+            zstd -q -d chm/chm.npy.zst -o chm/chm.npy && /usr/bin/python3 tools/pn_pseudodsm.py grid/g9.npy chm/chm.npy grid/dsm.npy && rm chm/chm.npy
+            echo "DSM=grid/dsm.npy" >> $GITHUB_ENV; echo "DSMOPT=--dsm-trees-only" >> $GITHUB_ENV; echo "chiome: si" | tee log/chiome.txt
+          else
+            echo "DSM=none" >> $GITHUB_ENV; echo "DSMOPT=" >> $GITHUB_ENV; echo "chiome: no (alberi sintetici nei boschi OSM)" | tee log/chiome.txt
+          fi
+      - name: OpenStreetMap
+        run: |
+          tools/pn_pbf.sh /tmp/pm.pbf
+          B=$(/usr/bin/python3 -c "import json;from shapely.geometry import shape;from shapely.ops import unary_union;g=unary_union([shape(f['geometry']) for f in json.load(open('grid/province.geojson'))['features']]).bounds;print('%.4f,%.4f,%.4f,%.4f'%(g[0]-0.03,g[1]-0.03,g[2]+0.03,g[3]+0.03))")
+          echo "bbox $B" | tee log/osm.txt
+          osmium extract -b $B -s smart /tmp/pm.pbf -o /tmp/area.pbf --overwrite
+          osmium fileinfo -e /tmp/area.pbf | grep -E "Number of (nodes|ways|relations)|Timestamp" | tee -a log/osm.txt
+          osmium export /tmp/area.pbf -f geojsonseq --geometry-types=linestring,polygon -o /tmp/area.geojsonseq --overwrite
+          mkdir -p osm && /usr/bin/python3 tools/osm_geofabrik.py /tmp/area.geojsonseq osm | tee -a log/osm.txt && ls -la osm
+      - name: Colori del suolo, alberi, edifici, acque
+        run: |
+          rm -rf site/c site/f site/features.json
+          /usr/bin/python3 -W ignore tools/features.py grid/g9.npy $DSM osm site/manifest.json site --max-cls-level 9 --tree-p 0.15 $DSMOPT 2>&1 | tee log/features.txt | tail -20
+          du -sh site/c site/f; du -scm site/t site/c site/f | tail -1
+      - name: Nomi dei luoghi
+        continue-on-error: true
+        run: |
+          B=$(cat log/osm.txt | head -1 | cut -d' ' -f2)
+          osmium tags-filter /tmp/pm.pbf n/place=city,town,village,hamlet nwr/natural=peak,saddle,glacier,water n/mountain_pass=yes nwr/tourism=alpine_hut,wilderness_hut nwr/water=lake,reservoir -o /tmp/sel-pm.pbf --overwrite
+          for c in valais ticino; do
+            curl -sfL -m 600 --speed-limit 100000 --speed-time 60 -o /tmp/$c.pbf https://download.openstreetmap.fr/extracts/europe/switzerland/$c-latest.osm.pbf && \
+              osmium tags-filter /tmp/$c.pbf n/natural=peak,saddle nwr/natural=glacier n/mountain_pass=yes -o /tmp/sel-$c.pbf --overwrite || echo "no $c"
+          done
+          osmium merge /tmp/sel-*.pbf -o /tmp/sel.pbf --overwrite
+          osmium export /tmp/sel.pbf -f geojsonseq --geometry-types=point,linestring,polygon -o /tmp/sel.geojsonseq --overwrite
+          osmium tags-filter /tmp/pm.pbf r/boundary=administrative -o /tmp/b.pbf --overwrite
+          osmium export /tmp/b.pbf -f geojsonseq --geometry-types=polygon -o /tmp/b.geojsonseq --overwrite
+          /usr/bin/python3 tools/names.py /tmp/sel.geojsonseq /tmp/b.geojsonseq site/names.json 32632 'Verbano-Cusio-Ossola,Novara,Biella,Vercelli' 2>&1 | tee log/names.txt | tail -5
+      - name: Laghi
+        continue-on-error: true
+        run: |
+          cd tools && /usr/bin/python3 -W ignore lakes.py ../osm/copertura.json.gz ../site ../site/lakes.json 2>&1 | tee ../log/lakes.txt | tail -4
+      - name: Ponti
+        continue-on-error: true
+        run: |
+          cd tools && /usr/bin/python3 -W ignore bridges.py ../osm/strade.json.gz ../site ../site/bridges.json 2>&1 | tee ../log/bridges.txt | tail -4
+      - name: Pubblica sul ramo piemonte-sito
+        run: |
+          cp web/index.html site/index.html; touch site/.nojekyll
+          ls -la site; du -scm site/* | tail -1 | tee -a log/features.txt
+          mv site /tmp/site; mv log /tmp/log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git fetch -q --depth 1 origin piemonte-sito && git checkout -q -f -B piemonte-sito FETCH_HEAD && git clean -fdxq
+          git rm -rq --ignore-unmatch c f features.json names.json lakes.json bridges.json index.html
+          for x in c f features.json names.json lakes.json bridges.json index.html .nojekyll; do [ -e /tmp/site/$x ] && cp -r /tmp/site/$x . ; done
+          git add -A . && git commit -qm "Mondo: suolo, alberi, edifici, acque, nomi, laghi, ponti (OSM) – ${GITHUB_SHA::7}" && git push -q origin HEAD:piemonte-sito
+      - name: Log
+        if: always()
+        run: |
+          [ -d /tmp/log ] || cp -r log /tmp/log
+          bash /tmp/pn_log.sh /tmp/log mondo

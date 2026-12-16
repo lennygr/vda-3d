@@ -1,0 +1,31 @@
+name: pn-prove
+# Piemonte Nord 3D: headless Chrome tests of the site on branch piemonte-sito (+ photos of piemonte-orto in orto/),
+# served locally. Screenshots and counts on branch piemonte-log, folder prove/<sha>.
+on:
+  push:
+    branches: [piemonte]
+    paths: ['.github/workflows/pn-prove.yml', 'tools/prove.cjs']
+permissions:
+  contents: write
+concurrency: { group: pn-prove, cancel-in-progress: true }
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Playwright
+        run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i --silent playwright-core@1.49.1
+      - name: Sito
+        run: |
+          cp tools/prove.cjs tools/pn_log.sh /tmp/
+          mkdir -p /tmp/site && git fetch -q --depth 1 origin piemonte-sito && git --work-tree=/tmp/site checkout FETCH_HEAD -- . && git reset -q
+          if git fetch -q --depth 1 origin piemonte-orto; then mkdir -p /tmp/site/orto && git --work-tree=/tmp/site/orto checkout FETCH_HEAD -- . && git reset -q; fi
+          ls /tmp/site; du -sh /tmp/site
+      - name: Prove
+        run: |
+          (cd /tmp/site && python3 -m http.server 8000 --bind 127.0.0.1 >/dev/null 2>&1 &); sleep 1
+          NODE_PATH=/tmp/pw/node_modules node /tmp/prove.cjs http://127.0.0.1:8000/ /tmp/out 2>&1 | tail -20
+      - name: Risultati
+        if: always()
+        run: bash /tmp/pn_log.sh /tmp/out "prove/${GITHUB_SHA::7}"

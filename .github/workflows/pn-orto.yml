@@ -1,0 +1,37 @@
+name: pn-orto
+# Piemonte Nord 3D: aerial-photo pyramid (Ripresa aerea ICE 2009-2011, Regione Piemonte, CC BY 4.0) from the regional WMS,
+# aligned to the terrain tiles of branch piemonte-sito. Result on branch piemonte-orto (later: its own Pages repository).
+on:
+  push:
+    branches: [piemonte]
+    paths: ['.github/workflows/pn-orto.yml', 'tools/pn_orto.py']
+permissions:
+  contents: write
+concurrency: { group: pn-orto, cancel-in-progress: true }
+jobs:
+  orto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti
+        run: |
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y python3-numpy python3-pil >/dev/null
+          /usr/bin/python3 -c "from PIL import features; print('webp', features.check('webp'))"
+          mkdir -p log; cp tools/pn_log.sh /tmp/pn_log.sh
+          git fetch -q --depth 1 origin piemonte-sito && git show FETCH_HEAD:manifest.json > /tmp/manifest.json && ls -la /tmp/manifest.json
+      - name: Piramide delle foto
+        run: /usr/bin/python3 -u tools/pn_orto.py /tmp/manifest.json orto --px 512 --q 62 --jobs 3 2>&1 | tee log/orto.txt | grep -v "^\[.*\] [0-9]* / " | tail -15; du -sh orto
+      - name: Pubblica sul ramo piemonte-orto
+        run: |
+          mv orto /tmp/orto
+          printf '%s\n' "# Nord del Piemonte 3D – foto aeree" "" "Piramide di immagini per il visualizzatore." "" "Ortofoto: Ripresa aerea ICE 2009-2011, Regione Piemonte – licenza CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.it) – modificata (ricampionata, ritagliata e compressa per la visualizzazione 3D)." > /tmp/orto/README.md
+          touch /tmp/orto/.nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan piemonte-orto-new && git rm -rq --cached . && git clean -fdxq
+          cp -r /tmp/orto/. . && git add -A . && git commit -qm "Foto aeree ICE 2009-2011 (Regione Piemonte, CC BY 4.0) – ${GITHUB_SHA::7}"
+          git push -q -f origin HEAD:piemonte-orto
+      - name: Log
+        if: always()
+        run: bash /tmp/pn_log.sh log orto
