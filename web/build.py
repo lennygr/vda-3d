@@ -103,7 +103,7 @@ rep("""    $('#load').classList.add('gone'); canvas.focus(); loop();""",
 
 # ---- photo tiles: format and size from orto.json (Valle d'Aosta: avif, 256 px)
 rep("const r = await fetch(`${ORTO}${e.k}/${e.x >> 4}_${e.y >> 4}/${e.x}_${e.y}.avif`, { signal: ctl.signal });",
-    "const r = await fetch(`${ORTO}${e.k}/${e.x >> 4}_${e.y >> 4}/${e.x}_${e.y}.${OM.fmt || 'avif'}`, { signal: ctl.signal });")
+    "const ob = OM.base && OM.base[e.k] ? new URL(OM.base[e.k], new URL(ORTO, location.href)).href : ORTO;   // levels split over several sites\n  const r = await fetch(`${ob}${e.k}/${e.x >> 4}_${e.y >> 4}/${e.x}_${e.y}.${OM.fmt || 'avif'}`, { signal: ctl.signal });")
 rep("u.oLod.value = Math.max(0, Math.log2(6 / (tu.oSpan.value / tu.oRect.value.z / 256)));",
     "u.oLod.value = Math.max(0, Math.log2(6 / (tu.oSpan.value / tu.oRect.value.z / (OM.px || 256))));")
 
