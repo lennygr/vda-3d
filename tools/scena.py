@@ -82,9 +82,9 @@ oF=maglia('fondo',np.zeros((n,3)),tri=tri,mat=mT)
 maglia('fossa',np.vstack([np.column_stack([R,rm]),np.column_stack([R,rm-.3])]),np.column_stack([i+n,j+n,j,i]),mat=mT); maglia('fossa2',np.column_stack([R,rm-.3]),tri=tri,mat=mT)
 # bordo luminoso: nastro
 t1=np.roll(R,-1,0)-np.roll(R,1,0); nn=np.column_stack([t1[:,1],-t1[:,0]])/np.hypot(*t1.T)[:,None]
-LW=.034
+LW=.034; HW=.03
 def nastro(z,xy=0): 
-    a=R+xy; return np.vstack([np.column_stack([a+nn*LW,z]),np.column_stack([a,z+.035]),np.column_stack([a-nn*LW,z])])
+    a=R+xy; return np.vstack([np.column_stack([a+nn*LW,z]),np.column_stack([a,z+HW]),np.column_stack([a-nn*LW,z])])
 qn=np.vstack([np.column_stack([i,j,j+n,i+n]),np.column_stack([i+n,j+n,j+2*n,i+2*n])])
 oL=maglia('bordo',nastro(rm),qn,mat=mL); oL2=maglia('traccia',nastro(rm),qn,mat=mL)
 # edifici
@@ -98,9 +98,13 @@ def metti(o,xy,z):
     o.data.vertices.foreach_set('co',np.column_stack([xy,z]).astype('f4').ravel()); o.data.update()
 SU=.022
 _st=[None]
-def aggiorna(t):
+def aggiorna(t,D):
+    global LW,HW
+    LW=float(np.clip(D*.00115,.008,.04)); HW=LW*.9
+    oF.hide_render=t>17.8
     k=0 if t<3.6 else(1 if t>21.2 else t)
-    if k==_st[0]: return
+    if k==_st[0]:
+        a=Tm.adagio(t,rR); z=(rm+Tm.quota(t))*(1-a)+(rb+SU)*a; v=nastro(z); oL.data.vertices.foreach_set('co',v.astype('f4').ravel()); oL.data.update(); return
     _st[0]=k
     q=Tm.quota(t); d=lambda r:Tm.adagio(t,r)
     mv=Tm.OFF*Tm.corsa(t)
@@ -124,11 +128,11 @@ o=N.new('ShaderNodeOutputWorld');b=N.new('ShaderNodeBackground');tc=N.new('Shade
 K.new(tc.outputs['Generated'],sp.inputs[0]);K.new(sp.outputs[2],ri.inputs[0]);K.new(ri.outputs[0],b.inputs[0]);K.new(b.outputs[0],o.inputs[0])
 E=ri.color_ramp.elements;E[0].position=0;E[0].color=(*FOSCHIA,1);E[1].position=.45;E[1].color=(.10,.24,.62,1);e=E.new(.10);e.color=(.36,.54,.83,1); b.inputs[1].default_value=.95
 cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);S.collection.objects.link(co);S.camera=co;cam.clip_end=1000;cam.clip_start=.1;cam.sensor_fit='VERTICAL'
-S.render.engine='CYCLES';cy=S.cycles;cy.device='CPU';cy.samples=camp;cy.use_adaptive_sampling=True;cy.adaptive_threshold=.03;cy.max_bounces=3;cy.diffuse_bounces=2;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.sample_clamp_indirect=4
+S.render.engine='CYCLES';cy=S.cycles;cy.device='CPU';cy.samples=camp;cy.use_adaptive_sampling=True;cy.adaptive_threshold=.03;cy.max_bounces=1;cy.diffuse_bounces=1;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.sample_clamp_indirect=4
 S.render.use_persistent_data=True
 W,H=Tm.FMT[fmt][:2];S.render.resolution_x=int(W*scala);S.render.resolution_y=int(H*scala)
 S.view_settings.view_transform='AgX';S.view_settings.look='AgX - High Contrast';S.view_settings.exposure=.3
 S.render.image_settings.file_format='JPEG';S.render.image_settings.quality=96
 for f in frames:
-    t0=time.time(); aggiorna(f/Tm.FPS); p,Rm,fv=Tm.camera(f,fmt); M=np.eye(4);M[:3,:3]=Rm;M[:3,3]=p; co.matrix_world=Matrix(M.tolist());cam.angle_y=fv
+    t0=time.time(); p,Rm,fv=Tm.camera(f,fmt); aggiorna(f/Tm.FPS,float(np.exp(np.log(Tm._c[f,2])))); M=np.eye(4);M[:3,:3]=Rm;M[:3,3]=p; co.matrix_world=Matrix(M.tolist());cam.angle_y=fv
     fp=os.path.abspath(f'{out}/{fmt}_{f:04d}.jpg');S.render.filepath=fp;bpy.ops.render.render(write_still=True);print('FOTOGRAMMA',f,round(time.time()-t0,1),flush=True)

@@ -18,7 +18,7 @@ K=np.array([ # t, azimut da cui guarda, elevazione, distanza, quota bersaglio
 tt=np.arange(NF)/FPS
 _c=np.stack([gaussian_filter1d(PchipInterpolator(K[:,0],K[:,i])(tt),14,mode='nearest') for i in range(1,5)],1); _c[:,2]=np.exp(_c[:,2])
 _s=gaussian_filter1d(corsa(tt+.15),16,mode='nearest')
-FMT={'o':(1920,1080,36.,1.0),'v':(1080,1920,62.,1.12)}   # larghezza, altezza, fov verticale, fattore distanza
+FMT={'o':(1920,1080,36.,1.0),'v':(1080,1920,62.,1.2)}   # larghezza, altezza, fov verticale, fattore distanza
 def camera(f,fmt):
     az,el,d,zb=_c[f]; W,H,fv,kd=FMT[fmt]; d=d*kd
     a,e=np.radians(az),np.radians(el)

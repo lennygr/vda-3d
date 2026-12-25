@@ -1,0 +1,37 @@
+name: mb-render
+on:
+  push:
+    branches: [video-milano-biella]
+    paths: ['.github/workflows/mb-render.yml']
+permissions: { contents: read }
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -q shapely pyproj scipy opencv-python-headless && python -W ignore tools/prep.py
+      - uses: actions/upload-artifact@v4
+        with: { name: lav, path: lav, compression-level: 0, retention-days: 5 }
+  render:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: { p: [{"fmt": "o", "a": 0}, {"fmt": "v", "a": 0}, {"fmt": "o", "a": 50}, {"fmt": "v", "a": 50}, {"fmt": "o", "a": 100}, {"fmt": "v", "a": 100}, {"fmt": "o", "a": 150}, {"fmt": "v", "a": 150}, {"fmt": "o", "a": 200}, {"fmt": "v", "a": 200}, {"fmt": "o", "a": 250}, {"fmt": "v", "a": 250}, {"fmt": "o", "a": 300}, {"fmt": "v", "a": 300}, {"fmt": "o", "a": 350}, {"fmt": "v", "a": 350}, {"fmt": "o", "a": 400}, {"fmt": "v", "a": 400}, {"fmt": "o", "a": 450}, {"fmt": "v", "a": 450}, {"fmt": "o", "a": 500}, {"fmt": "v", "a": 500}, {"fmt": "o", "a": 550}, {"fmt": "v", "a": 550}, {"fmt": "o", "a": 600}, {"fmt": "v", "a": 600}, {"fmt": "o", "a": 650}, {"fmt": "v", "a": 650}, {"fmt": "o", "a": 700}, {"fmt": "v", "a": 700}, {"fmt": "o", "a": 750}, {"fmt": "v", "a": 750}, {"fmt": "o", "a": 800}, {"fmt": "v", "a": 800}, {"fmt": "o", "a": 850}, {"fmt": "v", "a": 850}] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - uses: actions/download-artifact@v4
+        with: { name: lav, path: lav }
+      - run: |
+          sudo apt-get -qq update; sudo apt-get -qq install -y ffmpeg libgl1 libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 >/dev/null
+          pip install -q bpy==5.3.1 shapely scipy
+          python tools/scena.py ${{ matrix.p.fmt }} "range(${{ matrix.p.a }},${{ matrix.p.a }}+50)" 1 16 fr | grep -E 'FOTO|rror'
+          test $(ls fr | wc -l) = 50
+          ffmpeg -v error -framerate 30 -start_number ${{ matrix.p.a }} -i fr/${{ matrix.p.fmt }}_%04d.jpg -c:v libx264 -crf 11 -preset medium -pix_fmt yuv444p pezzo.mp4 && ls -la pezzo.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: 'p_${{ matrix.p.fmt }}_${{ matrix.p.a }}', path: pezzo.mp4, compression-level: 0, retention-days: 10 }
