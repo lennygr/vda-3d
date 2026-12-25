@@ -1,0 +1,59 @@
+art/p_o_0:
+total 30492
+drwxr-xr-x  2 runner runner     4096 Dec 25 11:22 .
+drwxr-xr-x 12 runner runner     4096 Dec 25 11:22 ..
+-rw-r--r--  1 runner runner 31213992 Dec 25 11:22 pezzo.mp4
+
+art/p_o_550:
+total 23704
+drwxr-xr-x  2 runner runner     4096 Dec 25 11:22 .
+drwxr-xr-x 12 runner runner     4096 Dec 25 11:22 ..
+-rw-r--r--  1 runner runner 24264489 Dec 25 11:22 pezzo.mp4
+
+art/p_o_650:
+total 24096
+drwxr-xr-x  2 runner runner     4096 Dec 25 11:22 .
+drwxr-xr-x 12 runner runner     4096 Dec 25 11:22 ..
+-rw-r--r--  1 runner runner 24664412 Dec 25 11:22 pezzo.mp4
+
+art/p_o_800:
+total 24556
+drwxr-xr-x  2 runner runner     4096 Dec 25 11:22 .
+drwxr-xr-x 12 runner runner     4096 Dec 25 11:22 ..
+-rw-r--r--  1 runner runner 25135789 Dec 25 11:22 pezzo.mp4
+
+art/p_o_850:
+total 19680
+drwxr-xr-x  2 runner runner     4096 Dec 25 11:22 .
+drwxr-xr-x 12 runner runner     4096 Dec 25 11:22 ..
+-rw-r--r--  1 runner runner 20143746 Dec 25 11:22 pezzo.mp4
+
+art/p_v_100:
+total 20200
+drwxr-xr-x  2 runner runner     4096 Dec 25 11:22 .
+drwxr-xr-x 12 runner runner     4096 Dec 25 11:22 ..
+-rw-r--r--  1 runner runner 20674063 Dec 25 11:22 pezzo.mp4
+
+art/p_v_400:
+total 15480
+drwxr-xr-x  2 runner runner     4096 Dec 25 11:22 .
+drwxr-xr-x 12 runner runner     4096 Dec 25 11:22 ..
+-rw-r--r--  1 runner runner 15842578 Dec 25 11:22 pezzo.mp4
+
+art/p_v_450:
+total 13844
+drwxr-xr-x  2 runner runner     4096 Dec 25 11:22 .
+drwxr-xr-x 12 runner runner     4096 Dec 25 11:22 ..
+-rw-r--r--  1 runner runner 14167979 Dec 25 11:22 pezzo.mp4
+
+art/p_v_50:
+total 25304
+drwxr-xr-x  2 runner runner     4096 Dec 25 11:22 .
+drwxr-xr-x 12 runner runner     4096 Dec 25 11:22 ..
+-rw-r--r--  1 runner runner 25901781 Dec 25 11:22 pezzo.mp4
+
+art/p_v_550:
+total 16936
+drwxr-xr-x  2 runner runner     4096 Dec 25 11:22 .
+drwxr-xr-x 12 runner runner     4096 Dec 25 11:22 ..
+-rw-r--r--  1 runner runner 17333989 Dec 25 11:22 pezzo.mp4
