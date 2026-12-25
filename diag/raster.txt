@@ -1,0 +1,74 @@
++ export GDAL_HTTP_MAX_RETRY=6 GDAL_HTTP_RETRY_DELAY=8 GDAL_DISABLE_READDIR_ON_OPEN=EMPTY_DIR
++ GDAL_HTTP_MAX_RETRY=6
++ GDAL_HTTP_RETRY_DELAY=8
++ GDAL_DISABLE_READDIR_ON_OPEN=EMPTY_DIR
++ mkdir -p /tmp/w dati
++ cd /tmp/w
++ B=https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T
++ S='/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/LR/2026/9/S2C_32TLR_20260927_0_L2A/TCI.tif /vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/NR/2026/9/S2C_32TNR_20260927_0_L2A/TCI.tif /vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/MR/2026/9/S2C_32TMR_20260927_0_L2A/TCI.tif'
++ gdalwarp -q -multi -te 385000 5005000 535000 5095000 -tr 10 10 -srcnodata 0 -dstnodata 0 -r near /vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/LR/2026/9/S2C_32TLR_20260927_0_L2A/TCI.tif /vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/NR/2026/9/S2C_32TNR_20260927_0_L2A/TCI.tif /vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/MR/2026/9/S2C_32TMR_20260927_0_L2A/TCI.tif s2.tif
++ gdal_translate -q -of JPEG -co QUALITY=88 s2.tif /home/runner/work/vda-3d/vda-3d/dati/s2.jpg
++ for t in w50040 w50540 w50035 w50535 w50045 w50545 w50050 w50550
++ curl -sfL --retry 5 -o t.zip https://tinitaly.pi.ingv.it/data_1.1/w50040_s10/w50040_s10.zip
++ unzip -qo t.zip
++ for t in w50040 w50540 w50035 w50535 w50045 w50545 w50050 w50550
++ curl -sfL --retry 5 -o t.zip https://tinitaly.pi.ingv.it/data_1.1/w50540_s10/w50540_s10.zip
++ unzip -qo t.zip
++ for t in w50040 w50540 w50035 w50535 w50045 w50545 w50050 w50550
++ curl -sfL --retry 5 -o t.zip https://tinitaly.pi.ingv.it/data_1.1/w50035_s10/w50035_s10.zip
++ unzip -qo t.zip
++ for t in w50040 w50540 w50035 w50535 w50045 w50545 w50050 w50550
++ curl -sfL --retry 5 -o t.zip https://tinitaly.pi.ingv.it/data_1.1/w50535_s10/w50535_s10.zip
++ unzip -qo t.zip
++ for t in w50040 w50540 w50035 w50535 w50045 w50545 w50050 w50550
++ curl -sfL --retry 5 -o t.zip https://tinitaly.pi.ingv.it/data_1.1/w50045_s10/w50045_s10.zip
++ unzip -qo t.zip
++ for t in w50040 w50540 w50035 w50535 w50045 w50545 w50050 w50550
++ curl -sfL --retry 5 -o t.zip https://tinitaly.pi.ingv.it/data_1.1/w50545_s10/w50545_s10.zip
++ unzip -qo t.zip
++ for t in w50040 w50540 w50035 w50535 w50045 w50545 w50050 w50550
++ curl -sfL --retry 5 -o t.zip https://tinitaly.pi.ingv.it/data_1.1/w50050_s10/w50050_s10.zip
++ unzip -qo t.zip
++ for t in w50040 w50540 w50035 w50535 w50045 w50545 w50050 w50550
++ curl -sfL --retry 5 -o t.zip https://tinitaly.pi.ingv.it/data_1.1/w50550_s10/w50550_s10.zip
++ unzip -qo t.zip
++ C=
++ for n in 45 46
++ for e in 007 008 009
++ C=' /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E007_00_DEM/Copernicus_DSM_COG_10_N45_00_E007_00_DEM.tif'
++ for e in 007 008 009
++ C=' /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E007_00_DEM/Copernicus_DSM_COG_10_N45_00_E007_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E008_00_DEM/Copernicus_DSM_COG_10_N45_00_E008_00_DEM.tif'
++ for e in 007 008 009
++ C=' /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E007_00_DEM/Copernicus_DSM_COG_10_N45_00_E007_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E008_00_DEM/Copernicus_DSM_COG_10_N45_00_E008_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E009_00_DEM/Copernicus_DSM_COG_10_N45_00_E009_00_DEM.tif'
++ for n in 45 46
++ for e in 007 008 009
++ C=' /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E007_00_DEM/Copernicus_DSM_COG_10_N45_00_E007_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E008_00_DEM/Copernicus_DSM_COG_10_N45_00_E008_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E009_00_DEM/Copernicus_DSM_COG_10_N45_00_E009_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E007_00_DEM/Copernicus_DSM_COG_10_N46_00_E007_00_DEM.tif'
++ for e in 007 008 009
++ C=' /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E007_00_DEM/Copernicus_DSM_COG_10_N45_00_E007_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E008_00_DEM/Copernicus_DSM_COG_10_N45_00_E008_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E009_00_DEM/Copernicus_DSM_COG_10_N45_00_E009_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E007_00_DEM/Copernicus_DSM_COG_10_N46_00_E007_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E008_00_DEM/Copernicus_DSM_COG_10_N46_00_E008_00_DEM.tif'
++ for e in 007 008 009
++ C=' /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E007_00_DEM/Copernicus_DSM_COG_10_N45_00_E007_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E008_00_DEM/Copernicus_DSM_COG_10_N45_00_E008_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E009_00_DEM/Copernicus_DSM_COG_10_N45_00_E009_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E007_00_DEM/Copernicus_DSM_COG_10_N46_00_E007_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E008_00_DEM/Copernicus_DSM_COG_10_N46_00_E008_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E009_00_DEM/Copernicus_DSM_COG_10_N46_00_E009_00_DEM.tif'
+++ find . -name '*_s10.tif'
++ T=$'./w50050_s10/w50050_s10.tif\n./w50040_s10/w50040_s10.tif\n./w50545_s10/w50545_s10.tif\n./w50550_s10/w50550_s10.tif\n./w50540_s10/w50540_s10.tif\n./w50045_s10/w50045_s10.tif\n./w50535_s10/w50535_s10.tif\n./w50035_s10/w50035_s10.tif'
++ echo ./w50050_s10/w50050_s10.tif ./w50040_s10/w50040_s10.tif ./w50545_s10/w50545_s10.tif ./w50550_s10/w50550_s10.tif ./w50540_s10/w50540_s10.tif ./w50045_s10/w50045_s10.tif ./w50535_s10/w50535_s10.tif ./w50035_s10/w50035_s10.tif
+./w50050_s10/w50050_s10.tif ./w50040_s10/w50040_s10.tif ./w50545_s10/w50545_s10.tif ./w50550_s10/w50550_s10.tif ./w50540_s10/w50540_s10.tif ./w50045_s10/w50045_s10.tif ./w50535_s10/w50535_s10.tif ./w50035_s10/w50035_s10.tif
++ gdalwarp -q -multi -t_srs EPSG:32632 -te 385000 5005000 535000 5095000 -tr 30 30 -r bilinear -ot Float32 /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E007_00_DEM/Copernicus_DSM_COG_10_N45_00_E007_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E008_00_DEM/Copernicus_DSM_COG_10_N45_00_E008_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E009_00_DEM/Copernicus_DSM_COG_10_N45_00_E009_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E007_00_DEM/Copernicus_DSM_COG_10_N46_00_E007_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E008_00_DEM/Copernicus_DSM_COG_10_N46_00_E008_00_DEM.tif /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E009_00_DEM/Copernicus_DSM_COG_10_N46_00_E009_00_DEM.tif cop.tif
++ gdalwarp -q -multi -t_srs EPSG:32632 -te 385000 5005000 535000 5095000 -tr 30 30 -r average -ot Float32 -dstnodata -9999 ./w50050_s10/w50050_s10.tif ./w50040_s10/w50040_s10.tif ./w50545_s10/w50545_s10.tif ./w50550_s10/w50550_s10.tif ./w50540_s10/w50540_s10.tif ./w50045_s10/w50045_s10.tif ./w50535_s10/w50535_s10.tif ./w50035_s10/w50035_s10.tif tin.tif
++ gdalwarp -q -multi -t_srs EPSG:32632 -te 402000 5020000 446000 5064000 -tr 10 10 -r bilinear -ot Float32 -dstnodata -9999 ./w50050_s10/w50050_s10.tif ./w50040_s10/w50040_s10.tif ./w50545_s10/w50545_s10.tif ./w50550_s10/w50550_s10.tif ./w50540_s10/w50540_s10.tif ./w50045_s10/w50045_s10.tif ./w50535_s10/w50535_s10.tif ./w50035_s10/w50035_s10.tif tin10.tif
++ gdalwarp -q -multi -t_srs EPSG:32632 -te 504000 5024000 526000 5044000 -tr 10 10 -r bilinear -ot Float32 -dstnodata -9999 ./w50050_s10/w50050_s10.tif ./w50040_s10/w50040_s10.tif ./w50545_s10/w50545_s10.tif ./w50550_s10/w50550_s10.tif ./w50540_s10/w50540_s10.tif ./w50045_s10/w50045_s10.tif ./w50535_s10/w50535_s10.tif ./w50035_s10/w50035_s10.tif mi10.tif
++ cd /home/runner/work/vda-3d/vda-3d
++ python3 -
+/usr/lib/python3/dist-packages/osgeo/gdal.py:606: FutureWarning: Neither gdal.UseExceptions() nor gdal.DontUseExceptions() has been explicitly called. In GDAL 4.0, exceptions will be enabled by default.
+  warnings.warn(
+vuoti 0.029059466666666665
+range 57.6073 4596.1177
+total 131136
+drwxr-xr-x 2 runner runner     4096 Dec 25 09:29 .
+drwxr-xr-x 7 runner runner     4096 Dec 25 09:27 ..
+-rw-r--r-- 1 runner runner   473392 Dec 25 09:27 bix.seq.xz
+-rw-r--r-- 1 runner runner 36308245 Dec 25 09:29 dem.npz
+-rw-r--r-- 1 runner runner  5696132 Dec 25 09:27 mib.seq.xz
+-rw-r--r-- 1 runner runner  7318504 Dec 25 09:27 mix.seq.xz
+-rw-r--r-- 1 runner runner 15814301 Dec 25 09:27 orto_bi.jpg
+-rw-r--r-- 1 runner runner 24723956 Dec 25 09:27 orto_mi.jpg
+-rw-r--r-- 1 runner runner 43921529 Dec 25 09:28 s2.jpg
+-rw-r--r-- 1 runner runner     1720 Dec 25 09:28 s2.jpg.aux.xml
