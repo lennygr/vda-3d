@@ -1,0 +1,26 @@
+name: mb-prova
+on:
+  push:
+    branches: [video-milano-biella]
+    paths: ['.github/workflows/mb-prova.yml']
+permissions: { contents: write }
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: |
+          sudo apt-get -qq update; sudo apt-get -qq install -y libgl1 libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 >/dev/null
+          pip install -q bpy==5.3.1 shapely pyproj scipy opencv-python-headless
+          nproc; free -g
+          python -W ignore tools/prep.py
+          python tools/scena.py o "[0,45,180,680,700]" 1 40 prove | grep -E 'FOTO|rror'
+          python tools/scena.py v "[20,200,400,575,680,890]" 1 40 prove | grep -E 'FOTO|rror'
+          free -g
+      - name: Salva
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add prove && git commit -qm "Fotogrammi di prova" && git push origin HEAD:video-milano-biella
