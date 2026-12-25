@@ -1,0 +1,18 @@
+name: mb-occhiata
+on:
+  push:
+    branches: [video-milano-biella]
+    paths: ['.github/workflows/mb-occhiata.yml']
+permissions: { contents: write, actions: read }
+jobs:
+  vedi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: art, pattern: 'p_*', run-id: '51768985434', github-token: '${{ github.token }}' }
+      - run: |
+          sudo apt-get -qq update; sudo apt-get -qq install -y ffmpeg >/dev/null; mkdir -p occhiata; ls -la art/* > occhiata/elenco.txt
+          for d in art/p_*; do ffmpeg -v error -i $d/pezzo.mp4 -vf "crop=960:720:(iw-960)/2:(ih-720)/2" -frames:v 24 -c:v libx264 -crf 14 -pix_fmt yuv420p occhiata/$(basename $d).mp4; done
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add occhiata && git commit -qm "Controllo pezzi" && git push origin HEAD:video-milano-biella
