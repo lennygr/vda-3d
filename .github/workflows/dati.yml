@@ -1,0 +1,32 @@
+name: mb-dati
+on:
+  push:
+    branches: [video-milano-biella]
+    paths: ['.github/workflows/dati.yml']
+permissions: { contents: write }
+jobs:
+  dati:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sonda
+        run: mkdir -p diag; (bash tools/sonda.sh; python3 tools/stac.py) > diag/sonda.txt 2>&1 || true
+      - name: OSM
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y osmium-tool >/dev/null
+          curl -sfL --retry 5 -o /tmp/no.pbf https://download.geofabrik.de/europe/italy/nord-ovest-latest.osm.pbf
+          mkdir -p dati
+          osmium extract -b 8.99,45.37,9.33,45.56 -s smart /tmp/no.pbf -o /tmp/mi.pbf
+          osmium extract -b 7.7,45.38,8.35,45.75 -s smart /tmp/no.pbf -o /tmp/bi.pbf
+          osmium tags-filter /tmp/mi.pbf wr/building wr/building:part -o /tmp/mib.pbf
+          osmium export /tmp/mib.pbf -f geojsonseq --geometry-types=polygon -o /tmp/mib.seq
+          osmium tags-filter /tmp/mi.pbf wr/boundary=administrative w/highway wr/natural=water wr/waterway wr/leisure=park wr/railway -o /tmp/mix.pbf
+          osmium export /tmp/mix.pbf -f geojsonseq --geometry-types=linestring,polygon -o /tmp/mix.seq
+          osmium tags-filter /tmp/bi.pbf wr/boundary=administrative n/place n/natural=peak wr/name=*araggia* wr/name=*Serra* -o /tmp/bix.pbf
+          osmium export /tmp/bix.pbf -f geojsonseq -o /tmp/bix.seq
+          for f in mib mix bix; do xz -T0 -6 < /tmp/$f.seq > dati/$f.seq.xz; done; ls -la dati >> diag/sonda.txt
+      - name: Salva
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add dati diag && git commit -qm "Dati OSM e sonda" && git push origin HEAD:video-milano-biella
