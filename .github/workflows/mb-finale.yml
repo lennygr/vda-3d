@@ -1,0 +1,33 @@
+name: mb-finale
+on:
+  push:
+    branches: [video-milano-biella]
+    paths: ['.github/workflows/mb-finale.yml']
+permissions: { contents: write, actions: read }
+jobs:
+  finale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - uses: actions/download-artifact@v4
+        with: { path: art, run-id: '51768985434', github-token: '${{ github.token }}' }
+      - run: |
+          sudo apt-get -qq update; sudo apt-get -qq install -y ffmpeg libcairo2 >/dev/null
+          mkdir -p ~/.fonts && cp tools/font/*.otf ~/.fonts/ && fc-cache -f
+          pip install -q cairocffi scipy opencv-python-headless
+          ln -s art/lav lav; python tools/suono.py; mkdir -p video
+          for f in o v; do
+            for a in $(seq 0 50 850); do echo "file 'art/p_${f}_$a/pezzo.mp4'"; done > l_$f.txt
+            ffmpeg -v error -f concat -safe 0 -i l_$f.txt -c copy m_$f.mp4
+            python tools/scritte.py $f m_$f.mp4 video/muto_$f.mp4
+          done
+          ffmpeg -v error -i video/muto_o.mp4 -i suono.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart "video/Milano nel Biellese - orizzontale.mp4"
+          ffmpeg -v error -i video/muto_v.mp4 -i suono.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart "video/Milano nel Biellese - verticale.mp4"
+          rm video/muto_o.mp4 video/muto_v.mp4; ls -la video
+      - name: Salva
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add video && git commit -qm "Video finali" && git push origin HEAD:video-milano-biella

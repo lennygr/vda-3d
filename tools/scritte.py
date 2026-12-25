@@ -48,7 +48,12 @@ if sys.argv[2]=='--prova':
     for f in map(int,sys.argv[4].split(',')): cv2.imwrite(f'{sys.argv[5]}/{fmt}_{f:04d}.jpg',disegna(cv2.resize(cv2.imread(f'{sys.argv[3]}/{fmt}_{f:04d}.jpg'),(W,H)),f))
 else:
     n=W*H*3; r=subprocess.Popen(['ffmpeg','-v','error','-i',sys.argv[2],'-f','rawvideo','-pix_fmt','bgr24','-'],stdout=-1)
-    w=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-']+sys.argv[4:]+['-c:v','libx264','-crf','16','-preset','slow','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709','-movflags','+faststart',sys.argv[3]],stdin=-1)
+    w=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-']+sys.argv[4:]+['-c:v','libx264','-crf','17','-maxrate','22M','-bufsize','44M','-preset','slow','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709','-movflags','+faststart',sys.argv[3]],stdin=-1)
+    from stabile import liscia
+    def leggi():
+        while len(b:=r.stdout.read(n))==n: yield np.frombuffer(b,'u1').reshape(H,W,3)
+    def colore(x):
+        x=x.astype('f4'); g=x@np.array([.0722,.7152,.2126],'f4'); return np.clip(g[...,None]+(x-g[...,None])*1.12,0,255).astype('u1')
     f=0
-    while len(b:=r.stdout.read(n))==n: w.stdin.write(disegna(np.frombuffer(b,'u1').reshape(H,W,3),f).tobytes()); f+=1
-    w.stdin.close(); w.wait(); print('fotogrammi',f)
+    for x in liscia(leggi()): w.stdin.write(disegna(colore(x),f).tobytes()); f+=1
+    w.stdin.close(); w.wait(); print('fotogrammi',f); assert f==T.NF
