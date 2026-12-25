@@ -1,4 +1,4 @@
-name: mb-dati
+name: mb-dati # 2
 on:
   push:
     branches: [video-milano-biella]
@@ -15,7 +15,9 @@ jobs:
       - name: OSM
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y osmium-tool >/dev/null
-          curl -sfL --retry 5 -o /tmp/no.pbf https://download.geofabrik.de/europe/italy/nord-ovest-latest.osm.pbf
+          curl -sfL --retry 6 --retry-delay 10 --retry-all-errors -o /tmp/no.pbf https://download.geofabrik.de/europe/italy/nord-ovest-latest.osm.pbf || {
+            for r in lombardia piemonte; do curl -sfL --retry 6 --retry-delay 10 --retry-all-errors -o /tmp/$r.pbf https://download.openstreetmap.fr/extracts/europe/italy/$r-latest.osm.pbf; done
+            osmium merge /tmp/lombardia.pbf /tmp/piemonte.pbf -o /tmp/no.pbf; }
           mkdir -p dati
           osmium extract -b 8.99,45.37,9.33,45.56 -s smart /tmp/no.pbf -o /tmp/mi.pbf
           osmium extract -b 7.7,45.38,8.35,45.75 -s smart /tmp/no.pbf -o /tmp/bi.pbf
@@ -27,6 +29,7 @@ jobs:
           osmium export /tmp/bix.pbf -f geojsonseq -o /tmp/bix.seq
           for f in mib mix bix; do xz -T0 -6 < /tmp/$f.seq > dati/$f.seq.xz; done; ls -la dati >> diag/sonda.txt
       - name: Salva
+        if: always()
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add dati diag && git commit -qm "Dati OSM e sonda" && git push origin HEAD:video-milano-biella
